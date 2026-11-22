@@ -1,0 +1,120 @@
+{
+  "note": "A real publication-video kymograph for reviewing continuously visible microtubule lattice contrast. The movie uses label-free iSCAT, not fluorescently labelled tubulin or EB comets.",
+  "what_it_shows": "All 97 source frames of eLife Video 1, maximum-projected for the source view, and lossy-video grayscale intensities sampled along one fixed 5 px proposed line ROI from just beyond a persistent bright junction along the down-right filament arm to past its largest clearly visible extent. The record stores zero measurements.",
+  "scientific_scope": {
+    "marker_mode": "lattice",
+    "marker_semantics": "The source video depicts unlabeled human wildtype tubulin microtubules by interference-scattering contrast (iSCAT). Here lattice means the continuously visible filament signal; it does not mean a fluorescent tubulin label.",
+    "supported_review": "Review the apparent distal lattice excursion against the source frames before drawing or classifying any segment. The late loss of visible signal may reflect filament behavior or signal loss; this proposal does not decide between them.",
+    "measurement_state": "image_only; zero saved measurements",
+    "direction": "unknown in the source record; this ROI runs from just beyond a persistent bright junction toward a visible distal arm, but does not assign plus/minus polarity or phase",
+    "temporal_calibration": {
+      "frame_interval_s": null,
+      "source": "assumed",
+      "reason": "The MP4 reports 30 fps delivery playback, not acquisition cadence. Burned-in timestamps advance nonuniformly between adjacent frames, and mtrack's kymograph schema represents uniform sampling only. The kymograph therefore uses source frame units and reports no µm/min rate.",
+      "observed_burned_in_time": {
+        "frame_0": "01:00",
+        "frame_10": "01:44",
+        "frame_20": "02:34",
+        "frame_96": "08:54"
+      },
+      "delivery_frame_rate_fps": 30.0
+    },
+    "intensity_limit": "This is an 8-bit H.264 delivery video with contrast processing and burned-in text/scale overlays. Intensities are qualitative; do not use them for SNR, photometry, or quantitative rate fitting.",
+    "evaluation_claim": "None. The fixed line was chosen by visual inspection for a face-validity review example, not as a benchmark or ground truth."
+  },
+  "source": {
+    "dataset_id": "elife-51992-video1",
+    "publication": "Roostalu J, Thomas C, Cade NI, Kunzelmann S, Taylor IA, Surrey T. The speed of GTP hydrolysis determines GTP cap size and controls microtubule stability. eLife 9:e51992 (2020).",
+    "doi": "10.7554/eLife.51992",
+    "publication_url": "https://doi.org/10.7554/eLife.51992",
+    "source_record": "https://doi.org/10.7554/eLife.51992",
+    "creators": [
+      "Roostalu, J.",
+      "Thomas, C.",
+      "Cade, N.I.",
+      "Kunzelmann, S.",
+      "Taylor, I.A.",
+      "Surrey, T."
+    ],
+    "video_title": "Video 1. Pure recombinant human wildtype tubulin polymerizes into dynamic microtubules.",
+    "video_description": "iSCAT microscopy time-lapse of unlabeled microtubules growing in 12 µM human wildtype tubulin from immobilized stable seeds at 30 °C. The source states a 5 µm scale bar and displays time in min:s.",
+    "url": "https://static-movie-usa.glencoesoftware.com/mp4/10.7554/105/7f92cecc668d3938c94c1f2d40b8355aa8d31367/elife-51992-video1.mp4",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "license_source": "The official eLife article page links Video 1 as a supplement and states that article content is under Creative Commons Attribution 4.0 unless otherwise noted; no video-specific restriction is displayed.",
+    "attribution": "Roostalu et al. (2020), eLife 9:e51992, Video 1, https://doi.org/10.7554/eLife.51992, CC BY 4.0.",
+    "modifications": "mtrack decoded the H.264 video to grayscale, maximum-projected the 97 frames for the source view, sampled a 5 px-wide line into float32 intensity rows, and packaged a kymograph record and self-contained HTML with visible source attribution. These derivatives are not endorsed by the source creators.",
+    "sha256": "33c99677c305aa46d8aaefe1d8716fbfdab2cc2e1a9751ffa28dd4bee8ed58bb",
+    "bytes": 1356202,
+    "container": "MP4 / H.264",
+    "decoded_rgb_dtype": "uint8",
+    "frames_in_source_movie": 97,
+    "frames_sampled": [
+      0,
+      96
+    ],
+    "roi_inspection_frames": [
+      0,
+      30,
+      60,
+      96
+    ],
+    "n_frames_sampled": 97,
+    "shape_yx": [
+      350,
+      352
+    ]
+  },
+  "calibration": {
+    "pixel_size_um": 0.10638297872340426,
+    "pixel_size_source": "user",
+    "pixel_size_method": "Burned-in 5 µm scale bar measured as 47 px in the verified decoded video; used as an approximate scale-bar calibration, not file metadata.",
+    "frame_interval_s": null,
+    "frame_interval_source": "assumed",
+    "display_axes": {
+      "distance": "µm (approximate scale-bar calibration)",
+      "time": "frame",
+      "rate": "µm/frame; no µm/min value"
+    }
+  },
+  "roi": {
+    "vertices_yx": [
+      [
+        86.0,
+        180.0
+      ],
+      [
+        124.0,
+        250.0
+      ]
+    ],
+    "width_px": 5.0,
+    "step_px": 1.0,
+    "selection": "Fixed manual 5 px face-validity ROI along the down-right arm of the isolated upper filament, inspected at source frames 0, 30, 60, and 96. The line starts just beyond the persistent bright junction and ends about 17 source pixels along the line beyond the largest clearly visible frame-60 extent. No clear distal arm is visible at frame 96; that loss may be biological or due to signal loss. The ROI is proposed, not an annotation, benchmark target, or ground truth.",
+    "review_status": "proposed",
+    "growth_direction": "unknown",
+    "intensity_sha256": "sha256:0008cdd445a9e8f908705de9740cdb10f04da5fe6358a7d031ba8a71b2b886e8"
+  },
+  "derived_artifact_policy": {
+    "redistributable": true,
+    "basis": "The official eLife article page links the video supplement and states CC BY 4.0 for article content except where otherwise noted; no separate video restriction is displayed.",
+    "attribution_location": "standalone HTML footer, this manifest, and README.md",
+    "restricted_input_rule": "This source is CC BY 4.0. Preserve attribution, the DOI and license links, and the modification notice in the HTML footer when sharing the derived record or HTML."
+  },
+  "reproduce": "curl -L --fail --silent --show-error -o data/elife-51992-video1.mp4 'https://static-movie-usa.glencoesoftware.com/mp4/10.7554/105/7f92cecc668d3938c94c1f2d40b8355aa8d31367/elife-51992-video1.mp4' && PYTHONPATH=python/src .venv/bin/python scripts/demo_lattice_kymograph.py",
+  "video_backend_note": "If the local mtrack video backend is unavailable, install the optional extra with: .venv/bin/python -m pip install -e 'python[video]'",
+  "tool": "scripts/demo_lattice_kymograph.py",
+  "kymograph_id": "sha256:669e15163e9e1cdbffb7db54cf9efd780a0eafe8e9f25887b53c22dc6c30cbba",
+  "runtime": {
+    "source_video_committed": false,
+    "network": "Only the explicit curl command fetches the supplementary video. The builder requires the cached file and verifies its byte count and SHA-256 before reading pixels."
+  },
+  "files": {
+    "lattice-growth-review.kymograph.json": 1589921,
+    "lattice-growth-review.kymograph.html": 2075431
+  },
+  "file_sha256": {
+    "lattice-growth-review.kymograph.json": "008e0679fc13d45503b88bf2d5714750eaa062ac2617c8e1036f5752c1bbecc2",
+    "lattice-growth-review.kymograph.html": "505e69245051325b6b2422c86d7fd13b5badace5e262e1c60ef3e5c271cdcce8"
+  }
+}

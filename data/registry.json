@@ -1,0 +1,986 @@
+{
+  "schema": "mtrack.datasets.v1",
+  "updated_on": "2026-11-22",
+  "about": [
+    "The machine-readable catalogue of real microscopy data this project is tested against.",
+    "Populated from the VERIFIED entries in research/DATA.md, then re-checked against each",
+    "source's own API through 2026-07-25. Every byte count here was observed, not quoted from a",
+    "landing page: Zenodo counts come from /api/records/<id>, BioStudies counts and licence",
+    "strings from /biostudies/api/v1/studies/<accno>, and anything already on disk was hashed.",
+    "",
+    "licence_tier governs what may be done with each entry, and it is the only field that",
+    "gates behaviour:",
+    "  permissive    - CC0 or CC-BY. Fetched by default. May be vendored with attribution.",
+    "  policy        - no per-record licence, but a repository-wide rights statement broad",
+    "                  enough to permit use -- named in rights_basis. Fetched by default.",
+    "                  Usable locally, NEVER committed or redistributed.",
+    "  noncommercial - CC-BY-NC-SA and friends. Fetched only with allow_noncommercial=True.",
+    "                  Usable locally, NEVER committed or redistributed.",
+    "  unknown       - no licence identifier was seen at the source. Treated as",
+    "                  all-rights-reserved: fetch is refused by default, like noncommercial.",
+    "",
+    "'permissive' is the only tier that permits redistribution; 'permissive' and 'policy' both",
+    "fetch without an opt-in. Ask datasets.may_redistribute() and",
+    "datasets.may_fetch_by_default() rather than comparing licence_tier strings.",
+    "",
+    "status is carried through from research/DATA.md's [V]/[U] convention. 'verified' means",
+    "the bytes were retrieved; 'unverified' means the entry is a lead, not a fact."
+  ],
+  "datasets": [
+    {
+      "id": "zenodo-14043236-eb1-test",
+      "name": "EB1-GFP comets (Mimori-Kiyosue et al. 2000), test split, with TrackMate reference tracks",
+      "url": "https://zenodo.org/api/records/14043236/files/REAL.zip/content",
+      "filename": "REAL.zip",
+      "bytes": 12137710,
+      "sha256": "1392e1bba3d81638fa98b70aaf7e067c682f98c6f795e9b86cf5a2ba9677c970",
+      "doi": "10.5281/zenodo.14043236",
+      "licence": "CC-BY-4.0 (Zenodo) / Elsevier user licence (Curr Biol upstream)",
+      "licence_tier": "noncommercial",
+      "licence_source": "Zenodo record metadata says license.id = cc-by-4.0, but the record states that its EB1 data is 'Movie2 from the Supplementary data' of Mimori-Kiyosue et al., Curr Biol 2000, doi:10.1016/S0960-9822(00)00600-X. Crossref, read on 2026-11-22, lists only Elsevier user licences for that article: non-commercial use, with no redistribution, display or adaptation. A depositor cannot grant rights it does not hold, so the movie is research-use-only here and is never committed or redistributed. mtrack publishes only numbers measured on it, with credit; cite Mimori-Kiyosue et al. 2000.",
+      "attribution": "EB1-GFP movie: Movie 2 of Y. Mimori-Kiyosue, N. Shiina and S. Tsukita, \"The dynamic behavior of the APC-binding protein EB1 on the distal ends of microtubules\", Curr Biol 10:865-868 (2000), doi:10.1016/S0960-9822(00)00600-X. Frames and TrackMate reference tracks: \"Subcellular behavior model enables highly precise temporal super-resolved live-cell imaging\" by Zixian Zhang, DOI 10.5281/zenodo.14043236, deposited under CC BY 4.0.",
+      "status": "verified",
+      "verified_on": "2026-07-24",
+      "modality": "live-cell widefield",
+      "label": "EB1-GFP",
+      "n_frames": 34,
+      "shape_yx": [
+        352,
+        288
+      ],
+      "dtype": "uint8",
+      "archive": {
+        "format": "zip",
+        "extract_dir": "real_unz"
+      },
+      "movie": {
+        "kind": "frame-directory",
+        "path": "real_unz/REAL/EB1/test",
+        "glob": "frame*.tif"
+      },
+      "ground_truth": "trackmate-xml",
+      "ground_truth_path": "real_unz/REAL/EB1/test/_Tracks.xml",
+      "ground_truth_coords": "pixel",
+      "ground_truth_counts": {
+        "tracks": 399,
+        "detections": 1477
+      },
+      "ground_truth_note": "TrackMate v7.12.2 OUTPUT at whatever settings its authors chose, not a hand annotation. Recall against it is interpretable; precision against it is NOT an error rate, because a detection TrackMate missed is indistinguishable here from a false positive. See research/DATA.md.",
+      "calibration": {
+        "pixel_size_um": null,
+        "frame_interval_s": null,
+        "source": "none-in-file",
+        "note": "ImageDescription is a bare tifffile JSON shape tag, {\"shape\": [352, 288]} \u2014 no ImageJ keys, no pixel size, no frame interval. XResolution is 1/1 with ResolutionUnit NONE. Nothing usable exists in the file or the deposit, so results carry calibration_source='assumed' and the no_calibration flag. Score in pixels, not nm."
+      },
+      "exercises": [
+        "assumed-calibration path (no metadata anywhere)",
+        "short tracks (median 3 frames, min 2)",
+        "8-bit input",
+        "frame-per-file directory loading"
+      ],
+      "tags": [
+        "microtubule",
+        "real-optics",
+        "eb-comet"
+      ],
+      "benchmark": true,
+      "provenance": "A re-cut by the SuB-VFI authors of Movie2 from Mimori-Kiyosue et al., Curr Biol 2000, 'The dynamic behavior of the APC-binding protein EB1 on the distal ends of microtubules', doi:10.1016/S0960-9822(00)00600-X.",
+      "notes": "Research and non-commercial use only, under the publisher's terms in licence_source. Never commit or redistribute the frames or pictures made from them: fetch with allow_noncommercial to a gitignored directory, score, and publish the numbers with the citation. The two EB1 splits supply frame-level TrackMate references."
+    },
+    {
+      "id": "zenodo-14043236-eb1-train",
+      "name": "EB1-GFP comets (Mimori-Kiyosue et al. 2000), train split, with TrackMate reference tracks",
+      "url": "https://zenodo.org/api/records/14043236/files/REAL.zip/content",
+      "filename": "REAL.zip",
+      "bytes": 12137710,
+      "sha256": "1392e1bba3d81638fa98b70aaf7e067c682f98c6f795e9b86cf5a2ba9677c970",
+      "doi": "10.5281/zenodo.14043236",
+      "licence": "CC-BY-4.0 (Zenodo) / Elsevier user licence (Curr Biol upstream)",
+      "licence_tier": "noncommercial",
+      "licence_source": "Same record, movie and terms as zenodo-14043236-eb1-test (see its licence_source): Movie2 of Mimori-Kiyosue et al., Curr Biol 2000, doi:10.1016/S0960-9822(00)00600-X, under Elsevier user licences; cite Mimori-Kiyosue et al. 2000.",
+      "status": "verified",
+      "verified_on": "2026-07-24",
+      "modality": "live-cell widefield",
+      "label": "EB1-GFP",
+      "n_frames": 34,
+      "shape_yx": [
+        352,
+        288
+      ],
+      "dtype": "uint8",
+      "archive": {
+        "format": "zip",
+        "extract_dir": "real_unz"
+      },
+      "movie": {
+        "kind": "frame-directory",
+        "path": "real_unz/REAL/EB1/train",
+        "glob": "frame*.tif"
+      },
+      "ground_truth": "trackmate-xml",
+      "ground_truth_path": "real_unz/REAL/EB1/train/_Tracks.xml",
+      "ground_truth_coords": "pixel",
+      "ground_truth_counts": {
+        "tracks": 419,
+        "detections": 1675
+      },
+      "ground_truth_note": "TrackMate v7.12.2 output, not a hand annotation. Same caveat as the test split.",
+      "calibration": {
+        "pixel_size_um": null,
+        "frame_interval_s": null,
+        "source": "none-in-file",
+        "note": "Same bare tifffile shape tag as the test split."
+      },
+      "exercises": [
+        "assumed-calibration path",
+        "short tracks (median 3 frames)",
+        "the contiguous earlier half of the same acquisition \u2014 frames 0029-0062 against the test split's 0063-0096"
+      ],
+      "tags": [
+        "microtubule",
+        "real-optics",
+        "eb-comet"
+      ],
+      "benchmark": true,
+      "provenance": "Same acquisition as zenodo-14043236-eb1-test, earlier frames.",
+      "notes": "Research and non-commercial use only; never commit or redistribute, as for zenodo-14043236-eb1-test. Nothing in mtrack is fitted to this split; both are held out. It is registered separately so a change can be checked for split-specific behaviour."
+    },
+    {
+      "id": "zenodo-14043236-isbi-mt-snr7-low",
+      "name": "ISBI 2012 Particle Tracking Challenge, MICROTUBULE scenario, SNR 7, low density",
+      "url": "https://zenodo.org/api/records/14043236/files/SIMULATED-test.zip/content",
+      "filename": "SIMULATED-test.zip",
+      "bytes": 100229535,
+      "sha256": "bcf4d3ac6b23d1bcb57bdaf959299d854d5ff55dc3ddf51af2cdbc416a284540",
+      "doi": "10.5281/zenodo.14043236",
+      "licence": "CC-BY-4.0 (Zenodo) / no-redistribution (ISBI upstream)",
+      "licence_tier": "noncommercial",
+      "licence_source": "Zenodo record metadata says license.id = cc-by-4.0, but the ISBI Particle Tracking Challenge data page this content derives from states: 'Permission to use the material on this page for educational, research, and not-for-profit purposes, is granted without a fee and without a signed licensing agreement. It is not allowed to redistribute, sell, or lease the material or derivative works thereof.' Read verbatim from Wayback capture 20250119041616 of bioimageanalysis.org/track/index.php, where those terms sit directly above the page's own list of files enumerating the microtubule image data and the ground truth. Tiered down conservatively: a depositor cannot grant redistribution rights they do not hold, so this is treated as research-use-only and is never committed or redistributed. Publishing measured scores is explicitly contemplated by the terms and remains fine; cite Chenouard et al. 2014, Nature Methods 11(3):281-289.",
+      "status": "verified",
+      "verified_on": "2026-07-24",
+      "modality": "synthetic, independent simulator",
+      "label": "simulated MT plus ends",
+      "n_frames": 100,
+      "shape_yx": [
+        512,
+        512
+      ],
+      "dtype": "uint8",
+      "archive": {
+        "format": "zip",
+        "extract_dir": "simulated_test"
+      },
+      "movie": {
+        "kind": "frame-directory",
+        "path": "simulated_test/test/MICROTUBULE/MICROTUBULE snr 7 density low",
+        "glob": "*t[0-9][0-9][0-9] z0.tif"
+      },
+      "ground_truth": "isbi-xml",
+      "ground_truth_path": "simulated_test/test/MICROTUBULE/MICROTUBULE snr 7 density low/MICROTUBULE snr 7 density low.xml",
+      "ground_truth_coords": "pixel",
+      "ground_truth_counts": {
+        "tracks": 625,
+        "detections": 6428
+      },
+      "ground_truth_note": "GENUINE ground truth: the challenge's own TrackContestISBI2012 annotation, generated 2012-02-13 by the organisers alongside the pixels. Precision against this IS an error rate, unlike the TrackMate-derived references. Sub-pixel positions.",
+      "calibration": {
+        "pixel_size_um": null,
+        "frame_interval_s": null,
+        "source": "none-in-file",
+        "note": "The challenge distributed unitless pixels and frames; no pixel size or interval is stated in the deposit or the files. Score in pixels \u2014 any nm figure would be the 0.1 um/px default, not a measurement."
+      },
+      "exercises": [
+        "an independent group's simulator, so mtrack.synth is not grading its own homework",
+        "100-frame movies with true sub-pixel positions",
+        "directional, near-linear plus-end motion at SNR 7"
+      ],
+      "tags": [
+        "microtubule",
+        "simulated",
+        "independent-simulator",
+        "true-ground-truth"
+      ],
+      "benchmark": true,
+      "provenance": "Chenouard et al., 'Objective comparison of particle tracking methods', Nat Methods 2014. Redistributed inside the SuB-VFI deposit; the record description states the simulated test set came from the 2014 ISBI Particle Tracking Challenge. The challenge's own host, bioimageanalysis.org/track, is dead (404).",
+      "notes": "NEVER COMMIT OR REDISTRIBUTE THESE BYTES. Research and not-for-profit use only, per the upstream ISBI Particle Tracking Challenge terms recorded in licence_source. Fetch to a gitignored directory, score, and publish the numbers -- the terms explicitly contemplate publishing results and ask for the Chenouard et al. 2014 citation -- but do not vendor the imagery or the ground truth, and do not ship derived pixel artefacts. The same directory also contains a _Tracks.xml, which is TrackMate v7.12.2's output on this movie (700 tracks / 6243 detections) \u2014 useful as a third-party comparator, but not the ground truth. The registry deliberately points at the TrackContestISBI2012 file."
+    },
+    {
+      "id": "zenodo-14043236-isbi-mt-snr7-high",
+      "name": "ISBI 2012 Particle Tracking Challenge, MICROTUBULE scenario, SNR 7, high density",
+      "url": "https://zenodo.org/api/records/14043236/files/SIMULATED-test.zip/content",
+      "filename": "SIMULATED-test.zip",
+      "bytes": 100229535,
+      "sha256": "bcf4d3ac6b23d1bcb57bdaf959299d854d5ff55dc3ddf51af2cdbc416a284540",
+      "doi": "10.5281/zenodo.14043236",
+      "licence": "CC-BY-4.0 (Zenodo) / no-redistribution (ISBI upstream)",
+      "licence_tier": "noncommercial",
+      "licence_source": "Zenodo record metadata says license.id = cc-by-4.0, but the ISBI Particle Tracking Challenge data page this content derives from states: 'Permission to use the material on this page for educational, research, and not-for-profit purposes, is granted without a fee and without a signed licensing agreement. It is not allowed to redistribute, sell, or lease the material or derivative works thereof.' Read verbatim from Wayback capture 20250119041616 of bioimageanalysis.org/track/index.php, where those terms sit directly above the page's own list of files enumerating the microtubule image data and the ground truth. Tiered down conservatively: a depositor cannot grant redistribution rights they do not hold, so this is treated as research-use-only and is never committed or redistributed. Publishing measured scores is explicitly contemplated by the terms and remains fine; cite Chenouard et al. 2014, Nature Methods 11(3):281-289.",
+      "status": "verified",
+      "verified_on": "2026-07-24",
+      "modality": "synthetic, independent simulator",
+      "label": "simulated MT plus ends",
+      "n_frames": 100,
+      "shape_yx": [
+        512,
+        512
+      ],
+      "dtype": "uint8",
+      "archive": {
+        "format": "zip",
+        "extract_dir": "simulated_test"
+      },
+      "movie": {
+        "kind": "frame-directory",
+        "path": "simulated_test/test/MICROTUBULE/MICROTUBULE snr 7 density high",
+        "glob": "*t[0-9][0-9][0-9] z0.tif"
+      },
+      "ground_truth": "isbi-xml",
+      "ground_truth_path": "simulated_test/test/MICROTUBULE/MICROTUBULE snr 7 density high/MICROTUBULE snr 7 density high.xml",
+      "ground_truth_coords": "pixel",
+      "ground_truth_counts": {
+        "tracks": 6743,
+        "detections": 71019
+      },
+      "ground_truth_note": "Genuine challenge ground truth, as for the low-density scenario.",
+      "calibration": {
+        "pixel_size_um": null,
+        "frame_interval_s": null,
+        "source": "none-in-file",
+        "note": "Unitless pixels and frames, as for the low-density scenario."
+      },
+      "exercises": [
+        "ten times the particle density of the low scenario \u2014 71,019 true detections in 100 frames",
+        "the crowding regime where linking, not detection, is the limit"
+      ],
+      "tags": [
+        "microtubule",
+        "simulated",
+        "independent-simulator",
+        "true-ground-truth",
+        "heavy"
+      ],
+      "benchmark": true,
+      "provenance": "Same deposit and challenge as the low-density scenario.",
+      "notes": "NEVER COMMIT OR REDISTRIBUTE THESE BYTES. Research and not-for-profit use only, per the upstream ISBI Particle Tracking Challenge terms recorded in licence_source. Fetch to a gitignored directory, score, and publish the numbers -- the terms explicitly contemplate publishing results and ask for the Chenouard et al. 2014 citation -- but do not vendor the imagery or the ground truth, and do not ship derived pixel artefacts. Heavy: minutes, not seconds. Tagged 'heavy' so scripts/benchmark_real.py --skip-heavy can leave it out of a quick loop."
+    },
+    {
+      "id": "zenodo-14043236-ccr5-test",
+      "name": "CCR5 receptor single molecules, test split, with TrackMate reference tracks",
+      "url": "https://zenodo.org/api/records/14043236/files/REAL.zip/content",
+      "filename": "REAL.zip",
+      "bytes": 12137710,
+      "sha256": "1392e1bba3d81638fa98b70aaf7e067c682f98c6f795e9b86cf5a2ba9677c970",
+      "doi": "10.5281/zenodo.14043236",
+      "licence": "CC-BY-4.0",
+      "licence_tier": "permissive",
+      "licence_source": "Zenodo record metadata, license.id = cc-by-4.0",
+      "status": "verified",
+      "verified_on": "2026-07-24",
+      "modality": "live-cell TIRF, single-molecule",
+      "label": "CCR5",
+      "n_frames": 50,
+      "shape_yx": [
+        496,
+        496
+      ],
+      "dtype": "uint8",
+      "archive": {
+        "format": "zip",
+        "extract_dir": "real_unz"
+      },
+      "movie": {
+        "kind": "frame-directory",
+        "path": "real_unz/REAL/CCR5/test",
+        "glob": "frame*.tif"
+      },
+      "ground_truth": "trackmate-xml",
+      "ground_truth_path": "real_unz/REAL/CCR5/test/_Tracks.xml",
+      "ground_truth_coords": "pixel",
+      "ground_truth_counts": {
+        "tracks": 290,
+        "detections": 3054
+      },
+      "ground_truth_note": "TrackMate output, not annotation.",
+      "calibration": {
+        "pixel_size_um": null,
+        "frame_interval_s": null,
+        "source": "none-in-file",
+        "note": "Same bare tifffile shape tag as the EB1 splits."
+      },
+      "exercises": [
+        "diffusive, non-directional motion \u2014 the opposite of a comet",
+        "confirms the detector is not tuned to elongated objects only"
+      ],
+      "tags": [
+        "not-microtubule",
+        "real-optics",
+        "single-molecule"
+      ],
+      "benchmark": false,
+      "provenance": "Video4 from Lorenzen et al., eLife 2022, 'Tracking receptor motions at the plasma membrane\u2026', re-cut by the SuB-VFI authors.",
+      "notes": "Not microtubules. Excluded from the default benchmark so the headline table stays a microtubule result; run scripts/benchmark_real.py --all to include it as a robustness check."
+    },
+    {
+      "id": "zenodo-14043236-lysosome-test",
+      "name": "Lysosomes, test split, with TrackMate reference tracks",
+      "url": "https://zenodo.org/api/records/14043236/files/REAL.zip/content",
+      "filename": "REAL.zip",
+      "bytes": 12137710,
+      "sha256": "1392e1bba3d81638fa98b70aaf7e067c682f98c6f795e9b86cf5a2ba9677c970",
+      "doi": "10.5281/zenodo.14043236",
+      "licence": "CC-BY-4.0",
+      "licence_tier": "permissive",
+      "licence_source": "Zenodo record metadata, license.id = cc-by-4.0",
+      "status": "verified",
+      "verified_on": "2026-07-24",
+      "modality": "live-cell, z-projected",
+      "label": "lysosome",
+      "n_frames": 19,
+      "shape_yx": [
+        512,
+        512
+      ],
+      "dtype": "uint8",
+      "archive": {
+        "format": "zip",
+        "extract_dir": "real_unz"
+      },
+      "movie": {
+        "kind": "frame-directory",
+        "path": "real_unz/REAL/LYSOSOME/test",
+        "glob": "image_*.tif"
+      },
+      "ground_truth": "trackmate-xml",
+      "ground_truth_path": "real_unz/REAL/LYSOSOME/test/_Tracks.xml",
+      "ground_truth_coords": "pixel",
+      "ground_truth_counts": {
+        "tracks": 829,
+        "detections": 8617
+      },
+      "ground_truth_note": "TrackMate output, not annotation.",
+      "calibration": {
+        "pixel_size_um": null,
+        "frame_interval_s": null,
+        "source": "none-in-file",
+        "note": "Same bare tifffile shape tag as the EB1 splits."
+      },
+      "exercises": [
+        "dense, bright, roughly isotropic puncta at ~250 detections per frame",
+        "the highest object count of any real movie here"
+      ],
+      "tags": [
+        "not-microtubule",
+        "real-optics"
+      ],
+      "benchmark": false,
+      "provenance": "Zproject folder of Source_Data_Lysosomes_z-proj_Fig_5.zip from the Content-Aware Frame Interpolation Microscopy deposit (Zenodo 10076346), re-cut by the SuB-VFI authors.",
+      "notes": "Not microtubules; excluded from the default benchmark for the same reason as CCR5."
+    },
+    {
+      "id": "biostudies-sbiad2078-1a-mts",
+      "name": "In-vitro TIRF GMPCPP-seed microtubule growth assay, single frame",
+      "url": "https://www.ebi.ac.uk/biostudies/files/S-BIAD2078/1a_MTs.tif",
+      "filename": "1a_MTs.tif",
+      "bytes": 530222,
+      "sha256": "45869a7461d0db1bb0c80d25abfc97b085b9b71f4e5b6156502dce9666379396",
+      "doi": "10.6019/S-BIAD2078",
+      "licence": "CC0",
+      "licence_tier": "permissive",
+      "licence_source": "BioStudies API, section attribute License = CC0",
+      "status": "verified",
+      "verified_on": "2026-07-24",
+      "modality": "in-vitro TIRF",
+      "label": "microtubules, 640 nm channel",
+      "n_frames": 1,
+      "shape_yx": [
+        512,
+        512
+      ],
+      "dtype": "uint16",
+      "archive": null,
+      "movie": {
+        "kind": "file",
+        "path": "1a_MTs.tif"
+      },
+      "ground_truth": null,
+      "ground_truth_path": null,
+      "ground_truth_counts": null,
+      "ground_truth_note": null,
+      "calibration": {
+        "pixel_size_um": null,
+        "frame_interval_s": null,
+        "source": "none-in-file",
+        "note": "The file states outright that it is uncalibrated: the MetaMorph <MetaData> carries spatial-calibration-state='off' with x=y=1 and empty units. It does record 'Ti2 Objective: 100x Apo TIRF Oil' and 'Exposure: 50 ms', but no camera pixel pitch, so a pixel size cannot be derived without inventing the sensor."
+      },
+      "exercises": [
+        "MetaMorph <MetaData> XML ImageDescription",
+        "an explicit spatial-calibration-state='off' \u2014 a file that says it is uncalibrated",
+        "16-bit input",
+        "real in-vitro TIRF optics and noise",
+        "a single-frame 'movie' \u2014 the degenerate T=1 case"
+      ],
+      "tags": [
+        "microtubule",
+        "real-optics",
+        "in-vitro",
+        "filament"
+      ],
+      "benchmark": false,
+      "provenance": "S-BIAD2078, 'NuMA is a mitotic adaptor protein that activates dynein and connects it to microtubule minus ends'. BioStudies records this file as Channel 640, NuMA 200 nM, Lis1 5000 nM. Despite the nearby 1a/2a names, registration and gradient-correlation checks show that it is not the same field as biostudies-sbiad2078-numa-lis1-stk.",
+      "notes": "One frame, so there is nothing to link and no tracking metric to compute. It is here for the loader and for filament segmentation, and it is the only CC0 still image of a TIRF reconstitution found anywhere public."
+    },
+    {
+      "id": "biostudies-sbiad2078-numa-lis1-stk",
+      "name": "In-vitro TIRF NuMA-Lis1 single molecules on microtubules, 2000-frame stream",
+      "url": "https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/078/S-BIAD2078/Files/2a_N-L%20200-100.stk",
+      "filename": "tirf_timelapse.stk",
+      "bytes": 1051221309,
+      "sha256": "16a9b6d07590556d3912e43771adf2b4504bfc49e6f5eb84ee5daaca338d4fd7",
+      "doi": "10.6019/S-BIAD2078",
+      "licence": "CC0",
+      "licence_tier": "permissive",
+      "licence_source": "BioStudies API, section attribute License = CC0",
+      "status": "verified",
+      "verified_on": "2026-07-24",
+      "modality": "in-vitro TIRF, single-molecule",
+      "label": "NuMA-Lis1, 488 nm channel",
+      "n_frames": 2000,
+      "shape_yx": [
+        512,
+        512
+      ],
+      "dtype": "uint16",
+      "archive": null,
+      "movie": {
+        "kind": "file",
+        "path": "tirf_timelapse.stk"
+      },
+      "ground_truth": null,
+      "ground_truth_path": null,
+      "ground_truth_counts": null,
+      "ground_truth_note": null,
+      "calibration": {
+        "pixel_size_um": null,
+        "frame_interval_s": 0.051,
+        "source": "metadata",
+        "note": "The interval is MEASURED from the file: the MetaMorph STK TimeCreated array holds 2000 timestamps spanning 101,747 ms, median successive difference 51 ms (min 50, max 51). This is a 20 fps stream acquisition, not a slow time-lapse. Pixel size remains unknown for the same reason as the companion 1a_MTs.tif \u2014 100x Apo TIRF Oil is recorded but no camera pitch is."
+      },
+      "exercises": [
+        "1 GB single-IFD MetaMorph STK: 2000 planes in ONE IFD, so a page-walking loader reports 1 frame and silently discards the movie",
+        "a frame interval that exists only as a per-plane timestamp array, not as a scalar field",
+        "the largest real movie registered here \u2014 a memory-pressure test as much as a correctness one"
+      ],
+      "tags": [
+        "real-optics",
+        "in-vitro",
+        "single-molecule",
+        "loader-trap",
+        "heavy"
+      ],
+      "benchmark": false,
+      "provenance": "S-BIAD2078; BioStudies records it as Channel 488, NuMA 200 nM, Lis1 5000 nM. It is not spatially paired with 1a_MTs.tif: phase-correlation and registered-gradient checks find no field correspondence, consistent with the separate 1a/2a source names.",
+      "notes": "This 1 GB file records the 488 nm channel of a single-molecule assay on static microtubules and exercises the single-IFD loader. It has no reference tracks and is excluded from the default fetch."
+    },
+    {
+      "id": "zenodo-4501412-eb3-timelapse",
+      "name": "EB3-GFP timelapse with nocodazole addition",
+      "url": "https://zenodo.org/api/records/4501412/files/EB3-timelapse.tif/content",
+      "filename": "eb3_timelapse.tif",
+      "bytes": 33396000,
+      "sha256": "4bd3f89107c9687d4584af1fb64ba726ffe6d3e9ff8f0f102626ef84adaeae82",
+      "doi": "10.5281/zenodo.4501412",
+      "licence": "CC-BY-4.0",
+      "licence_tier": "permissive",
+      "licence_source": "Zenodo record metadata, license.id = cc-by-4.0",
+      "attribution": "\"Example data from timelapse fluorescence imaging experiments\" by E.K. Mahlandt, J.J.G. Arts and J. Goedhart, DOI 10.5281/zenodo.4501412, licensed CC BY 4.0.",
+      "status": "verified",
+      "verified_on": "2026-07-25",
+      "modality": "live-cell fluorescence",
+      "label": "EB3-GFP",
+      "n_frames": 127,
+      "shape_yx": [
+        512,
+        512
+      ],
+      "dtype": "uint8",
+      "archive": null,
+      "movie": {
+        "kind": "file",
+        "path": "eb3_timelapse.tif"
+      },
+      "ground_truth": null,
+      "ground_truth_path": null,
+      "ground_truth_counts": null,
+      "ground_truth_note": null,
+      "calibration": {
+        "pixel_size_um": 0.26666673777779676,
+        "frame_interval_s": 10.000061988830566,
+        "source": "metadata",
+        "note": "Both numbers were MEASURED by mtrack.io.load_movie from metadata embedded in EB3-timelapse.tif. A direct file load returned 0.26666673777779676 um/px and 10.000061988830566 s/frame with calibration_source='metadata', so no external calibration measurement is needed. mtrack.datasets.load deliberately replays the verified registry values as user-supplied runtime calibration; demo manifests therefore record source='metadata' and runtime_source='user'."
+      },
+      "exercises": [
+        "embedded spatial and temporal calibration",
+        "real EB-comet negative control after nocodazole addition"
+      ],
+      "tags": [
+        "microtubule",
+        "real-optics",
+        "eb-comet"
+      ],
+      "benchmark": false,
+      "provenance": "Zenodo 4501412, 'Example data from timelapse fluorescence imaging experiments', file key EB3-timelapse.tif.",
+      "notes": "The local filename is eb3_timelapse.tif while the deposited file key is EB3-timelapse.tif. No ground truth, so it cannot be scored; it is the project's real-data demo and negative control. CELL TYPE IS NOT STATED IN THE SOURCE. The Zenodo description names a cell type for every other file in the deposit ('endothelial cells' for mNeon-CAAX.tif, 'an endothelial cell' for 2010230_BOEC-mTq2-CaaX.tif) and says only 'Microtubule dynamics. Nocodazole is added midway through the movie to disrupt the microtubules (label: EB3-GFP). Time interval ~10s.' for this one. The distinction is quantitative, not cosmetic: HUVEC-on-glass comets run near 5 um/min while HeLa-class lines run 14-20, so assuming a cell type picks the expected growth-rate band and can make a tracker discrepancy look biologically explained when it is not. NOCODAZOLE DOSE IS ALSO UNRECORDED - checked across the Zenodo API record, all nine deposited files, the accompanying preprint, the cited marker paper and the TIFF's embedded metadata. Wu et al. 2005 (10.1083/jcb.200503028) report that 100 nM nocodazole makes +TIP comets 'vanish within 1 min' at a dose 'which leaves the interphase microtubule array largely intact but blocks growth at the plus end and dissociates +TIPs'. So a fast collapse indicates roughly 100 nM or above and does not indicate micromolar. Measured here: detections per frame fall from ~275 to ~13 between frames 57 and 60, so inside 30 s. Inferring a dose from the collapse remains circular, so this movie is non-contradiction rather than independent confirmation. One asymmetry to keep in mind when reading the 95%: a detector counts comets, and a dose that shortens comets removes them from a count without removing them from the cell, so part of any measured collapse is loss of detectability rather than loss of microtubules. Punctate contrast, which falls 36.5% here, is the quantity that speaks to comet brightness and length directly."
+    },
+    {
+      "id": "zenodo-6850280-llcpk1-apoptotic",
+      "name": "LLC-PK1 cell expressing mEmerald-EB3, apoptotic",
+      "url": "https://zenodo.org/api/records/6850280/files/Apoptotic%20LLC-PK1%20cell%20expressing%20mEmerald-EB3.tif/content",
+      "filename": "llcpk1_apoptotic.tif",
+      "bytes": 70590287,
+      "sha256": "256419a8a2336a8210c96eb269f35072ee350a2066a0812ab350a91e3b1f1722",
+      "doi": "10.5281/zenodo.6850280",
+      "licence": "CC-BY-4.0",
+      "licence_tier": "permissive",
+      "licence_source": "Zenodo record metadata, license.id = cc-by-4.0",
+      "attribution": "\"Live-cell imaging of LLC-PK1 cells microtubule dynamics\" by Alejandro Linares, DOI 10.5281/zenodo.6850280, licensed CC BY 4.0.",
+      "status": "verified",
+      "verified_on": "2026-07-31",
+      "modality": "live-cell widefield",
+      "label": "mEmerald-EB3",
+      "n_frames": 167,
+      "shape_yx": [
+        650,
+        650
+      ],
+      "dtype": "uint8",
+      "archive": null,
+      "movie": {
+        "kind": "file",
+        "path": "llcpk1_apoptotic.tif",
+        "axes": "TYX"
+      },
+      "ground_truth": null,
+      "ground_truth_path": null,
+      "ground_truth_counts": null,
+      "ground_truth_note": null,
+      "calibration": {
+        "pixel_size_um": 0.043,
+        "frame_interval_s": 2.0,
+        "source": "deposit-prose",
+        "note": "THE REASON THIS REGISTRY EXISTS. Both numbers appear only in the Zenodo deposit's prose; the file itself declares its 167 timepoints as ImageJ 'slices' (Z) rather than 'frames' (T), gives no frame interval at all, and carries unit=inch with XResolution 300/inch \u2014 ImageJ's default when calibration was never set, i.e. UNCALIBRATED. A loader that trusts unit=inch gets 84.67 um/px, roughly 2000x too large; mtrack.io correctly returns 'assumed' instead, so that specific bug is fixed. Recording 0.043 and 2.0 here is what stops the real numbers being lost."
+      },
+      "exercises": [
+        "timepoints declared as Z slices, not T frames \u2014 mtrack.io.load_movie's default z='max' collapses all 167 into ONE frame, silently, so the registry sets movie.axes to TYX",
+        "unit=inch meaning uncalibrated, not calibrated in inches",
+        "no frame interval in the file",
+        "calibration that exists only in deposit prose"
+      ],
+      "tags": [
+        "microtubule",
+        "real-optics",
+        "eb-comet",
+        "calibration-trap",
+        "heavy"
+      ],
+      "benchmark": false,
+      "provenance": "Zenodo 6850280, 'Live-cell imaging of LLC-PK1 cells microtubule dynamics'.",
+      "notes": "No ground truth, so it cannot be scored \u2014 it is a face-validity and loader-hardening file. 70 MB; not fetched by the default fetch."
+    },
+    {
+      "id": "zenodo-6850280-llcpk1-live",
+      "name": "Live LLC-PK1 cells expressing mEmerald-EB3",
+      "url": "https://zenodo.org/api/records/6850280/files/Live%20LLC-PK1%20cells%20expressing%20mEmerald-EB3.tif/content",
+      "filename": "llcpk1_live.tif",
+      "bytes": 220472787,
+      "sha256": "4687ed4d8e2e16272a2a81f058835d9fc9c3bed69f161fbc96b86cabdff3a79a",
+      "doi": "10.5281/zenodo.6850280",
+      "licence": "CC-BY-4.0",
+      "licence_tier": "permissive",
+      "licence_source": "Zenodo record metadata, license.id = cc-by-4.0",
+      "attribution": "\"Live-cell imaging of LLC-PK1 cells microtubule dynamics\" by Alejandro Linares, DOI 10.5281/zenodo.6850280, licensed CC BY 4.0.",
+      "status": "verified",
+      "verified_on": "2026-08-11",
+      "modality": "live-cell widefield",
+      "label": "mEmerald-EB3",
+      "n_frames": 167,
+      "shape_yx": [
+        1100,
+        1200
+      ],
+      "dtype": "uint8",
+      "archive": null,
+      "movie": {
+        "kind": "file",
+        "path": "llcpk1_live.tif",
+        "axes": "TYX"
+      },
+      "ground_truth": null,
+      "ground_truth_path": null,
+      "ground_truth_counts": null,
+      "ground_truth_note": null,
+      "calibration": {
+        "pixel_size_um": 0.043,
+        "frame_interval_s": 2.0,
+        "source": "deposit-prose",
+        "note": "Both values are stated in the Zenodo deposit prose. Verified on the pinned local file: ImageJ records 167 timepoints as Z slices, supplies no frame interval, and leaves the default 300/inch spatial metadata, so the file itself is not calibrated. The registry supplies TYX axes and replays the deposit's 0.043 um/px and 2 s values at runtime."
+      },
+      "exercises": [
+        "healthy LLC-PK1 counterpart from the same deposit, not the same acquisition",
+        "the largest permissive real EB movie found"
+      ],
+      "tags": [
+        "microtubule",
+        "real-optics",
+        "eb-comet",
+        "calibration-trap",
+        "heavy"
+      ],
+      "benchmark": false,
+      "provenance": "Zenodo 6850280, 'Live-cell imaging of LLC-PK1 cells microtubule dynamics'. The 220,472,787-byte TIFF and its Zenodo MD5 were verified locally; it is a separate healthy-cell acquisition from the apoptotic file.",
+      "notes": "220 MB, 167 x 1100 x 1200 uint8. No ground truth. The TIFF's ImageJ ZYX/slices declaration and default inch unit are calibration traps; load through this registry so the verified TYX override and deposit-prose calibration are applied."
+    },
+    {
+      "id": "cil-40366-eb1",
+      "name": "GFP-EB1 comets in LLC-PK1 pig kidney epithelial cells",
+      "url": "https://cildata.crbs.ucsd.edu/media/images/40366/40366.tif",
+      "filename": "cil_40366_eb1.tif",
+      "bytes": 62400000,
+      "sha256": "3694d9feaaa611aa12669eab50a125745742b248247e67ea702f8db252cdac04",
+      "doi": "10.7295/W9CIL40366",
+      "licence": "Public Domain",
+      "licence_tier": "permissive",
+      "licence_source": "CIL:40366 record page, which states that the image is in the public domain and free of copyright restrictions; credit is requested only as a scientific courtesy.",
+      "status": "verified",
+      "verified_on": "2026-07-25",
+      "modality": "live-cell spinning-disk confocal",
+      "label": "GFP-EB1",
+      "n_frames": 93,
+      "shape_yx": [
+        515,
+        650
+      ],
+      "dtype": "uint16",
+      "archive": null,
+      "movie": {
+        "kind": "file",
+        "path": "cil_40366_eb1.tif",
+        "axes": "TYX"
+      },
+      "ground_truth": null,
+      "ground_truth_path": null,
+      "ground_truth_counts": null,
+      "ground_truth_note": null,
+      "calibration": {
+        "pixel_size_um": null,
+        "frame_interval_s": 2.0,
+        "source": "deposit-prose",
+        "note": "The CIL record states a 2 s frame interval, while its Pixel Size field is present and empty and the OME-TIFF contains no PhysicalSizeX, TimeIncrement, or DeltaT. Supplying the verified interval makes durations and pixel-per-time quantities honest, while growth rate in um/min remains unavailable and dynamics are skipped because the spatial scale is unknown. Re-checked against the live CIL:40366 record on 2026-07-27: the Pixel Size cells for X and Y are both rendered empty, the Time axis reads '2 seconds' over 93 frames, and the record's Technical Details name the source publication as Salaycik et al. 2005, 'Quantification of microtubule nucleation, growth and dynamics in wound-edge cells', J Cell Sci 118:4113-4122, doi 10.1242/jcs.02531. That paper is the right place to look for the missing pixel size, and it is also the paper that reports EB1 comet density in this cell line, which makes a density check against it a comparison with the deposit's own source rather than with a different study. Its full text sits behind a bot challenge, so the pixel size is still not stated anywhere I can read. DERIVED PIXEL SIZE, 0.133 um/px, from two independent routes that agree to 0.7%. Route 1: Rusan, Tulu, Fagerstrom & Wadsworth 2002, J Cell Biol 158:997-1003, doi 10.1083/jcb.200204109, PMC2173209, full text read here, writes of 'fluorescence intensity values in a single pixel width (0.133 um)' and describes the same rig in its Methods, 'a Nikon Eclipse TE 300 microscope equipped with a 100x phase, NA 1.4 objective lens, a Perkin Elmer Spinning Disc Confocal Scan head ... and a Roper Micromax interline transfer cooled CCD camera', acquiring 'at 2-s intervals'. The deposit's OME-XML preserves the original filename 06250206.stk, which reads as 25 June 2002 and is contemporaneous. Route 2: the MicroMAX 1300Y array is 1300x1030 at 6.7 um pitch, and this file is exactly 650x515, so 2x2 binning, giving 6.7 * 2 / 100 = 0.134 um/px. Both routes are inference, not a statement about THIS deposit, so pixel_size_um is deliberately left null rather than laundering a derived value into calibrated provenance. The v1 Calibration model preserves per-axis provenance but has no level for 'derived'. Field of view at 0.133 um/px is 86.5 x 68.5 um."
+      },
+      "exercises": [
+        "asymmetric calibration: verified time interval with genuinely unknown pixel size",
+        "big-endian, uncompressed OME-TIFF with a correct TYX declaration",
+        "historical silent 2x rate hazard when the record's 2 s interval was dropped; current calibrated-rate surfaces are suppressed when temporal provenance is absent"
+      ],
+      "tags": [
+        "microtubule",
+        "real-optics",
+        "eb-comet",
+        "calibration-trap"
+      ],
+      "benchmark": false,
+      "provenance": "Patricia Wadsworth, U Serder Tulu (2012) CIL:40366, Sus scrofa domestica, kidney epithelial cell. CIL. Dataset. (RRID:SCR_003510). https://doi.org/10.7295/W9CIL40366",
+      "notes": "No ground truth, so it cannot be scored. CIL requests attribution as a courtesy rather than a legal condition. At 62,400,000 bytes, it remains in the normal all-permissive fetch as the best-licensed real EB-comet movie registered here."
+    },
+    {
+      "id": "ssbd-11740-venus-eb1",
+      "name": "Venus-EB1 and mCherry-ZO-1 in Eph4 mouse epithelial cells",
+      "url": "https://ssbd.riken.jp/data/ssbd-000339/raw_image/FigS1C_MovieS2_EB1/FigS1C_MovieS2.tif",
+      "filename": "ssbd_11740_eb1.tif",
+      "bytes": 155203007,
+      "sha256": "5318adec997973beafc6159c7fa50d1c8f4d33b458bdf50a5add2663f483aa47",
+      "doi": null,
+      "licence": "CC BY-NC 4.0 (conflicting: SSBD:database states CC BY)",
+      "licence_tier": "noncommercial",
+      "licence_source": "CONFLICTING PRIMARY SOURCES for the same deposit. https://ssbd.riken.jp/database/project/339-Tsukita-Cobl/ states 'CC BY' with no version; https://ssbd.riken.jp/repository/ssbd-repos-000339/ states 'CC BY-NC 4.0' for the same title and data. The per-dataset page https://ssbd.riken.jp/database/dataset/11740/ could not be retrieved to break the tie. The site-wide notice at https://ssbd.riken.jp/database/copyright/ does defer to per-page terms ('unless explicitly specified otherwise'), so the conflict is between two per-deposit statements rather than site-versus-dataset. Tiered to the more restrictive claim: both readings permit non-commercial research use, so noncommercial is the floor they agree on. Do NOT promote to permissive without a primary source that resolves the conflict.",
+      "status": "verified",
+      "verified_on": "2026-07-25",
+      "modality": "live-cell confocal",
+      "label": "Venus-EB1",
+      "n_frames": 37,
+      "shape_yx": [
+        1024,
+        1024
+      ],
+      "dtype": "uint16",
+      "archive": null,
+      "movie": {
+        "kind": "file",
+        "path": "ssbd_11740_eb1.tif",
+        "axes": "TCYX",
+        "channel": 1
+      },
+      "ground_truth": null,
+      "ground_truth_path": null,
+      "ground_truth_counts": null,
+      "ground_truth_note": null,
+      "calibration": {
+        "pixel_size_um": 0.04,
+        "frame_interval_s": 3.0,
+        "source": "deposit-prose",
+        "note": "The 0.04 um/px spatial calibration is present in the TIFF, while the SSBD dataset page states the 3 s interval. The single block uses deposit-prose because not every supplied number comes from file metadata."
+      },
+      "exercises": [
+        "third real ImageJ slices=-as-time trap and the first two-channel instance: 37 timepoints x 2 channels are stored as 74 IFDs with channels=2 and slices=37 but no frames= key",
+        "channel selection must reach the loader: movie.channel is 0-based, so the wanted Venus-EB1 signal is channel 1 and the decoy mCherry-ZO-1 tight-junction marker is channel 0 — the default. Selecting wrong returns the right shape and frame count for the wrong protein",
+        "16-bit uncompressed intensities suitable for meaningful SNR measurement"
+      ],
+      "tags": [
+        "microtubule",
+        "real-optics",
+        "eb-comet",
+        "loader-trap",
+        "heavy"
+      ],
+      "benchmark": false,
+      "provenance": "SSBD:11740, project 339-Tsukita-Cobl; Tsukita K et al., Science Advances 2023;9(7):eadf6358.",
+      "notes": "No ground truth, so it cannot be scored. The server reports 155,203,007 bytes, and the file holds 74 IFDs. The SHA-256 comes from one complete download whose byte count matches: a single observation. GITIGNORED ONLY — never commit or redistribute, and no commercial use, because one of the two conflicting primary licence statements is CC BY-NC 4.0 (see licence_source). Being noncommercial it needs allow_noncommercial to fetch at all, and the heavy tag also keeps it out of bulk fetches."
+    },
+    {
+      "id": "biostudies-jcbd-201412075-fig1e",
+      "name": "EB3-mCherry in COS-7 cells, MetaMorph single-IFD stack",
+      "url": "https://www.ebi.ac.uk/biostudies/files/S-JCBD-201412075/u/jcb/S-JCBD-201412075/Figure%201%20-%20E-628573.zip",
+      "filename": "jcb_fig1e.zip",
+      "bytes": 3171821,
+      "sha256": "4b6d4ee08498de1c03a47f0caddbdd62df3f7adde14d21d7030b59b95a060711",
+      "doi": null,
+      "licence": "CC-BY-NC-SA",
+      "licence_tier": "noncommercial",
+      "licence_source": "BioStudies API, section attribute License = CC-BY-NC-SA",
+      "status": "verified",
+      "verified_on": "2026-07-24",
+      "modality": "live-cell widefield",
+      "label": "EB3-mCherry",
+      "n_frames": 25,
+      "shape_yx": [
+        250,
+        250
+      ],
+      "dtype": "uint16",
+      "archive": {
+        "format": "zip",
+        "extract_dir": "jcb_fig1e"
+      },
+      "movie": {
+        "kind": "unresolved",
+        "path": null
+      },
+      "ground_truth": null,
+      "ground_truth_path": null,
+      "ground_truth_counts": null,
+      "ground_truth_note": null,
+      "calibration": {
+        "pixel_size_um": null,
+        "frame_interval_s": null,
+        "source": "unknown",
+        "note": "Not inspected; the file has not been fetched here."
+      },
+      "exercises": [
+        "all 25 planes in a single IFD \u2014 a loader walking the IFD chain reports 1 frame and silently drops the movie",
+        "the noncommercial licence gate"
+      ],
+      "tags": [
+        "microtubule",
+        "real-optics",
+        "eb-comet",
+        "loader-trap"
+      ],
+      "benchmark": false,
+      "provenance": "Watanabe et al., J Cell Biol 2015, deposit S-JCBD-201412075, Figure 1E.",
+      "notes": "NEVER COMMIT. 3,171,821 bytes is the size of the ZIP, not of the .stk inside it. The .stk member name is not recorded because the archive has not been opened, so movie.kind is 'unresolved' and load() says so rather than guessing. The SHA-256 was pinned on 2026-11-13 from one download whose byte count matched: a single observation, so it is trust on first use."
+    },
+    {
+      "id": "biostudies-jcbd-201412075-fig5a",
+      "name": "GFP-KIF2A in control cells, Zeiss LSM",
+      "url": "https://www.ebi.ac.uk/biostudies/files/S-JCBD-201412075/u/jcb/S-JCBD-201412075/Figure%205%20-%20A-633604.zip",
+      "filename": "jcb_fig5a.zip",
+      "bytes": 787769,
+      "sha256": "c6a65e903bd253e322dd3fe1538c2614f3ed0c438805e73cb0d92df86381ba80",
+      "doi": null,
+      "licence": "CC-BY-NC-SA",
+      "licence_tier": "noncommercial",
+      "licence_source": "BioStudies API, section attribute License = CC-BY-NC-SA",
+      "status": "verified",
+      "verified_on": "2026-07-24",
+      "modality": "confocal",
+      "label": "GFP-KIF2A",
+      "n_frames": null,
+      "shape_yx": null,
+      "dtype": null,
+      "archive": {
+        "format": "zip",
+        "extract_dir": "jcb_fig5a"
+      },
+      "movie": {
+        "kind": "unresolved",
+        "path": null
+      },
+      "ground_truth": null,
+      "ground_truth_path": null,
+      "ground_truth_counts": null,
+      "ground_truth_note": null,
+      "calibration": {
+        "pixel_size_um": null,
+        "frame_interval_s": null,
+        "source": "unknown",
+        "note": "Not inspected."
+      },
+      "exercises": [
+        "Zeiss .lsm: RGB photometric, 2 samples/pixel, bps=272 (a tag pointer both file(1) and a naive parser misread) \u2014 looks malformed, isn't",
+        "the .lsm reader on two channels stored as RGB samples in one 400 x 400 frame"
+      ],
+      "tags": [
+        "real-optics",
+        "loader-trap"
+      ],
+      "benchmark": false,
+      "provenance": "Watanabe et al., J Cell Biol 2015, deposit S-JCBD-201412075, Figure 5A.",
+      "notes": "NEVER COMMIT. 787,769 B is the size of the containing ZIP, 'Figure 5 - A-633604.zip', not of the .lsm inside it. mtrack reads the .lsm as one 400 x 400 frame of two channels with 0.0830 \u00b5m pixels. The SHA-256 was pinned on 2026-11-13 from one download whose byte count matched: a single observation, so it is trust on first use."
+    },
+    {
+      "id": "fiji-faketracks",
+      "name": "Fiji sample movie FakeTracks.tif",
+      "url": "https://samples.fiji.sc/FakeTracks.tif",
+      "filename": "FakeTracks.tif",
+      "bytes": 825571,
+      "sha256": "dbe7fbe73a5a6e141ffd1182354d7dd0a9c138984be96b8b88decb4b54e9c941",
+      "doi": null,
+      "licence": null,
+      "licence_tier": "unknown",
+      "licence_source": "no licence identifier found at samples.fiji.sc",
+      "status": "verified",
+      "verified_on": "2026-07-24",
+      "modality": "synthetic",
+      "label": "fake spots",
+      "n_frames": null,
+      "shape_yx": null,
+      "dtype": null,
+      "archive": null,
+      "movie": {
+        "kind": "file",
+        "path": "FakeTracks.tif"
+      },
+      "ground_truth": null,
+      "ground_truth_path": null,
+      "ground_truth_counts": null,
+      "ground_truth_note": null,
+      "calibration": {
+        "pixel_size_um": null,
+        "frame_interval_s": null,
+        "source": "unknown",
+        "note": "Not inspected."
+      },
+      "exercises": [
+        "a tiny smoke fixture the TrackMate tutorials use"
+      ],
+      "tags": [
+        "synthetic",
+        "smoke-fixture"
+      ],
+      "benchmark": false,
+      "provenance": "Fiji sample server.",
+      "notes": "NEVER COMMIT OR REDISTRIBUTE THESE BYTES. No licence was stated anywhere, so licence_tier is 'unknown' and fetch refuses it by default. Nothing here depends on it; it is registered so that its absence is a recorded decision rather than an oversight. The SHA-256 was pinned on 2026-11-13 from one fresh download whose byte count matched: a single observation, so it is trust on first use."
+    },
+    {
+      "id": "zenodo-15640817-filament-dataset",
+      "name": "MT gliding assay filaments, Roboflow YOLO export",
+      "url": "https://zenodo.org/api/records/15640817/files/Filament_Dataset.zip/content",
+      "filename": "Filament_Dataset.zip",
+      "bytes": 16452683,
+      "sha256": "f98860e47b6e25b68748f328ac0ad901fb1f5a198f8ece2c84dba85da7a0454c",
+      "doi": "10.5281/zenodo.15640817",
+      "licence": "CC-BY-4.0",
+      "licence_tier": "permissive",
+      "licence_source": "Zenodo record metadata, license.id = cc-by-4.0",
+      "status": "verified",
+      "verified_on": "2026-07-24",
+      "modality": "in-vitro gliding assay",
+      "label": "gliding filaments",
+      "n_frames": null,
+      "shape_yx": [
+        640,
+        640
+      ],
+      "dtype": "uint8",
+      "archive": {
+        "format": "zip",
+        "extract_dir": "filament_dataset"
+      },
+      "movie": {
+        "kind": "not-a-movie",
+        "path": null
+      },
+      "ground_truth": null,
+      "ground_truth_path": null,
+      "ground_truth_counts": null,
+      "ground_truth_note": null,
+      "calibration": {
+        "pixel_size_um": null,
+        "frame_interval_s": null,
+        "source": "unknown",
+        "note": "Not applicable \u2014 the images are resized and shuffled crops."
+      },
+      "exercises": [
+        "nothing in this pipeline"
+      ],
+      "tags": [
+        "microtubule",
+        "detection-only",
+        "mislabelled"
+      ],
+      "benchmark": false,
+      "provenance": "Zenodo 15640817, 'Machine Learning Detection of Microtubule and Swarms Gliding on 2D Kinesin\u2026'.",
+      "notes": "The archive contains 397 shuffled 640x640 RGB JPEGs with 397 bounding-box label files and a data.yaml declaring one class, 'microtubule'. It has no temporal order or track identities. The archive matches the source record's MD5 a141e0ab48cc635912a4e010c4db0a05."
+    },
+    {
+      "id": "isbi-ptc-original-host",
+      "name": "ISBI Particle Tracking Challenge, original distribution",
+      "url": null,
+      "filename": null,
+      "bytes": null,
+      "sha256": null,
+      "doi": null,
+      "licence": null,
+      "licence_tier": "unknown",
+      "licence_source": "not reachable",
+      "status": "dead",
+      "verified_on": "2026-07-24",
+      "modality": "synthetic",
+      "label": "ISBI PTC",
+      "n_frames": null,
+      "shape_yx": null,
+      "dtype": null,
+      "archive": null,
+      "movie": {
+        "kind": "unresolved",
+        "path": null
+      },
+      "ground_truth": null,
+      "ground_truth_path": null,
+      "ground_truth_counts": null,
+      "ground_truth_note": null,
+      "calibration": {
+        "pixel_size_um": null,
+        "frame_interval_s": null,
+        "source": "unknown",
+        "note": null
+      },
+      "exercises": [],
+      "tags": [
+        "dead"
+      ],
+      "benchmark": false,
+      "provenance": "http://bioimageanalysis.org/track/",
+      "notes": "DEAD: 302 -> 301 -> 404, observed. Recorded so it is not re-checked. The working route to the MICROTUBULE scenario is zenodo-14043236-isbi-mt-snr7-low / -high, which carry the challenge's own TrackContestISBI2012 ground truth."
+    }
+  ]
+}

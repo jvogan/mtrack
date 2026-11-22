@@ -1,0 +1,9 @@
+mtrack Python distribution
+Copyright 2026 Jacob Vogan
+
+This distribution contains verified dataset registry metadata but no
+microscopy movies. Third-party runtime dependencies are installed separately
+and are not incorporated into the wheel.
+
+The software is licensed under MIT. Dataset licences remain independent of the
+software licence.

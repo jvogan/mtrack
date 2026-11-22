@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 716" width="880" height="716" role="img" aria-labelledby="t d">
+  <title id="t">How mtrack measures microtubule growth</title>
+  <desc id="d">A time-lapse movie goes in. mtrack finds the comets in each frame above a threshold set from the movie's noise, links them frame to frame into tracks, splits each track into growth segments and fits each one's speed. Out come the growth rate, 19.8 µm/min, the median of 1224 growth segments, with a verdict of usable, usable with caveats, or withheld with the reason, set by checks of calibration, crowding, drift, zigzag tracks and linking; pages to check the work (tracks viewer, kymograph, gallery, 3D view of a z-stack); files for ImageJ and Fiji; and a methods paragraph.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; fill: #1f2328; }
+    .h { font-size: 19px; font-weight: 600; }
+    .t { font-size: 17px; }
+    .c { font-size: 16px; fill: #59636e; }
+    .s { font-size: 15px; fill: #59636e; }
+    .q { font-size: 17px; font-style: italic; }
+    .m { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: 16px; fill: #0550ae; }
+    .big { font-size: 34px; font-weight: 700; }
+    .pill { font-size: 16px; font-weight: 600; }
+    .card { fill: #ffffff; stroke: #d0d7de; stroke-width: 1.5; }
+    .arrow { fill: none; stroke: #6e7781; stroke-width: 2.5; }
+    .back { fill: none; stroke: #6e7781; stroke-width: 2.5; stroke-dasharray: 7 5; }
+    .life { fill: none; stroke: #afb8c1; stroke-width: 1.5; stroke-dasharray: 3 6; }
+  </style>
+  <rect x="0.75" y="0.75" width="878.5" height="714.5" rx="16" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#6e7781"/>
+    </marker>
+    <g id="comet"><ellipse cx="-8" rx="9" ry="2.6" fill="#ffffff" opacity="0.4"/><ellipse rx="6.5" ry="3.4" fill="#ffffff"/></g>
+    <clipPath id="f"><rect width="150" height="108" rx="6"/></clipPath>
+  </defs>
+  <text class="h" x="118" y="52" text-anchor="middle">Movie</text>
+  <text class="c" x="118" y="218" text-anchor="middle">a time-lapse, such as</text>
+  <text class="c" x="118" y="240" text-anchor="middle">EB1 or EB3 comets</text>
+  <text class="h" x="333" y="52" text-anchor="middle">Find comets</text>
+  <text class="c" x="333" y="218" text-anchor="middle">in each frame, above a</text>
+  <text class="c" x="333" y="240" text-anchor="middle">threshold set from</text>
+  <text class="c" x="333" y="262" text-anchor="middle">the movie’s noise</text>
+  <text class="h" x="548" y="52" text-anchor="middle">Link into tracks</text>
+  <text class="c" x="548" y="218" text-anchor="middle">frame to frame, across</text>
+  <text class="c" x="548" y="240" text-anchor="middle">gaps of up to 2 frames</text>
+  <text class="h" x="763" y="52" text-anchor="middle">Measure growth</text>
+  <text class="c" x="763" y="218" text-anchor="middle">split each track into</text>
+  <text class="c" x="763" y="240" text-anchor="middle">growth segments and</text>
+  <text class="c" x="763" y="262" text-anchor="middle">fit each one’s speed</text>
+  <rect x="63" y="78" width="130" height="94" rx="6" fill="#8c959f"/>
+  <rect x="53" y="88" width="130" height="94" rx="6" fill="#57606a"/>
+  <g transform="translate(43,98) scale(0.8667)"><rect width="150" height="108" rx="7" fill="#24292f"/><use href="#comet" transform="translate(38,30) rotate(-20)"/><use href="#comet" transform="translate(104,22) rotate(12)"/><use href="#comet" transform="translate(122,74) rotate(58)"/><use href="#comet" transform="translate(58,84) rotate(200)"/><use href="#comet" transform="translate(22,62) rotate(160)"/><use href="#comet" transform="translate(86,54) rotate(-40)"/></g>
+  <g transform="translate(258,80)"><rect width="150" height="108" rx="6" fill="#24292f"/><g clip-path="url(#f)"><circle cx="38" cy="30" r="10" fill="none" stroke="#79c0ff" stroke-width="2"/><circle cx="104" cy="22" r="10" fill="none" stroke="#79c0ff" stroke-width="2"/><circle cx="122" cy="74" r="10" fill="none" stroke="#79c0ff" stroke-width="2"/><circle cx="58" cy="84" r="10" fill="none" stroke="#79c0ff" stroke-width="2"/><circle cx="22" cy="62" r="10" fill="none" stroke="#79c0ff" stroke-width="2"/><circle cx="86" cy="54" r="10" fill="none" stroke="#79c0ff" stroke-width="2"/></g><use href="#comet" transform="translate(38,30) rotate(-20)"/><use href="#comet" transform="translate(104,22) rotate(12)"/><use href="#comet" transform="translate(122,74) rotate(58)"/><use href="#comet" transform="translate(58,84) rotate(200)"/><use href="#comet" transform="translate(22,62) rotate(160)"/><use href="#comet" transform="translate(86,54) rotate(-40)"/></g>
+  <g transform="translate(473,80)"><rect width="150" height="108" rx="6" fill="#24292f"/><g clip-path="url(#f)"><polyline points="13.9,58.7 16.4,50.8 20.3,43.9 25.3,37.9 31.3,33.3 38,30" fill="none" stroke="#79c0ff" stroke-width="2.2" stroke-linejoin="round"/><circle cx="13.9" cy="58.7" r="2.2" fill="#79c0ff"/><circle cx="16.4" cy="50.8" r="2.2" fill="#79c0ff"/><circle cx="20.3" cy="43.9" r="2.2" fill="#79c0ff"/><circle cx="25.3" cy="37.9" r="2.2" fill="#79c0ff"/><circle cx="31.3" cy="33.3" r="2.2" fill="#79c0ff"/><polyline points="68.3,33.6 74.7,28.2 81.6,24.4 89,22 96.5,21.2 104,22" fill="none" stroke="#79c0ff" stroke-width="2.2" stroke-linejoin="round"/><circle cx="68.3" cy="33.6" r="2.2" fill="#79c0ff"/><circle cx="74.7" cy="28.2" r="2.2" fill="#79c0ff"/><circle cx="81.6" cy="24.4" r="2.2" fill="#79c0ff"/><circle cx="89" cy="22" r="2.2" fill="#79c0ff"/><circle cx="96.5" cy="21.2" r="2.2" fill="#79c0ff"/><polyline points="120.7,36.5 117.8,44.3 116.6,52.2 116.9,59.9 118.7,67.3 122,74" fill="none" stroke="#79c0ff" stroke-width="2.2" stroke-linejoin="round"/><circle cx="120.7" cy="36.5" r="2.2" fill="#79c0ff"/><circle cx="117.8" cy="44.3" r="2.2" fill="#79c0ff"/><circle cx="116.6" cy="52.2" r="2.2" fill="#79c0ff"/><circle cx="116.9" cy="59.9" r="2.2" fill="#79c0ff"/><circle cx="118.7" cy="67.3" r="2.2" fill="#79c0ff"/><polyline points="94.9,77.5 87.9,81.9 80.5,84.8 72.9,86.1 65.3,85.8 58,84" fill="none" stroke="#79c0ff" stroke-width="2.2" stroke-linejoin="round"/><circle cx="94.9" cy="77.5" r="2.2" fill="#79c0ff"/><circle cx="87.9" cy="81.9" r="2.2" fill="#79c0ff"/><circle cx="80.5" cy="84.8" r="2.2" fill="#79c0ff"/><circle cx="72.9" cy="86.1" r="2.2" fill="#79c0ff"/><circle cx="65.3" cy="85.8" r="2.2" fill="#79c0ff"/><polyline points="58.9,68.5 51.9,64.1 44.5,61.2 36.9,59.9 29.3,60.2 22,62" fill="none" stroke="#79c0ff" stroke-width="2.2" stroke-linejoin="round"/><circle cx="58.9" cy="68.5" r="2.2" fill="#79c0ff"/><circle cx="51.9" cy="64.1" r="2.2" fill="#79c0ff"/><circle cx="44.5" cy="61.2" r="2.2" fill="#79c0ff"/><circle cx="36.9" cy="59.9" r="2.2" fill="#79c0ff"/><circle cx="29.3" cy="60.2" r="2.2" fill="#79c0ff"/><polyline points="49.1,60.5 57.2,62.3 65.1,62.4 72.8,61 79.8,58.2 86,54" fill="none" stroke="#79c0ff" stroke-width="2.2" stroke-linejoin="round"/><circle cx="49.1" cy="60.5" r="2.2" fill="#79c0ff"/><circle cx="57.2" cy="62.3" r="2.2" fill="#79c0ff"/><circle cx="65.1" cy="62.4" r="2.2" fill="#79c0ff"/><circle cx="72.8" cy="61" r="2.2" fill="#79c0ff"/><circle cx="79.8" cy="58.2" r="2.2" fill="#79c0ff"/></g><use href="#comet" transform="translate(38,30) rotate(-20)"/><use href="#comet" transform="translate(104,22) rotate(12)"/><use href="#comet" transform="translate(122,74) rotate(58)"/><use href="#comet" transform="translate(58,84) rotate(200)"/><use href="#comet" transform="translate(22,62) rotate(160)"/><use href="#comet" transform="translate(86,54) rotate(-40)"/></g>
+  <g transform="translate(695,176)">
+    <rect x="-8" y="-100" width="156" height="108" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+    <path d="M0 -92 V0 H140" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+    <circle cx="8" cy="-11.8" r="2.6" fill="#8c959f"/>
+    <circle cx="18" cy="-15.9" r="2.6" fill="#8c959f"/>
+    <circle cx="28" cy="-27.2" r="2.6" fill="#8c959f"/>
+    <circle cx="38" cy="-32.4" r="2.6" fill="#8c959f"/>
+    <circle cx="48" cy="-44" r="2.6" fill="#8c959f"/>
+    <circle cx="58" cy="-48.9" r="2.6" fill="#8c959f"/>
+    <circle cx="58" cy="-51.8" r="2.6" fill="#8c959f"/>
+    <circle cx="71" cy="-48.9" r="2.6" fill="#8c959f"/>
+    <circle cx="84" cy="-53.2" r="2.6" fill="#8c959f"/>
+    <circle cx="84" cy="-53.8" r="2.6" fill="#8c959f"/>
+    <circle cx="93.6" cy="-56.3" r="2.6" fill="#8c959f"/>
+    <circle cx="103.2" cy="-66" r="2.6" fill="#8c959f"/>
+    <circle cx="112.8" cy="-69.6" r="2.6" fill="#8c959f"/>
+    <circle cx="122.4" cy="-79.6" r="2.6" fill="#8c959f"/>
+    <circle cx="132" cy="-82.9" r="2.6" fill="#8c959f"/>
+    <line x1="8" y1="-10" x2="58" y2="-50" stroke="#0969da" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="84" y1="-52" x2="132" y2="-84" stroke="#0969da" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+  <text class="s" x="699" y="96">distance</text>
+  <text class="s" x="835" y="168" text-anchor="end">time</text>
+  <path class="arrow" d="M214 134 H237" marker-end="url(#a)"/>
+  <path class="arrow" d="M429 134 H452" marker-end="url(#a)"/>
+  <path class="arrow" d="M644 134 H667" marker-end="url(#a)"/>
+  <path class="arrow" d="M440 262 V298" marker-end="url(#a)"/>
+  <rect class="card" x="24" y="306" width="832" height="206" rx="12"/>
+  <text class="h" x="48" y="344">Growth rate</text>
+  <text class="big" x="48" y="392">19.8 µm/min</text>
+  <text class="c" x="48" y="422">±4%, the median of</text>
+  <text class="c" x="48" y="444">1224 growth segments</text>
+  <rect x="300" y="431.7" width="14" height="6.3" rx="2" fill="#9ecbf7"/>
+  <rect x="317" y="423.3" width="14" height="14.7" rx="2" fill="#9ecbf7"/>
+  <rect x="334" y="408.6" width="14" height="29.4" rx="2" fill="#9ecbf7"/>
+  <rect x="351" y="389.7" width="14" height="48.3" rx="2" fill="#9ecbf7"/>
+  <rect x="368" y="370.8" width="14" height="67.2" rx="2" fill="#9ecbf7"/>
+  <rect x="385" y="358.2" width="14" height="79.8" rx="2" fill="#9ecbf7"/>
+  <rect x="402" y="354" width="14" height="84" rx="2" fill="#9ecbf7"/>
+  <rect x="419" y="364.5" width="14" height="73.5" rx="2" fill="#9ecbf7"/>
+  <rect x="436" y="381.3" width="14" height="56.7" rx="2" fill="#9ecbf7"/>
+  <rect x="453" y="398.1" width="14" height="39.9" rx="2" fill="#9ecbf7"/>
+  <rect x="470" y="412.8" width="14" height="25.2" rx="2" fill="#9ecbf7"/>
+  <rect x="487" y="423.3" width="14" height="14.7" rx="2" fill="#9ecbf7"/>
+  <rect x="504" y="429.6" width="14" height="8.4" rx="2" fill="#9ecbf7"/>
+  <line x1="294" y1="438" x2="524" y2="438" stroke="#8c959f" stroke-width="1.5"/>
+  <line x1="406.7" y1="330" x2="406.7" y2="442" stroke="#0969da" stroke-width="3"/>
+  <text class="s" x="414.7" y="344" style="fill:#0550ae">median</text>
+  <text class="s" x="410.5" y="462" text-anchor="middle">speed of each growth segment</text>
+  <text class="h" x="572" y="344">Verdict</text>
+  <rect x="572" y="360" width="260" height="30" rx="15" fill="#0969da"/>
+  <text class="pill" x="588" y="381" style="fill:#ffffff">usable</text>
+  <rect x="572.75" y="398.75" width="258.5" height="28.5" rx="14.25" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text class="pill" x="588" y="419">usable with caveats</text>
+  <rect x="572.75" y="436.75" width="258.5" height="28.5" rx="14.25" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text class="pill" x="588" y="457">withheld, with the reason</text>
+  <text class="c" x="48" y="490">Checks of calibration, crowding, drift, zigzag tracks and linking set the verdict.</text>
+  <rect class="card" x="24" y="528" width="268" height="164" rx="12"/>
+  <text class="h" x="44" y="564">Pages to check</text>
+  <circle cx="49" cy="590.5" r="3.5" fill="#0969da"/>
+  <text class="t" x="62" y="596">tracks viewer</text>
+  <circle cx="49" cy="615.5" r="3.5" fill="#0969da"/>
+  <text class="t" x="62" y="621">kymograph</text>
+  <circle cx="49" cy="640.5" r="3.5" fill="#0969da"/>
+  <text class="t" x="62" y="646">gallery</text>
+  <circle cx="49" cy="665.5" r="3.5" fill="#0969da"/>
+  <text class="t" x="62" y="671">3D view of a z-stack</text>
+  <rect class="card" x="306" y="528" width="268" height="164" rx="12"/>
+  <text class="h" x="326" y="564">For ImageJ and Fiji</text>
+  <circle cx="331" cy="590.5" r="3.5" fill="#0969da"/>
+  <text class="t" x="344" y="596">tracks and comets as ROIs</text>
+  <circle cx="331" cy="615.5" r="3.5" fill="#0969da"/>
+  <text class="t" x="344" y="621">a TrackMate file</text>
+  <circle cx="331" cy="640.5" r="3.5" fill="#0969da"/>
+  <text class="t" x="344" y="646">a macro that opens them</text>
+  <rect class="card" x="588" y="528" width="268" height="164" rx="12"/>
+  <text class="h" x="608" y="564">Methods paragraph</text>
+  <text class="t" x="608" y="596">written from the settings</text>
+  <text class="t" x="608" y="621">that ran, ready to paste</text>
+  <rect x="608" y="634" width="220" height="5" rx="2.5" fill="#d0d7de"/>
+  <rect x="608" y="646" width="206" height="5" rx="2.5" fill="#d0d7de"/>
+  <rect x="608" y="658" width="228" height="5" rx="2.5" fill="#d0d7de"/>
+  <rect x="608" y="670" width="132" height="5" rx="2.5" fill="#d0d7de"/>
+</svg>

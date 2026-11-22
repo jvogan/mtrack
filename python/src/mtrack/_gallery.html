@@ -1,0 +1,2279 @@
+<!doctype html>
+<html lang="en" data-theme="__MTRACK_THEME__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="mtrack-gallery-id" content="__MTRACK_GALLERY_ID__">
+<meta name="mtrack-gallery-template-sha256" content="__MTRACK_TEMPLATE_SHA__">
+<title>__MTRACK_TITLE__ · mtrack review gallery</title>
+<!-- An empty data: icon stops the browser requesting /favicon.ico. -->
+<link rel="icon" href="data:,">
+<style>
+/* Light is the default. data-theme="dark" selects dark colours and
+   data-theme="auto" follows the system setting. Saturated colours encode
+   track identity and QC severity. The image matte stays black. */
+:root, :root[data-theme="light"] {
+  color-scheme: light;
+  --mt-bg: #ffffff;
+  --mt-surface: #f5f6f8;
+  --mt-surface-2: #eceef2;
+  --mt-matte: #090a0c;
+  --mt-ink: #14171c;
+  --mt-ink-2: #454b55;
+  --mt-ink-3: #626975;
+  --mt-on-ink: #ffffff;
+  --mt-line: #e2e5ea;
+  --mt-line-control: #8a92a0;
+  --mt-ok: #17754a;    --mt-ok-bg: #e7f4ec;
+  --mt-warn: #7d5200;  --mt-warn-bg: #fff3d1;
+  --mt-bad: #b3261e;   --mt-bad-bg: #fdecea;
+  --mt-focus: #1f6feb;
+  --mt-shadow-thumb: 0 1px 2px rgba(20, 23, 28, .14);
+  --mt-shadow-pop: 0 8px 28px rgba(20, 23, 28, .16);
+
+  --mt-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mt-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --mt-t-title: 22px;
+  --mt-t-section: 18px;
+  --mt-t-sub: 16px;
+  --mt-t-body: 15px;
+  --mt-t-ui: 14px;
+  --mt-t-meta: 13px;
+
+  --mt-s1: 4px; --mt-s2: 8px; --mt-s3: 12px; --mt-s4: 16px; --mt-s5: 24px; --mt-s6: 32px;
+  --mt-r-control: 8px; --mt-r-card: 12px; --mt-r-stage: 10px; --mt-r-pill: 999px;
+  --mt-h-control: 36px;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --mt-bg: #17191d;
+  --mt-surface: #1f2227;
+  --mt-surface-2: #2b2f36;
+  --mt-ink: #eef0f3;
+  --mt-ink-2: #c3c8d0;
+  --mt-ink-3: #9aa1ad;
+  --mt-on-ink: #14171c;
+  --mt-line: #2f333a;
+  --mt-line-control: #737b88;
+  --mt-ok: #6bd29a;    --mt-ok-bg: #16301f;
+  --mt-warn: #f0c36a;  --mt-warn-bg: #3a2d10;
+  --mt-bad: #ff9a90;   --mt-bad-bg: #43201c;
+  --mt-focus: #6ea8ff;
+  --mt-shadow-thumb: 0 1px 2px rgba(0, 0, 0, .5);
+  --mt-shadow-pop: 0 8px 28px rgba(0, 0, 0, .55);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    color-scheme: dark;
+    --mt-bg: #17191d;
+    --mt-surface: #1f2227;
+    --mt-surface-2: #2b2f36;
+    --mt-ink: #eef0f3;
+    --mt-ink-2: #c3c8d0;
+    --mt-ink-3: #9aa1ad;
+    --mt-on-ink: #14171c;
+    --mt-line: #2f333a;
+    --mt-line-control: #737b88;
+    --mt-ok: #6bd29a;    --mt-ok-bg: #16301f;
+    --mt-warn: #f0c36a;  --mt-warn-bg: #3a2d10;
+    --mt-bad: #ff9a90;   --mt-bad-bg: #43201c;
+    --mt-focus: #6ea8ff;
+    --mt-shadow-thumb: 0 1px 2px rgba(0, 0, 0, .5);
+    --mt-shadow-pop: 0 8px 28px rgba(0, 0, 0, .55);
+  }
+}
+/* Page values. Readouts on imagery are white on a 60% black plate in every
+   theme, because the matte is black in every theme. */
+:root{--g-on-matte:#ffffff;--g-plate:rgba(0,0,0,.6);--gutter:12px;--drawer-tabs:36px}
+
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:var(--mt-bg)}
+body{margin:0;background:var(--mt-bg);color:var(--mt-ink);font:400 var(--mt-t-body)/1.5 var(--mt-font);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,dl{margin:0}
+button,select,input,textarea{font:inherit;color:inherit;margin:0}
+button{background:none;border:0;padding:0;cursor:pointer}
+:focus{outline:none}
+:root:not([data-pointer]) :focus-visible{outline:2px solid var(--mt-ink);outline-offset:2px}
+.mono{font-family:var(--mt-mono)}
+.num{font-variant-numeric:tabular-nums}
+.vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:-9999px;top:0;display:flex;align-items:center;min-height:40px;padding:8px 12px}
+.skip:focus{display:flex;align-items:center;min-height:40px;left:16px;top:8px;z-index:20;background:var(--mt-bg);color:var(--mt-ink);padding:8px 12px;border-radius:var(--mt-r-control);box-shadow:var(--mt-shadow-pop)}
+.shell{--strip:40px;position:relative;display:grid;height:100%;min-height:0;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:auto minmax(0,1fr) var(--strip) var(--drawer-tabs);
+  grid-template-areas:"mast mast" "main main" "transport tools" "drawers drawers"}
+.shell[data-focus]{grid-template-areas:"mast mast" "main main" "transport transport" "drawers drawers"}
+.mast{grid-area:mast}
+.main{grid-area:main}
+.transport{grid-area:transport}
+.tools{grid-area:tools;position:relative;z-index:5;display:flex;align-items:center;gap:var(--mt-s1);padding:0 var(--gutter) 0 0;background:var(--mt-surface);border-block:1px solid var(--mt-line)}
+.drawer-tabs{grid-area:drawers}
+.tool .rail-icon{display:none}
+.tool[data-active]{background:var(--mt-surface-2);font-weight:600}
+
+/* ── controls ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:var(--mt-h-control);padding:0 14px;border:1px solid transparent;border-radius:var(--mt-r-control);font:500 var(--mt-t-ui)/1 var(--mt-font);white-space:nowrap;transition:background-color .12s ease-out,color .12s ease-out}
+.btn.pri{background:var(--mt-ink);border-color:var(--mt-ink);color:var(--mt-on-ink);font-weight:600}
+.btn.sec{background:var(--mt-bg);border-color:var(--mt-line-control);color:var(--mt-ink)}
+.btn.sec:hover{background:var(--mt-surface)}
+.btn.quiet{color:var(--mt-ink-2);padding:0 10px}
+.btn.quiet:hover{background:var(--mt-surface);color:var(--mt-ink)}
+.btn:disabled{color:var(--mt-ink-3);border-color:var(--mt-line);background:var(--mt-bg);cursor:default}
+.btn.quiet:disabled{border-color:transparent;background:none}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:var(--mt-h-control);height:var(--mt-h-control);flex:none;border-radius:var(--mt-r-control);color:var(--mt-ink-2);font:400 20px/1 var(--mt-font);transition:background-color .12s ease-out,color .12s ease-out}
+.icon-btn:hover{background:var(--mt-surface);color:var(--mt-ink)}
+.link{color:var(--mt-ink);font:500 var(--mt-t-ui)/1.4 var(--mt-font);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--mt-line-control);border-radius:4px}
+.link:hover{text-decoration-color:currentColor}
+.seg{display:inline-flex;align-items:stretch;gap:2px;height:var(--mt-h-control);padding:2px;border-radius:var(--mt-r-control);background:var(--mt-surface);flex:none;max-width:100%}
+.seg button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:0 12px;border-radius:6px;color:var(--mt-ink-2);font:500 var(--mt-t-ui)/1 var(--mt-font);white-space:nowrap;transition:background-color .12s ease-out,color .12s ease-out}
+.seg button:hover{color:var(--mt-ink)}
+.seg button[aria-pressed=true]{background:var(--mt-bg);box-shadow:var(--mt-shadow-thumb);color:var(--mt-ink);font-weight:600}
+.seg button[aria-disabled=true]{color:var(--mt-ink-3);cursor:not-allowed}
+/* Toggle chip, as in viewer/src/style.css .btn.tog: a bordered pill. On is
+   the selected fill, ink, 600 and a leading check, so the state never rests
+   on the fill alone. */
+.toggle{display:inline-flex;align-items:center;gap:6px;height:var(--mt-h-control);padding:0 14px;border:1px solid var(--mt-line);border-radius:var(--mt-r-pill);background:transparent;color:var(--mt-ink-2);font:500 var(--mt-t-ui)/1 var(--mt-font);white-space:nowrap;cursor:pointer;user-select:none;transition:background-color .12s ease-out,color .12s ease-out}
+.toggle:hover{background:var(--mt-surface);color:var(--mt-ink)}
+.toggle[aria-pressed=true],.toggle:has(input:checked){background:var(--mt-surface-2);border-color:var(--mt-surface-2);color:var(--mt-ink);font-weight:600}
+.toggle[aria-pressed=true]::before,.toggle:has(input:checked)::before{content:"✓";font-weight:600}
+:root:not([data-pointer]) .toggle:has(input:focus-visible){outline:2px solid var(--mt-ink);outline-offset:2px}
+select,input[type=search],input[type=text],textarea{height:var(--mt-h-control);max-width:100%;padding:0 10px;border:1px solid var(--mt-line-control);border-radius:var(--mt-r-control);background:var(--mt-bg);color:var(--mt-ink);font:400 var(--mt-t-ui)/1.4 var(--mt-font)}
+select{padding-right:6px;cursor:pointer}
+textarea{height:auto;min-height:76px;padding:8px 10px;resize:vertical;width:100%}
+input::placeholder,textarea::placeholder{color:var(--mt-ink-3);opacity:1}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>span,.label{font:600 var(--mt-t-ui)/1.3 var(--mt-font);color:var(--mt-ink-2)}
+.opt{display:flex;align-items:center;gap:8px;min-width:0}
+.range{-webkit-appearance:none;appearance:none;display:block;width:100%;height:24px;margin:0;background:none;cursor:pointer;--p:0}
+.range::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--mt-ink) 0 calc(9px + (100% - 18px) * var(--p)),var(--mt-surface-2) 0)}
+.range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border:0;border-radius:50%;background:var(--mt-ink)}
+.range::-moz-range-track{height:6px;border-radius:3px;background:var(--mt-surface-2)}
+.range::-moz-range-progress{height:6px;border-radius:3px;background:var(--mt-ink)}
+.range::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--mt-ink)}
+.range:focus-visible{outline-offset:4px;border-radius:4px}
+details>summary{list-style:none;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+details:not([open])>.panel-pop,details:not([open])>.drawer{display:none}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:var(--mt-r-pill);font:600 var(--mt-t-ui)/1.35 var(--mt-font);white-space:nowrap}
+.b-ok{background:var(--mt-ok-bg);color:var(--mt-ok)}
+.b-warn{background:var(--mt-warn-bg);color:var(--mt-warn)}
+.b-bad{background:var(--mt-bad-bg);color:var(--mt-bad)}
+.b-neutral{background:var(--mt-surface);color:var(--mt-ink-2)}
+.lv{font-weight:600}
+.lv-warn{color:var(--mt-warn)}.lv-error{color:var(--mt-bad)}.lv-info{color:var(--mt-ink-3)}
+
+/* ── panel title, tools and drawer ── */
+.mast{display:flex;align-items:center;flex:none;min-height:40px;min-width:0}
+.fv-header{margin-right:100px}
+.fv-header{margin-left:var(--gutter)}
+.mast h1{color:var(--mt-ink);font:600 var(--mt-t-body)/1.4 var(--mt-font);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lede{flex:none;white-space:nowrap;color:var(--mt-ink-2);font-size:var(--mt-t-ui)}
+.lede:empty{display:none}
+.main{display:flex;flex:1;min-height:0;min-width:0}
+.shell:not([data-view="3d"]) .main:has(#growth-legend:not([hidden])){flex-direction:column}
+.shell[data-view="3d"] #growth-legend,.shell[data-view="3d"] #track-colour{display:none}
+.growth-legend{display:flex;flex:none;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:6px var(--gutter);border-bottom:1px solid var(--mt-line);color:var(--mt-ink-2);font:400 var(--mt-t-body)/1.35 var(--mt-font)}
+.growth-scale{display:flex;align-items:center;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.growth-scale strong{color:var(--mt-ink);font-weight:600}
+.growth-ramp{width:clamp(56px,12vw,140px);height:12px;border-radius:3px}
+.transport{position:relative;z-index:5;flex:none;display:flex;align-items:center;gap:var(--mt-s1);min-height:40px;padding:3px var(--gutter);background:var(--mt-surface);border-block:1px solid var(--mt-line)}
+.tool{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 var(--mt-s2);border-radius:var(--mt-r-control);white-space:nowrap;font:500 var(--mt-t-ui)/1.25 var(--mt-font)}
+.tool:hover,.tool:focus-visible,details[open]>summary.tool{background:var(--mt-surface-2)}
+details[open]>summary.tool{font-weight:600}
+.toolbar-menu{flex:none}
+.panel-pop{position:absolute;z-index:6;bottom:calc(100% + 4px);left:var(--gutter);max-width:calc(100vw - 2 * var(--gutter));max-height:calc(100vh - 132px);overflow:auto;overscroll-behavior:contain;padding:var(--mt-s3);border:1px solid var(--mt-line);border-radius:var(--mt-r-card);background:var(--mt-bg);box-shadow:var(--mt-shadow-pop);overflow-wrap:anywhere}
+.tools .panel-pop{left:auto;right:var(--gutter)}
+.filter-panel{width:440px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--mt-s3)}
+.search{grid-column:1/-1}
+.search input,.filter-panel select{width:100%}
+/* As wide as its widest row: inside the narrow .tools group a shrink-to-fit
+   width stops at the group's width, and overflow:auto cuts the rows. */
+.layers-panel{display:grid;justify-items:start;gap:var(--mt-s3);width:max-content}
+.tp-buttons,.tp-opts{display:flex;align-items:center;flex-wrap:wrap;gap:var(--mt-s2)}
+.tp-opts{margin-top:var(--mt-s2)}
+.tp-buttons .icon-btn{background:var(--mt-surface)}
+.sync-note{margin-top:var(--mt-s3);max-width:50ch;color:var(--mt-ink-2)}
+.sync-note strong{color:var(--mt-ink);font-weight:600}
+.count{margin-top:var(--mt-s2);font-size:var(--mt-t-ui);color:var(--mt-ink-2)}
+.status{flex:none;padding:4px var(--gutter);font-size:var(--mt-t-ui);line-height:1.4;color:var(--mt-ink-2);overflow-wrap:anywhere}
+.status:empty{display:none}
+#status{position:absolute;left:var(--gutter);bottom:calc(var(--strip) + var(--drawer-tabs) + 4px);z-index:5;max-width:calc(100% - 2 * var(--gutter));padding:4px var(--mt-s2);border-radius:var(--mt-r-control);background:var(--mt-bg);box-shadow:var(--mt-shadow-thumb);pointer-events:none}
+#status button{pointer-events:auto}
+.ic,.ic-fill{display:block;width:18px;height:18px;flex:none}
+.ic path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic-fill path{fill:currentColor}
+.play{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex:none;border-radius:50%;background:var(--mt-ink);color:var(--mt-on-ink)}
+.play .i-pause,.play[data-playing] .i-play{display:none}
+.play[data-playing] .i-pause{display:block}
+.tp-scrub{flex:1;min-width:36px;padding-inline:var(--mt-s1)}
+.readout-box{display:grid;flex:none}
+.readout-box>*{grid-area:1/1}
+.readout{display:block;width:100%;min-width:0;line-height:32px;font-variant-numeric:tabular-nums}
+.readout-size{visibility:hidden}
+.readout-box input{height:32px;text-align:center}
+.drawer-tabs{position:relative;z-index:4;display:flex;align-items:center;gap:var(--mt-s1);flex:none;min-height:var(--drawer-tabs);padding:0 var(--gutter);border-top:1px solid var(--mt-line);background:var(--mt-bg)}
+.drawer-tabs summary{min-height:32px}
+.drawer{position:absolute;left:0;right:0;bottom:calc(100% + var(--strip));max-height:min(60vh,320px);overflow:auto;overscroll-behavior:contain;padding:var(--mt-s4);padding-bottom:calc(110px - var(--drawer-tabs));border-top:1px solid var(--mt-line);background:var(--mt-bg);box-shadow:var(--mt-shadow-pop)}
+.drawer h2{font:650 var(--mt-t-section)/1.3 var(--mt-font)}
+.about-body{max-width:76ch;color:var(--mt-ink-2)}
+.about-body p{margin:var(--mt-s2) 0}
+.about-body h2:not(:first-child){margin:var(--mt-s4) 0 var(--mt-s2)}
+#plane-summary{flex:0 0 100%;color:var(--mt-ink);font-size:var(--mt-t-ui);line-height:1.35}
+#plane-summary:empty{display:none}
+.group-head .n{margin-left:var(--mt-s2);font-weight:400;color:var(--mt-ink-3);font-variant-numeric:tabular-nums}
+.group-head button{font:inherit;text-align:left;overflow-wrap:anywhere}
+.group-head h2{font:600 var(--mt-t-sub)/1.4 var(--mt-font)}
+.legend{display:flex;flex-wrap:wrap;gap:var(--mt-s2) var(--mt-s5);margin:var(--mt-s3) 0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:var(--mt-s2)}
+.sw{width:28px;height:16px;border-radius:4px;background:var(--mt-matte);position:relative;flex:none}
+.sw-head:after{content:"";position:absolute;left:8px;top:2px;width:8px;height:8px;border-radius:50%;border:2px solid #56B4E9}
+.sw-tail:after{content:"";position:absolute;left:3px;right:3px;top:7px;height:2px;background:#E69F00}
+.keys{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px var(--mt-s4);align-items:baseline}
+.keys dt{color:var(--mt-ink);white-space:nowrap}
+.keys dd{margin:0}
+kbd{display:inline-block;min-width:1.9em;padding:1px 6px;border-radius:6px;background:var(--mt-surface-2);color:var(--mt-ink);font:600 var(--mt-t-meta)/1.5 var(--mt-font);text-align:center}
+
+/* ── tiles ── */
+.grid{position:relative;display:grid;gap:var(--mt-s2);flex:1;min-height:0;min-width:0;padding:var(--mt-s2) var(--gutter);overflow:auto;overscroll-behavior:contain;scroll-padding:var(--mt-s2);align-content:start;align-items:start;grid-template-columns:repeat(var(--columns,1),minmax(0,var(--fit-column,1fr)));grid-auto-rows:max-content}
+.grid[data-stack]{column-gap:6px}
+.empty{grid-column:1/-1;color:var(--mt-ink-2)}
+.tile{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--mt-bg);border:1px solid var(--mt-line);border-radius:var(--mt-r-card);transition:background-color .12s ease-out}
+.tile:hover{background:var(--mt-surface)}
+.tile:has(.open-name:focus-visible),.tile:focus-visible{background:var(--mt-surface-2);transition:none}
+:root:not([data-pointer]) .tile:has(.open-name:focus-visible),:root:not([data-pointer]) .tile:focus-visible{outline:2px solid var(--mt-ink);outline-offset:1px}
+:root:not([data-pointer]) .tile .open-name:focus-visible{outline:none}
+.tile[data-best]{background:var(--mt-surface-2)}
+.tile[data-best] .t-label{font-weight:750}
+.tile[data-plane] .t-head{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title menu";height:32px;padding:0 0 0 2px}
+.tile[data-plane] .t-label{font-size:var(--mt-t-meta)}
+.tile[data-plane] .open-name{display:flex;align-items:center;gap:1px;height:32px;min-width:0}
+.tile[data-plane] .tile-menu>summary{width:18px;min-height:28px}
+.plane-name,.plane-rate,.plane-status,.plane-unit{white-space:nowrap}
+.plane-name{flex:none}
+.plane-rate{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:1px;min-width:0;max-height:1.35em;overflow:hidden;font-size:var(--mt-t-meta);line-height:1.35;font-variant-numeric:tabular-nums;font-weight:650}
+.plane-rate>*{flex:none}
+.plane-unit{font-size:var(--mt-t-meta);font-weight:400}
+.plane-status.b-ok,.plane-status.b-warn,.plane-status.b-bad{background:none}
+.stage{position:relative;flex:1;min-height:0;background:var(--mt-matte);border-radius:0 0 calc(var(--mt-r-card) - 1px) calc(var(--mt-r-card) - 1px);overflow:hidden;cursor:zoom-in}
+.stage canvas{display:block;width:100%;height:100%}
+.tile .stage{flex:none;height:var(--image-height,120px)}
+/* Until a tile's preview is decoded and painted, the matte says why it is dark. */
+.stage-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:var(--mt-s4);color:var(--g-on-matte);font:500 var(--mt-t-ui)/1.4 var(--mt-font);text-align:center;pointer-events:none}
+.stage-wait[hidden]{display:none}
+.plates{position:absolute;left:8px;top:8px;right:8px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}
+.plate{max-width:100%;padding:2px 8px;border-radius:6px;background:var(--g-plate);color:var(--g-on-matte);font:500 var(--mt-t-ui)/1.35 var(--mt-font);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.plate-mark{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);font-weight:600}
+.t-head{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title menu" "rate rate";align-items:center;min-width:0;padding:0 var(--mt-s1) var(--mt-s1) var(--mt-s2)}
+.t-label{grid-area:title;min-width:0;font:600 var(--mt-t-sub)/1.25 var(--mt-font)}
+.t-label .open-name{display:block;width:100%;color:var(--mt-ink);font:inherit;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}
+.t-label .open-name:hover{text-decoration:underline;text-underline-offset:3px}
+.t-head>.t-rate{grid-area:rate}
+.tile-menu{grid-area:menu}
+.tile-menu>summary{width:32px;padding:0}
+.t-body{position:fixed;inset:var(--tile-menu-y,82px) auto auto var(--tile-menu-x,var(--gutter));width:340px;max-height:calc(100vh - var(--tile-menu-y,82px) - 110px)}
+.t-detail-title{font-weight:600;margin-bottom:var(--mt-s2)}
+.t-facts,.suggestion{font-size:var(--mt-t-ui);line-height:1.4;color:var(--mt-ink-2);overflow-wrap:anywhere}
+.t-file{font:400 var(--mt-t-meta)/1.4 var(--mt-mono);color:var(--mt-ink-3);overflow-wrap:break-word}
+.t-qc{display:flex;flex-wrap:wrap;align-items:center;gap:var(--mt-s1) var(--mt-s3)}
+/* Keep a tile's status on one line. An entire phrase that does not fit
+   wraps out of view, leaving the symbol and the full tooltip. */
+.t-rate{display:flex;flex-direction:column;gap:2px;min-width:0}
+.t-status{display:flex;flex-wrap:wrap;align-items:center;gap:var(--mt-s1) var(--mt-s2);font-size:var(--mt-t-ui);line-height:1.4;color:var(--mt-ink-2)}
+.t-status .badge{white-space:normal;max-width:100%}
+.t-head .t-rate{flex-direction:row;align-items:baseline;gap:var(--mt-s1);padding-bottom:2px}
+.t-head .t-status{min-width:0;overflow:hidden}
+.t-head .badge{display:flex;flex-wrap:wrap;align-content:start;min-width:0;max-height:1.35em;overflow:hidden;padding:0;background:none;gap:0 var(--mt-s1);font-size:var(--mt-t-meta);white-space:nowrap}
+.t-head .badge>*{flex:none}
+.bt-short{display:none}
+.t-head .rv{font-size:var(--mt-t-ui);white-space:nowrap}
+.t-head .rv .u{font-size:var(--mt-t-meta)}
+.t-rate .rv{color:var(--mt-ink);font:650 var(--mt-t-sub)/1.3 var(--mt-font);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.t-rate .rv .u{font-size:var(--mt-t-ui);font-weight:500;color:var(--mt-ink-2)}
+/* The flag count opens the tile's flag list (or, in the focus view, jumps to
+   the flag table): quiet text with a chevron, so the status chip leads. */
+.flags-btn{display:inline-flex;align-items:center;gap:6px;min-height:24px;border-radius:4px;color:var(--mt-ink-2);font:500 var(--mt-t-ui)/1.35 var(--mt-font);white-space:nowrap}
+.flags-btn:hover{color:var(--mt-ink);text-decoration:underline;text-underline-offset:2px}
+button.flags-btn::after{content:"";flex:none;width:5px;height:5px;margin:0 1px 2px 1px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
+button.flags-btn[aria-expanded=true]::after{transform:rotate(-135deg);margin-bottom:-2px}
+.fv-trust{display:flex;flex-direction:column;gap:var(--mt-s1);margin-top:var(--mt-s3);max-width:80ch;font-size:var(--mt-t-body);line-height:1.5;color:var(--mt-ink-2);overflow-wrap:anywhere}
+.fv-trust:empty{display:none}
+.flag-list{list-style:none;padding:0;font:400 var(--mt-t-ui)/1.55 var(--mt-mono);color:var(--mt-ink-2)}
+.flag-list li{display:flex;gap:var(--mt-s2);min-width:0}
+.flag-list .lv{flex:none;min-width:3.6em}
+.flag-list .code{min-width:0;overflow-wrap:anywhere}
+.flag-list .flag-text{min-width:0}
+.flag-list .msg{display:block;margin:2px 0 var(--mt-s2);font-family:var(--mt-font);color:var(--mt-ink-2)}
+.t-foot{margin-top:auto;display:flex;flex-direction:column;gap:var(--mt-s2);padding-top:var(--mt-s1)}
+.marks{display:flex;width:100%}
+.marks button{flex:1 1 auto;padding:0 8px}
+.t-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--mt-s1)}
+.t-actions .btn{padding:0 9px}
+.t-actions .open{margin-left:auto}
+.note-in{width:100%}
+.note-line{font-size:var(--mt-t-ui);line-height:1.45;color:var(--mt-ink-2);overflow-wrap:anywhere}
+.note-line b{font-weight:600;color:var(--mt-ink)}
+.tile>.solo.on{flex:none;display:flex;align-items:center;gap:var(--mt-s1);padding:0 var(--mt-s2)}
+.tile>.solo .range{flex:1;min-width:36px}
+.tile>.solo .btn{border:0;background:transparent;padding:0 var(--mt-s1)}
+
+/* ── focus view ── */
+.gallery-heading{display:flex;align-items:baseline;gap:0 var(--mt-s2);flex-wrap:wrap;min-width:0;width:100%;padding:8px var(--gutter)}
+.gallery-heading h1{margin-right:0;max-width:calc(100% - 100px)}
+.gallery-heading:has(#plane-summary:not(:empty)){padding-bottom:5px}
+.gallery-heading[data-stack]{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start}
+@media (max-width:699px){#plane-summary{font-size:var(--mt-t-meta)}}
+.fv-header{display:flex;align-items:center;gap:var(--mt-s2);width:100%;min-width:0}
+#fv-back{padding:0 6px;margin-left:-6px;flex:none}
+#fv-title{font:650 var(--mt-t-sub)/1.25 var(--mt-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#fv-chips{flex:none}
+#fv-chips .t-rate{flex-direction:row;align-items:baseline;gap:var(--mt-s2)}
+#fv-chips .rv{white-space:nowrap;font-size:var(--mt-t-body)}
+#fv-chips .t-withheld-reason{display:none}
+#fv-chips .t-withheld-reason+.bt-short{display:inline}
+#fv-viewer{grid-area:drawers;align-self:center;justify-self:start;margin-left:96px;z-index:5}
+#fv-viewer .btn{height:30px;text-decoration:none;padding-inline:10px}
+.focus-view{flex:1;display:flex;min-width:0;min-height:0;padding:var(--mt-s2) var(--gutter)}
+.fv-stage{border-radius:var(--mt-r-stage);cursor:default}
+.fv-stage canvas{position:absolute;inset:0;margin:auto;image-rendering:auto}
+.fv-nav,.fv-step{display:flex;align-items:center;flex-wrap:wrap;gap:var(--mt-s1)}
+.fv-step{margin-left:auto}
+.fv-pos{font-size:var(--mt-t-ui);color:var(--mt-ink-2)}
+.fv-details h3{margin:var(--mt-s4) 0 var(--mt-s2);font:600 var(--mt-t-sub)/1.35 var(--mt-font)}
+.fv-review{display:flex;flex-direction:column;gap:var(--mt-s3);margin-top:var(--mt-s4)}
+.fv-review .seg{align-self:flex-start}
+.copy-request{position:absolute;left:var(--gutter);bottom:calc(var(--strip) + var(--drawer-tabs) + 36px);width:min(35em,calc(100vw - 2 * var(--gutter)));min-height:58px;background:var(--mt-bg);z-index:8}
+.notes{margin-top:var(--mt-s4);padding-left:20px;font-size:var(--mt-t-body);color:var(--mt-ink-2)}
+.notes li{margin:var(--mt-s1) 0}
+.hint{font-size:var(--mt-t-body);line-height:1.5;color:var(--mt-ink-2);overflow-wrap:anywhere}
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:var(--mt-s2) var(--mt-s4);font-size:var(--mt-t-ui);line-height:1.4}
+.facts dt{color:var(--mt-ink-2)}
+.facts dd{margin:0;overflow-wrap:anywhere}
+.facts .val{color:var(--mt-ink);font-variant-numeric:tabular-nums}
+.facts .val.mono{font-size:var(--mt-t-meta)}
+.facts .det{color:var(--mt-ink-3)}
+.flag-table{width:100%;border-collapse:collapse;font-size:var(--mt-t-ui);line-height:1.45}
+.flag-table td{vertical-align:top;padding:var(--mt-s2) var(--mt-s3) var(--mt-s2) 0;border-top:1px solid var(--mt-line)}
+.flag-table td:first-child{white-space:nowrap}
+.flag-table .code{display:block;font:500 var(--mt-t-meta)/1.45 var(--mt-mono);color:var(--mt-ink);overflow-wrap:anywhere}
+.flag-table .msg{display:block;margin-top:2px;color:var(--mt-ink-2)}
+.flag-table .more{display:inline;min-height:0;margin-left:2px;font-size:var(--mt-t-ui);color:var(--mt-ink)}
+#fv-tracks-note{margin-bottom:var(--mt-s2)}
+.track-wrap{max-height:360px;overflow:auto;border:1px solid var(--mt-line);border-radius:var(--mt-r-control)}
+.track-table{width:100%;border-collapse:collapse;font-size:var(--mt-t-ui);font-variant-numeric:tabular-nums}
+.track-table th{position:sticky;top:0;padding:var(--mt-s2) 10px;background:var(--mt-surface);border-bottom:1px solid var(--mt-line);color:var(--mt-ink-2);font:600 var(--mt-t-meta)/1.3 var(--mt-font);text-align:right;white-space:nowrap}
+.track-table th .u{margin-left:4px;font-weight:400;color:var(--mt-ink-3)}
+.track-table td{height:36px;padding:0 10px;border-top:1px solid var(--mt-line);text-align:right;white-space:nowrap}
+.track-table tbody tr:first-child td{border-top:0}
+.track-table td:first-child,.track-table th:first-child{text-align:left}
+.track-table tbody tr:hover td{background:var(--mt-surface)}
+.track-table tr[aria-current=true] td{background:var(--mt-surface-2);font-weight:600}
+.track-table button{display:inline-flex;align-items:center;gap:var(--mt-s2);min-height:28px;color:var(--mt-ink);font:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--mt-line-control)}
+.track-table td.sx{color:var(--mt-ink-3)}
+.dot{width:10px;height:10px;flex:none;border-radius:50%}
+
+/* ── review sheet and footer ── */
+.sheet .hint{max-width:80ch;margin-top:var(--mt-s1);font-size:var(--mt-t-body)}
+.sheet-counts{margin-top:var(--mt-s3);font-size:var(--mt-t-body);font-variant-numeric:tabular-nums}
+.sheet .row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--mt-s2);margin-top:var(--mt-s4)}
+.save-options{display:grid;grid-template-columns:auto auto;gap:var(--mt-s2);padding-top:var(--mt-s2)}
+.sheet .row{align-items:flex-start}
+.sheet textarea{min-height:200px;margin-top:var(--mt-s3);font:400 var(--mt-t-meta)/1.5 var(--mt-mono)}
+.footer{margin-top:var(--mt-s4);font:400 var(--mt-t-meta)/1.5 var(--mt-font);color:var(--mt-ink-3);overflow-wrap:anywhere}
+.fatal{margin:var(--mt-s5);padding:var(--mt-s4);border-radius:var(--mt-r-control);background:var(--mt-bad-bg);color:var(--mt-ink)}
+.fatal strong{color:var(--mt-bad)}
+
+@media (max-height:559px){
+  .growth-legend{order:1;border-top:1px solid var(--mt-line);border-bottom:0}
+  .shell,.shell[data-focus]{--drawer-tabs:0px;grid-template-columns:44px minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr) var(--strip);grid-template-areas:"mast mast" "tools main" "transport transport"}
+  .shell[data-focus]{grid-template-columns:44px 126px minmax(0,1fr);
+    grid-template-areas:"mast mast mast" "tools main main" "action action transport"}
+  .shell[data-focus]::before{content:"";grid-area:tools;background:var(--mt-surface);border-right:1px solid var(--mt-line)}
+  .mast{min-height:36px}
+  .tools,.drawer-tabs{background:var(--mt-surface);border:0;border-right:1px solid var(--mt-line);
+    flex-direction:column;align-items:center;gap:4px;padding:4px 0}
+  .drawer-tabs{grid-area:tools;align-self:end;z-index:6}
+  .tools summary,.drawer-tabs>details>summary{width:36px;height:36px;padding:0}
+  .tool .rail-icon{display:block}
+  .tool-label{display:none}
+  .tools .panel-pop{top:4px;left:48px;right:auto;bottom:auto;max-width:calc(100vw - 60px);max-height:calc(100vh - 108px)}
+  .drawer-tabs .drawer{position:fixed;top:56px;left:auto;right:0;bottom:var(--strip);width:min(390px,calc(100vw - 52px));max-height:none;padding:var(--mt-s3) var(--mt-s4) 76px}
+  .grid,.focus-view{padding-left:var(--mt-s2)}
+  .gallery-heading[data-stack]{padding-block:3px}
+  .grid[data-stack]{row-gap:6px;padding-block:var(--mt-s1)}
+  .tile[data-plane] .t-head,.tile[data-plane] .open-name{height:28px}
+  #fv-viewer{grid-area:action;align-self:stretch;justify-self:stretch;display:flex;align-items:center;padding-left:var(--gutter);margin:0;background:var(--mt-surface);border-block:1px solid var(--mt-line)}
+  .plates,.plate-mark,.plane-unit{display:none}
+}
+@media (max-width:579px){
+  .transport{gap:2px}.tool{padding-inline:6px}
+  .fv-header{gap:6px}
+  #fv-title{font-size:var(--mt-t-body)}
+  #fv-header[data-plane] #fv-title,#fv-chips .rv{font-size:var(--mt-t-ui)}
+  #fv-back,#fv-chips .badge,#fv-chips .rv .u{font-size:var(--mt-t-meta)}
+  #fv-chips .badge{padding-inline:4px}
+}
+@media (max-width:430px){
+  .transport{padding-inline:var(--mt-s2)}
+  .readout{font-size:var(--mt-t-meta)}
+  .fv-header{margin-right:0}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#grid">Skip to the tiles</a>
+<div class="shell" id="shell">
+<header class="mast">
+<div id="gallery-heading" class="gallery-heading"><h1 id="title" data-v></h1><p id="lede" class="lede"></p><p id="plane-summary">__MTRACK_PLANE_SUMMARY__</p></div>
+<div class="fv-header" id="fv-header" hidden>
+<button type="button" id="fv-back" class="btn quiet">← Back</button>
+<h2 id="fv-title" data-v></h2>
+<div id="fv-chips"></div>
+</div>
+</header>
+<nav class="tools" id="tools" aria-label="Gallery tools">
+<details class="toolbar-menu panel-menu" id="sort-menu"><summary class="tool" aria-label="Sort" title="Sort"><svg class="ic rail-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 16V4M3 7l3-3 3 3M14 4v12m-3-3 3 3 3-3"/></svg><span class="tool-label">Sort</span></summary>
+<div class="panel-pop"><label class="field"><span>Sort by</span><select id="sort"></select></label></div>
+</details>
+<details class="toolbar-menu panel-menu" id="filters"><summary class="tool" id="filters-summary" title="Filters"><svg class="ic rail-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14l-5 6v5l-4 2v-7z"/></svg><span class="tool-label">Filters</span></summary>
+<section class="panel-pop filter-panel" id="controls" aria-label="Filters">
+<label class="search"><span class="vh">Find a movie</span><input id="q" type="search" placeholder="Find a movie" title="Find by label, group or file" autocomplete="off"></label>
+<label class="field"><span>Group</span><select id="f-group"></select></label>
+<label class="field"><span>Growth rate</span><select id="f-trust"></select></label>
+<label class="field"><span>Tracking quality</span><select id="f-verdict"></select></label>
+<label class="field"><span>Warning or note</span><select id="f-flag"></select></label>
+<label class="field"><span>Review mark</span><select id="f-mark"></select></label>
+<p class="count" id="count" role="status" aria-live="polite"></p>
+</section>
+</details>
+<details class="toolbar-menu panel-menu" id="layers"><summary class="tool" aria-label="Layers" title="Layers"><svg class="ic rail-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m2 7 8-4 8 4-8 4zm0 4 8 4 8-4m-16 4 8 4 8-4"/></svg><span class="tool-label">Layers</span></summary>
+<div class="panel-pop layers-panel">
+<label class="toggle"><input id="overlay" class="vh" type="checkbox" checked>Show tracks</label>
+<div class="field" id="track-colour" hidden><span id="track-colour-label">Colour tracks by</span><div class="seg" role="group" aria-labelledby="track-colour-label"><button type="button" id="colour-track" aria-pressed="true">Track</button><button type="button" id="colour-growth" aria-pressed="false">Growth speed</button></div></div>
+<div class="field"><span id="size-label">Tile size</span><div class="seg" role="group" aria-labelledby="size-label"><button type="button" data-size="s" aria-pressed="false">Small</button><button type="button" data-size="m" aria-pressed="true">Fit</button><button type="button" data-size="l" aria-pressed="false">Large</button></div></div>
+<button type="button" id="theme" class="btn sec"></button>
+</div>
+</details>
+</nav>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+<main class="main" id="main">
+<div class="growth-legend" id="growth-legend" role="group" aria-label="Growth speed legend" hidden>
+<div class="growth-scale"><strong>Growth speed</strong><span id="growth-low"></span><span class="growth-ramp" id="growth-ramp" aria-hidden="true"></span><span id="growth-high"></span></div>
+<span>Grey for tracks left out of the rate or movies with a withheld rate.</span>
+</div>
+<div class="grid" id="grid" tabindex="-1" data-size="m" data-best-plane="__MTRACK_BEST_PLANE__" aria-label="Movie tiles"></div>
+<section class="focus-view" id="focus" hidden aria-labelledby="fv-title">
+<div class="stage fv-stage" id="fv-stage"><canvas id="fv-canvas" role="img"></canvas></div>
+</section>
+</main>
+<section class="transport" id="transport" aria-label="Playback">
+<button type="button" class="play" id="tp-play" aria-label="Play" title="Play or pause (Space). Right-click for playback options."><svg class="ic-fill i-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.6v10.8L15.6 10z"/></svg><svg class="ic-fill i-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.8 4.5h3v11h-3zM11.2 4.5h3v11h-3z"/></svg></button>
+<div class="readout-box" id="readout-box">
+<span id="readout-size" class="tool readout readout-size" aria-hidden="true"></span>
+<button type="button" id="tp-read" class="tool readout"></button>
+<label for="goto-in" id="goto-label" class="vh">Go to frame</label>
+<input id="goto-in" class="readout num" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" hidden>
+</div>
+<div class="tp-scrub"><input id="tp-scrub" class="range" type="range" min="0" max="0" step="1" value="0" aria-label="Shared frame"></div>
+<details class="toolbar-menu panel-menu" id="tp-more">
+<summary hidden>Playback options</summary>
+<div class="panel-pop" aria-label="Playback options">
+<div class="tp-buttons">
+<button type="button" class="icon-btn" id="tp-start" aria-label="Go to the first frame" title="First frame"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4.5v11M15 4.5 9.5 10l5.5 5.5"/></svg></button>
+<button type="button" class="icon-btn" id="tp-back" aria-label="Step back to the previous frame shown" title="Step back (comma)"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
+
+<button type="button" class="icon-btn" id="tp-fwd" aria-label="Step forward to the next frame shown" title="Step forward (full stop)"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
+<button type="button" class="icon-btn" id="tp-end" aria-label="Go to the last frame" title="Last frame"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M15 4.5v11M5 4.5 10.5 10 5 15.5"/></svg></button>
+</div>
+<div class="tp-opts" role="group" aria-label="Shared playback options">
+<div class="opt" id="sync-options"><span class="label tp-label" id="sync-label">Match movies by</span><div class="seg" role="group" aria-labelledby="sync-label"><button type="button" id="sync-frame" aria-pressed="true">Frame</button><button type="button" id="sync-time" aria-pressed="false">Time</button></div></div>
+<label class="opt"><span class="label tp-label">Speed</span><select id="speed" title="Playback speed"><option value="0.25">3 fps</option><option value="0.5">6 fps</option><option value="1" selected>12 fps</option><option value="2">24 fps</option><option value="4">48 fps</option></select></label>
+<button type="button" id="loop" class="toggle" aria-pressed="true">Loop</button>
+</div>
+<p class="sync-note" id="sync-note"></p>
+</div>
+</details>
+</section>
+<div class="drawer-tabs">
+<details class="panel-menu" id="focus-details" hidden><summary class="tool" aria-label="Details" title="Details"><svg class="ic rail-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h12v14H4zm3 4h6M7 10h6m-6 3h4"/></svg><span class="tool-label">Details</span></summary>
+<div class="drawer fv-details">
+<div class="fv-nav">
+<h2>Movie details</h2>
+<div class="fv-step"><button type="button" id="fv-prev" class="btn quiet" aria-label="Previous movie">‹ Previous</button>
+<span class="fv-pos" id="fv-pos"></span>
+<button type="button" id="fv-next" class="btn quiet" aria-label="Next movie">Next ›</button></div>
+</div>
+<div id="fv-detail-chips" class="t-facts"></div>
+<div class="fv-trust" id="fv-trust"></div>
+<div class="fv-review"><div class="field"><span id="fv-marks-label">Review mark</span><div class="seg" id="fv-marks" role="group" aria-labelledby="fv-marks-label"></div></div><label class="field"><span>Note for the review sheet</span><textarea id="fv-note" maxlength="500"></textarea></label></div>
+<section aria-labelledby="fv-qc-h"><h3 id="fv-qc-h" tabindex="-1">Warnings and notes</h3><div id="fv-qc"></div></section>
+<section aria-labelledby="fv-num-h"><h3 id="fv-num-h">Measurements</h3><dl class="facts" id="fv-facts"></dl></section>
+<section aria-labelledby="fv-tr-h"><h3 id="fv-tr-h">Tracks</h3><p class="hint" id="fv-tracks-note"></p><div class="track-wrap" id="fv-tracks-wrap"><table class="track-table" id="fv-tracks"></table></div></section>
+<section aria-labelledby="fv-id-h"><h3 id="fv-id-h">Source movie</h3><dl class="facts" id="fv-id"></dl><ul class="notes" id="fv-notes"></ul></section>
+</div></details>
+<details class="panel-menu" id="review"><summary class="tool" aria-label="Review" title="Review"><svg class="ic rail-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h12v14H4zm2 7 2.5 2.5L14 7"/></svg><span class="tool-label">Review</span></summary>
+<section class="sheet drawer" id="sheet" aria-labelledby="sheet-h">
+<h2 id="sheet-h">Review sheet</h2>
+<p class="hint" id="sheet-about"></p>
+<p class="sheet-counts" id="sheet-counts"></p>
+<div class="row">
+<details id="sheet-save"><summary class="btn pri">Save</summary>
+<div class="save-options">
+<button type="button" id="dl-json" class="btn sec">Save marks</button>
+<button type="button" id="copy-marks" class="btn quiet">Copy marks</button>
+<button type="button" id="dl-csv" class="btn sec">Save table</button>
+<button type="button" id="copy-table" class="btn quiet">Copy table</button>
+</div></details>
+<button type="button" id="clear-marks" class="btn quiet">Clear all marks</button>
+</div>
+<p class="status" id="sheet-status" aria-hidden="true"></p>
+<div id="sheet-text-box" hidden><textarea id="sheet-text" readonly aria-label="Review sheet text; select it and copy"></textarea></div>
+</section>
+</details>
+<details class="panel-menu" id="about"><summary class="tool" aria-label="About" title="About"><svg class="ic rail-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2a8 8 0 1 1 0 16 8 8 0 1 1 0-16zm0 7v5m0-8v.1"/></svg><span class="tool-label">About</span></summary>
+<div class="drawer"><div class="about-body">
+<div id="groups" hidden></div>
+<div id="about-notes"></div>
+<ul class="legend" aria-label="Track overlay legend"><li><i class="sw sw-head"></i>Ring: a comet in the frame shown (dashed: gap-filled point)</li><li><i class="sw sw-tail"></i>Line: the same track over its last <span id="tail-n"></span> frames</li></ul>
+<p>Right-click, hold, or press ↓ on Play for speed and loop settings.</p>
+<h2>Keys</h2>
+<dl class="keys">
+<dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Tab</kbd></dt><dd>Move between tiles</dd>
+<dt><kbd>Enter</kbd></dt><dd>Open the tile in the focus view</dd>
+<dt><kbd>Esc</kbd></dt><dd>Close the open panel or return to all tiles</dd>
+<dt><kbd>Space</kbd></dt><dd>Play or pause</dd>
+<dt><kbd>←</kbd> <kbd>→</kbd> <kbd>,</kbd> <kbd>.</kbd></dt><dd>Step through preview frames</dd>
+<dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>First or last frame</dd>
+<dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Open the previous or next movie</dd>
+</dl>
+<footer class="footer" id="footer"></footer>
+</div></div>
+</details>
+</div>
+<div id="fv-viewer" hidden></div>
+<textarea id="copy-request" class="copy-request" readonly hidden aria-label="Request to copy"></textarea>
+</div>
+<script id="mtrack-gallery-data" type="application/json">__MTRACK_DATA__</script>
+<script>
+'use strict';
+(() => {
+const $ = id => document.getElementById(id);
+// Every element is built with createElement and textContent; nothing from the
+// data is ever parsed as HTML.
+// Text with a line-break chance after each _ - . or /, for file names.
+function breakable(text) {
+  const frag = document.createDocumentFragment();
+  for (const part of String(text ?? '').split(/(?<=[_\-./])/)) {
+    if (frag.childNodes.length) frag.append(document.createElement('wbr'));
+    frag.append(part);
+  }
+  return frag;
+}
+function el(tag, attrs, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'text') node.textContent = String(v);
+    else if (k === 'class') node.className = v;
+    else node.setAttribute(k, v === true ? '' : String(v));
+  }
+  for (const kid of kids) if (kid !== null && kid !== undefined) node.append(kid);
+  return node;
+}
+function fatal(message) {
+  const box = el('div', {class: 'fatal', role: 'alert'}, el('strong', {text: 'This review page could not start. '}), document.createTextNode(message));
+  $('shell').replaceChildren(box);
+}
+
+// ── data ────────────────────────────────────────────────────────────────────
+let D;
+// qc.trust statuses (docs/CONTRACT.md, "Trust per quantity"), and
+// "unreadable" for a block of the wrong shape (mtrack.gallery.read_trust_block).
+// The page prints what the result records and decides nothing.
+const TRUST_STATUSES = ['usable', 'usable_with_caveats', 'withheld', 'not_measured', 'unreadable'];
+const finite = v => typeof v === 'number' && Number.isFinite(v);
+const posInt = v => Number.isInteger(v) && v >= 1;
+function checkItem(d, i) {
+  const where = 'item ' + (i + 1);
+  if (!d || typeof d !== 'object') throw new Error(where + ' is not an object');
+  if (typeof d.id !== 'string' || typeof d.label !== 'string') throw new Error(where + ' has no id or label');
+  const p = d.preview, tl = d.timeline;
+  if (!p || !tl) throw new Error(where + ' has no preview or timeline');
+  for (const k of ['tile_w', 'tile_h', 'cols', 'frames_per_sheet', 'n', 'step']) if (!posInt(p[k])) throw new Error(where + ': preview.' + k + ' must be a positive integer');
+  if (!Array.isArray(p.sheets) || p.sheets.length !== Math.ceil(p.n / p.frames_per_sheet) || !p.sheets.every(s => typeof s === 'string')) throw new Error(where + ': preview sheets do not match the frame count');
+  for (const k of ['n_frames', 'height_px', 'width_px', 'source_step']) if (!posInt(tl[k])) throw new Error(where + ': timeline.' + k + ' must be a positive integer');
+  if (tl.frame_interval_s !== null && !(finite(tl.frame_interval_s) && tl.frame_interval_s > 0)) throw new Error(where + ': frame interval must be positive or null');
+  if (!d.qc || !Array.isArray(d.qc.flags)) throw new Error(where + ' has no QC block');
+  if (d.trust === undefined) d.trust = null;
+  if (d.trust !== null) for (const q of ['growth_rate', 'event_rates']) {
+    const e = d.trust[q];
+    if (!e || !TRUST_STATUSES.includes(e.status) || typeof e.line !== 'string') throw new Error(where + ': trust.' + q + ' needs a known status and a line');
+  }
+  const o = d.overlay;
+  if (o) {
+    const n = o.t.length;
+    for (const k of ['t', 'f', 'x', 'y']) if (!Array.isArray(o[k]) || o[k].length !== n || !o[k].every(finite)) throw new Error(where + ': overlay column ' + k + ' is malformed');
+    for (const k of ['g', 'r']) if (o[k] !== undefined && (!Array.isArray(o[k]) || o[k].length !== n)) throw new Error(where + ': overlay column ' + k + ' is malformed');
+    if (o.growth_speed !== undefined && (!Array.isArray(o.growth_speed)
+      || o.growth_speed.length !== new Set(o.t).size || !o.growth_speed.every(v => v === null || finite(v)))) {
+      throw new Error(where + ': overlay growth speeds are malformed');
+    }
+  }
+}
+try {
+  D = JSON.parse($('mtrack-gallery-data').textContent);
+  if (!D || D.schema !== 'mtrack.gallery.v1') throw new Error('the embedded data is not an mtrack.gallery.v1 document');
+  if (!Array.isArray(D.items) || !D.items.length) throw new Error('the embedded data lists no movies');
+  D.items.forEach(checkItem);
+} catch (error) {
+  fatal(error.message);
+  return;
+}
+
+// Shared categorical hues (viewer/src/colors.js CATEGORICAL), held at
+// dE >= 10 apart under normal, protan and deutan vision by palette-check.mjs.
+const PALETTE = ['#56B4E9', '#E69F00', '#009E73', '#F0E442', '#0072B2', '#D55E00', '#CC79A7', '#8FD0C4', '#EE6677'];
+const trackColor = id => PALETTE[((id % 9) + 9) % 9];
+// Glyph, badge class, sort rank and spoken verdict for each QC verdict.
+const VERDICT = {fail: ['✕', 'b-bad', 3, 'Needs attention'], warn: ['▲', 'b-warn', 2, 'Has warnings'], pass: ['✓', 'b-ok', 1, 'Checks passed']};
+// Glyph, badge class and words for the growth rate's status: the four qc.trust
+// statuses, a tracked result written before qc.trust existed, and a movie not
+// tracked. The order is the "usable first" sort.
+const TRUST = {
+  usable: ['✓', 'b-ok', 'Usable'],
+  usable_with_caveats: ['▲', 'b-warn', 'Usable with caveats'],
+  withheld: ['✕', 'b-bad', 'Withheld'],
+  not_measured: ['', 'b-neutral', 'Not measured'],
+  unreadable: ['', 'b-warn', 'Status unreadable'],
+  no_record: ['', 'b-neutral', 'No trust record'],
+  untracked: ['', 'b-neutral', 'Not tracked'],
+};
+const TRUST_ORDER = Object.keys(TRUST);
+const NO_RECORD = 'This result was written before mtrack recorded whether each number can be used, so the page does not judge its growth rate. Track the movie again with this version of mtrack to get that record.';
+const trustKey = d => !d.tracked ? 'untracked' : d.trust ? d.trust.growth_rate.status : 'no_record';
+// The growth-rate median, only when qc.trust says it can be used.
+const printableRate = d => {
+  const g = d.trust && d.trust.growth_rate;
+  return g && (g.status === 'usable' || g.status === 'usable_with_caveats') && finite(g.median) ? g : null;
+};
+// The tracking viewer's 14 Viridis buckets: viridis(i / 13) in viewer/src/colors.js.
+const GROWTH_RAMP = ['#433d85','#3c508a','#34618d','#2d718e','#27808e','#228f8c','#209e88',
+  '#28ad81','#3fbb73','#5ec962','#82d44c','#abdb32','#d4e124','#fde725'];
+const GREY_TRACK = '#a3a3a3';
+const growthSpeedsOf = d => printableRate(d) ? d.overlay?.growth_speed : undefined;
+const growthScale = (() => {
+  const values = D.items.flatMap(d => (growthSpeedsOf(d) || []).filter(finite)).sort((a, b) => a - b);
+  if (!values.length) return null;
+  const quantile = q => {
+    const i = (values.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i);
+    return values[lo] + (values[hi] - values[lo]) * (i - lo);
+  };
+  // Pool counted track medians across the page, then round the 25th and 75th percentiles outward.
+  const low = Math.floor(quantile(0.25)), high = Math.max(low + 1, Math.ceil(quantile(0.75)));
+  return {low, high};
+})();
+function growthColours(d) {
+  const speeds = growthSpeedsOf(d);
+  if (!growthScale || !speeds) return null;
+  const {low, high} = growthScale, last = GROWTH_RAMP.length - 1;
+  const colours = new Map();
+  let i = 0;
+  for (const id of new Set(d.overlay.t)) {
+    const speed = speeds[i++];
+    if (!finite(speed)) continue;
+    const bucket = Math.round(last * (speed - low) / (high - low));
+    colours.set(id, GROWTH_RAMP[Math.max(0, Math.min(last, bucket))]);
+  }
+  return colours;
+}
+const fmtRate = v => v.toLocaleString('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const MARK_TEXT = {keep: 'Keep', needs_fix: 'Needs fix', exclude: 'Exclude'};
+// Every tile is a z plane or the merged image of one file: the page is about one stack.
+const stackPlanes = D.items.filter(d => d.plane?.axis === 'z');
+const STACK = stackPlanes.length > 0
+  && D.items.every(d => d.plane?.axis === 'z' || d.projection)
+  && new Set(D.items.map(d => d.identity.filename)).size === 1;
+// The plane report supplies a title that distinguishes the survey from tracking.
+const partialPlaneReport = STACK && stackPlanes.length < stackPlanes[0].plane.count
+  && $('plane-summary').textContent !== '';
+const MARK_GLYPH = {keep: '✓', needs_fix: '✎', exclude: '⊘'};
+// mtrack's suggestion is available in the tile's actions and in the review
+// sheet. A person's mark takes precedence.
+// Keep needs the event rates not withheld too; a usable growth rate beside
+// withheld event rates gets no proposal, so the person decides.
+const PROPOSAL = {usable: 'keep', usable_with_caveats: 'keep', withheld: 'needs_fix', not_measured: 'needs_fix'};
+const proposedMark = d => {
+  // Planes of one stack are compared, not fixed one by one: no proposal there.
+  if (STACK) return null;
+  const p = PROPOSAL[trustKey(d)] || null;
+  return p === 'keep' && d.trust.event_rates.status === 'withheld' ? null : p;
+};
+const SAFE_LINK = /^(?![A-Za-z][A-Za-z0-9+.\-]*:)(?![/\\\s])[^\\?#\x00-\x1f\x7f]{1,1024}\.html?$/;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const fmt = v => {
+  if (v === null || v === undefined || !finite(v)) return '—';
+  if (Number.isInteger(v)) return v.toLocaleString('en-US');
+  const a = Math.abs(v);
+  return v.toLocaleString('en-US', {maximumFractionDigits: a >= 100 ? 0 : a >= 10 ? 1 : a >= 1 ? 2 : 3});
+};
+const fmtS = s => s.toLocaleString('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' s';
+const plural = (n, one, many) => fmt(n) + ' ' + (n === 1 ? one : (many || one + 's'));
+// Named as the tracking viewer names it. Uncurated, the result's track table
+// holds the analysed tracks. A curated result keeps the tracks a person
+// rejected, so state the focus view's "Tracks in result" pair: every track in
+// the table (tracks.n), then how many of them were rejected (tracks.rejected).
+const trackCount = d => d.curation.curated ? plural(d.tracks.n, 'track') + ' in the table (' + fmt(d.tracks.rejected || 0) + ' rejected)' : plural(d.tracks.n, 'analysed track');
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({1: 'st', 2: 'nd', 3: 'rd'}[n % 10] || 'th'));
+// Join text and nodes into one facts line: "a · b · c".
+function joinDots(node, parts) {
+  parts.filter(p => p !== null && p !== undefined && p !== '').forEach((p, i) => { if (i) node.append(' · '); node.append(p); });
+  return node;
+}
+// A flag's level in words; the code stays in the exported sheet, not on the page.
+const LEVEL_WORD = {error: 'Error', warn: 'Warning', info: 'Note'};
+// A range input draws its ink fill up to the thumb from --p (0 to 1).
+function fillRange(r) {
+  const min = Number(r.min) || 0, max = Number(r.max) || 0, v = Number(r.value) || 0;
+  r.style.setProperty('--p', String(max > min ? Math.max(0, Math.min(1, (v - min) / (max - min))) : 0));
+}
+
+// ── state ───────────────────────────────────────────────────────────────────
+const bestPlane = $('grid').dataset.bestPlane;
+const initialSort = STACK ? (bestPlane !== '' ? 'best' : 'plane') : 'input';
+const S = {mode: 'frame', pos: 0, playing: false, speed: 1, loop: true, sort: initialSort, q: '', group: '*', trust: '*', verdict: '*', flag: '*', mark: '*', size: 'm', overlay: true, colourByGrowth: false, focus: null, selTrack: null, commonDt: null, timeReason: null};
+const STORE = 'mtrack-gallery:' + D.gallery_id;
+const marks = new Map();
+function loadMarks(raw) {
+  marks.clear();
+  const saved = JSON.parse(raw || 'null');
+  if (saved && typeof saved === 'object') for (const d of D.items) {
+    const m = saved[d.id];
+    if (m && typeof m === 'object') marks.set(d.id, {mark: m.mark in MARK_TEXT ? m.mark : null, note: typeof m.note === 'string' ? m.note.slice(0, 500) : ''});
+  }
+}
+// Marks are kept in the browser's own storage. Where that storage will not
+// last, the page says so once. A blocked store throws. Claude Science's
+// sandboxed frame instead swaps in an in-memory stand-in that never throws
+// and forgets everything on a reload. A page cannot reload itself to test,
+// so it decides from what one load shows: the store must be a real Storage,
+// its setItem the browser's own code, and a value written must read back.
+function storageLasts() {
+  try {
+    const s = window.localStorage;
+    if (!s) return false;
+    if (typeof Storage === 'function' && !(s instanceof Storage)) return false;
+    if (!/\[native code\]/.test(Function.prototype.toString.call(s.setItem))) return false;
+    const probe = STORE + ':probe';
+    s.setItem(probe, '1');
+    const back = s.getItem(probe);
+    s.removeItem(probe);
+    return back === '1';
+  } catch (_) { return false; }
+}
+let storageBlocked = !storageLasts();
+try { loadMarks(localStorage.getItem(STORE)); } catch (_) { storageBlocked = true; }
+const STORAGE_BLOCKED = 'This host keeps marks and notes only until the page reloads. Export or copy the review sheet to keep them.';
+let storageWarned = false;
+function warnStorage() {
+  if (storageWarned) return;
+  storageWarned = true;
+  status(STORAGE_BLOCKED);
+  $('sheet-status').textContent = STORAGE_BLOCKED;
+}
+function saveMarks() {
+  try { localStorage.setItem(STORE, JSON.stringify(Object.fromEntries(marks))); }
+  catch (_) { storageBlocked = true; }
+  if (storageBlocked) warnStorage();
+}
+const markOf = t => (marks.get(t.d.id) || {}).mark || null;
+const noteOf = t => (marks.get(t.d.id) || {}).note || '';
+
+const tiles = D.items.map((d, i) => ({d, i, solo: false, soloPos: 0, shown: true, visible: false, bitmaps: null, decoding: false, error: null, heads: null, key: ''}));
+for (const t of tiles) t.growthColours = growthColours(t.d);
+const lastF = t => t.d.timeline.n_frames - 1;
+const dtOf = t => t.d.timeline.frame_interval_s;
+const stepOf = t => t.d.preview.step;
+const timeKnown = t => dtOf(t) !== null;
+const verdictRank = t => t.d.tracked ? (VERDICT[t.d.qc.verdict] || [0, 0, 0, 0])[2] : 0;
+const warnCount = t => t.d.qc.flags.filter(f => f.level !== 'info').length;
+
+// ── time model ──────────────────────────────────────────────────────────────
+// A position is an acquired-frame index in frame mode and seconds in time
+// mode. A tile shows its latest preview frame at or before that position and
+// holds its last frame; past its last acquired frame it reads "ended".
+const linked = () => tiles.filter(t => t.shown && !t.solo);
+const playingTiles = () => S.focus ? [S.focus] : linked();
+const timeOK = () => tiles.filter(t => t.shown).every(timeKnown);
+const frameAt = (t, pos, mode = S.mode) => mode === 'time' ? Math.floor(pos / dtOf(t) + 1e-6) : Math.floor(pos + 1e-9);
+const tileFrame = t => {
+  const {pos, mode} = S.galleryClock || S;
+  return t.solo ? t.soloPos : frameAt(t, pos, mode);
+};
+const shownIndex = (t, f) => Math.max(0, Math.min(t.d.preview.n - 1, Math.floor(Math.min(f, lastF(t)) / stepOf(t))));
+const toPos = (t, frame) => S.mode === 'time' ? frame * dtOf(t) : frame;
+function extent() {
+  const L = playingTiles();
+  if (!L.length) return 0;
+  return Math.max(...L.map(t => toPos(t, lastF(t))));
+}
+function endPos() {
+  const L = playingTiles();
+  if (!L.length) return 1;
+  return Math.max(...L.map(t => toPos(t, lastF(t) + 1)));
+}
+function unit() {
+  const L = playingTiles();
+  if (!L.length) return 1;
+  return Math.min(...L.map(t => toPos(t, stepOf(t))));
+}
+// The frames at which a tile's picture changes: each preview frame, and the
+// frame after its last, where it starts to read "ended".
+function boundaries(t) {
+  const out = [];
+  for (let k = 0; k < t.d.preview.n; k++) out.push(k * stepOf(t));
+  out.push(lastF(t) + 1);
+  return out;
+}
+function nextPos(pos) {
+  let best = Infinity;
+  const E = extent();
+  for (const t of playingTiles()) for (const b of boundaries(t)) {
+    const p = toPos(t, b);
+    if (p > pos + 1e-9 && p <= E + 1e-9 && p < best) { best = p; break; }
+  }
+  return best === Infinity ? Math.min(pos, E) : best;
+}
+function prevPos(pos) {
+  let best = -Infinity;
+  for (const t of playingTiles()) for (const b of boundaries(t)) {
+    const p = toPos(t, b);
+    if (p < pos - 1e-9 && p > best) best = p;
+  }
+  return best === -Infinity ? 0 : best;
+}
+
+// ── tiles ───────────────────────────────────────────────────────────────────
+function planeText(d) {
+  const p = d.plane;
+  if (p) return (p.axis === 'z' ? 'z plane ' : 'channel ') + p.index + (p.count ? ' of ' + p.count : '');
+  return d.projection || null;
+}
+// The growth rate's status in words, as a chip. Its tooltip is the line the
+// result records (qc.trust.growth_rate.line), which says why.
+// The first clause of a withheld growth rate's reason ("Growth rate withheld:
+// comets too close to follow; ..." gives "comets too close to follow"), when it
+// is 6 words or fewer; '' otherwise. The full line stays in the chip's title.
+const withheldWhy = d => {
+  const line = d.trust && d.trust.growth_rate && d.trust.growth_rate.line;
+  const at = typeof line === 'string' ? line.indexOf(': ') : -1;
+  if (at < 0) return '';
+  const clause = line.slice(at + 2).split(/[;,(]/)[0].trim().replace(/\.$/, '');
+  return clause && clause.split(/\s+/).length <= 6 ? clause : '';
+};
+function trustChip(d) {
+  const [glyph, cls, words] = TRUST[trustKey(d)];
+  const why = d.trust ? d.trust.growth_rate.line : d.tracked ? NO_RECORD : 'Not tracked yet, so there is no growth rate.';
+  const clause = trustKey(d) === 'withheld' ? withheldWhy(d) : '';
+  const short = clause ? words : null;
+  return el('span', {class: 'badge t-trust ' + cls, title: why}, glyph ? el('span', {'aria-hidden': 'true', text: glyph}) : null,
+    el('span', {class: 'bt' + (clause ? ' t-withheld-reason' : ''), text: clause ? words + ': ' + clause : words}),
+    short ? el('span', {class: 'bt-short', text: short}) : null);
+}
+// "Growth rate ✓ Usable" over "13.00 µm/min", or "Growth rate ✕ Withheld"
+// alone: the status sits in the same place on every tile, and a number
+// appears only when the result says it can be used. On a tile the label is
+// the same every time, so it is the group's accessible name, not text.
+function rateRow(d) {
+  const g = printableRate(d);
+  return el('div', {class: 't-rate', role: 'group', 'aria-label': 'Growth rate'}, el('p', {class: 't-status'}, trustChip(d)),
+    g ? el('p', {class: 'rv'}, fmtRate(g.median), el('span', {class: 'u', text: ' ' + g.unit})) : null);
+}
+const rateWords = d => {
+  const g = printableRate(d);
+  return 'Growth rate ' + (g ? fmtRate(g.median) + ' ' + g.unit + ', ' : '') + TRUST[trustKey(d)][2].toLowerCase();
+};
+// The QC flag count, which opens the flag list. With flags it is a button; the
+// caller says what it does. The verdict stays in its tooltip and the filters.
+function flagsButton(d, onClick) {
+  const n = d.qc.flags.length;
+  const warnings = d.qc.flags.filter(f => f.level !== 'info').length;
+  const words = [warnings ? plural(warnings, 'warning') : '', n > warnings ? plural(n - warnings, 'note') : ''].filter(Boolean).join(' · ') || 'No warnings or notes';
+  const title = (VERDICT[d.qc.verdict] || [0, 0, 0, d.qc.verdict])[3];
+  if (!n || !onClick) return el('span', {class: 'flags-btn', title, text: words});
+  const b = el('button', {type: 'button', class: 'flags-btn', title, text: words});
+  b.addEventListener('click', () => onClick(b));
+  return b;
+}
+// The rate's unit is printed beside it; a line about units is kept only for a
+// movie whose rates are not in µm/min, because only that one differs.
+const unitsSpan = d => d.timeline.units === 'µm/min' ? null : el('span', {title: d.timeline.calibration_text, text: 'rates in ' + d.timeline.units});
+function tileLabel(t) {
+  const d = t.d, m = markOf(t);
+  const parts = [d.label];
+  if (t.el.hasAttribute('data-best')) parts.push('First in the plane comparison');
+  parts.push(d.tracked ? rateWords(d) + ', ' + plural(d.qc.flags.length, 'warning or note', 'warnings and notes') + ', ' + trackCount(d) : 'not tracked');
+  if (m) parts.push('marked ' + MARK_TEXT[m]);
+  if (t.solo) parts.push('scrubbing separately');
+  return parts.join('. ');
+}
+// One button per review mark. The glyph is decoration; the word is the name.
+function markButtons(box, t) {
+  const out = {};
+  for (const key of Object.keys(MARK_TEXT)) {
+    const b = el('button', {type: 'button', 'aria-pressed': 'false', 'data-mark': key, title: MARK_TEXT[key]},
+      el('span', {class: 'g', 'aria-hidden': 'true', text: MARK_GLYPH[key]}), el('span', {class: 'w', text: MARK_TEXT[key]}));
+    b.addEventListener('click', () => setMark(t, markOf(t) === key ? null : key));
+    out[key] = b; box.append(b);
+  }
+  return out;
+}
+function viewerLink(d) {
+  const href = d.viewer_html;
+  return typeof href === 'string' && href === href.trim() && SAFE_LINK.test(href) ? href : null;
+}
+function tileTitle(t) {
+  const d = t.d;
+  const button = el('button', {class: 'open-name', type: 'button', title: d.label + ' · ' + rateWords(d),
+    'aria-label': 'Focus ' + d.label + '. ' + rateWords(d)});
+  button.addEventListener('click', () => openFocus(t));
+  if (!(STACK && d.plane?.axis === 'z')) {
+    button.textContent = d.label;
+    return button;
+  }
+  const best = String(d.plane.index) === bestPlane;
+  const [glyph, cls, words] = TRUST[trustKey(d)];
+  const g = printableRate(d);
+  button.append(el('span', {class: 'plane-name', text: 'Plane ' + d.plane.index + (best ? ' · Best' : '')}),
+    el('span', {class: 'plane-rate'},
+      glyph ? el('span', {class: 'plane-status ' + cls, title: words, 'aria-hidden': 'true', text: glyph}) : null,
+      g ? el('span', {text: fmtRate(g.median)}) : glyph ? null : el('span', {text: words}),
+      g ? el('span', {class: 'plane-unit', text: g.unit}) : null));
+  return button;
+}
+function buildTile(t) {
+  const d = t.d;
+  const art = el('article', {class: 'tile', tabindex: '-1', 'data-id': d.id, title: d.label + ' · ' + rateWords(d)});
+  art.addEventListener('keydown', e => {
+    if (e.target === art && e.key === 'Enter') { e.preventDefault(); openFocus(t); }
+  });
+  if (d.plane?.axis === 'z' && String(d.plane.index) === bestPlane) art.dataset.best = '';
+  if (STACK && d.plane?.axis === 'z') art.dataset.plane = '';
+  const canvas = el('canvas', {role: 'img', 'aria-label': 'Preview of ' + d.label});
+  const ps = el('span', {class: 'plate plate-state', hidden: true});
+  const pm = el('span', {class: 'plate plate-mark', 'aria-hidden': 'true', hidden: true});
+  // A tile decodes its preview as it nears the screen. Show a placeholder until the
+  // preview is painted.
+  const wait = el('span', {class: 'stage-wait', text: 'Preview loads when this tile is on screen'});
+  const stage = el('div', {class: 'stage'}, canvas, wait, el('div', {class: 'plates'}, ps), pm);
+  stage.addEventListener('click', () => openFocus(t));
+  const title = el('h3', {class: 't-label'}, tileTitle(t));
+  const rate = rateRow(d);
+  if (art.hasAttribute('data-plane')) { rate.classList.add('vh'); }
+  const facts = el('p', {class: 't-facts'});
+  if (d.group) facts.append(el('span', {class: 't-group', text: d.group + ' · '}));
+  // A label that already names the plane ("z plane 25 of 51") is not repeated.
+  const plane = planeText(d);
+  const namesPlane = plane && d.label.toLowerCase().replace(/^z /, '').startsWith(plane.toLowerCase().replace(/^z /, ''));
+  joinDots(facts, [namesPlane ? null : plane, d.tracked ? trackCount(d) : null, unitsSpan(d), d.tracked && d.curation.curated ? 'curated' : null]);
+  // A movie loaded from an array (mtrack synth tracks one) has no file name;
+  // the line is left out then, and the focus view's File row says why.
+  const file = d.identity.filename && !STACK ? el('p', {class: 't-file'}, breakable(d.identity.filename)) : null;
+  let flagList = null;
+  if (d.tracked && d.qc.flags.length) {
+    flagList = el('ul', {class: 'flag-list', hidden: true, id: d.id + '-flags'});
+    // The message says what the flag means; the code stays in the exported sheet.
+    for (const f of d.qc.flags) flagList.append(el('li', {}, el('span', {class: 'lv lv-' + f.level, text: LEVEL_WORD[f.level] || f.level}),
+      el('div', {class: 'flag-text'}, f.message ? el('span', {class: 'msg', text: displayFlagText(f.message)}) : null)));
+  }
+  const flagsBtn = d.tracked ? flagsButton(d, btn => { const open = flagList.hidden; flagList.hidden = !open; btn.setAttribute('aria-expanded', String(open)); }) : null;
+  if (flagList && flagsBtn && flagsBtn.tagName === 'BUTTON') { flagsBtn.setAttribute('aria-expanded', 'false'); flagsBtn.setAttribute('aria-controls', flagList.id); }
+  const qc = flagsBtn ? el('div', {class: 't-qc'}, flagsBtn) : null;
+  const markBox = el('div', {class: 'seg marks', role: 'group', 'aria-label': 'Review mark for ' + d.label});
+  const buttons = markButtons(markBox, t);
+  const noteBtn = el('button', {type: 'button', class: 'btn sec', 'aria-expanded': 'false', text: 'Note'});
+  const noteIn = el('input', {type: 'text', class: 'note-in', maxlength: '500', hidden: true, 'aria-label': 'Note for ' + d.label, placeholder: 'Short note for the review sheet'});
+  const noteLine = el('p', {class: 'note-line', hidden: true});
+  noteBtn.addEventListener('click', () => { const show = noteIn.hidden; noteIn.hidden = !show; noteBtn.setAttribute('aria-expanded', String(show)); if (show) { noteIn.value = noteOf(t); noteIn.focus(); } refreshTileMarks(t); });
+  noteIn.addEventListener('input', () => setNote(t, noteIn.value));
+  noteIn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); noteIn.hidden = true; noteBtn.setAttribute('aria-expanded', 'false'); refreshTileMarks(t); noteBtn.focus(); } });
+  const solo = el('div', {class: 'solo'});
+  const open = el('button', {type: 'button', class: 'btn sec open', text: 'Focus view', 'aria-label': 'Open ' + d.label + ' in the focus view'});
+  open.addEventListener('click', () => openFocus(t));
+  // An untracked tile has nothing to review: no marks and no note.
+  const rejoin = el('button', {type: 'button', class: 'btn sec', text: 'Follow shared time', hidden: true});
+  rejoin.addEventListener('click', () => setSolo(t, false));
+  const actions = el('div', {class: 't-actions'}, d.tracked ? noteBtn : null, solo, rejoin, open);
+  const suggestion = el('p', {class: 'suggestion', hidden: true});
+  const foot = el('div', {class: 't-foot'}, suggestion, d.tracked ? markBox : null, actions, d.tracked ? noteIn : null, d.tracked ? noteLine : null);
+  const menu = el('details', {class: 'tile-menu panel-menu'});
+  const summary = el('summary', {class: 'tool', 'aria-label': 'Actions for ' + d.label, title: 'Actions for ' + d.label},
+    el('span', {'aria-hidden': 'true', text: '⋯'}));
+  const body = el('div', {class: 't-body panel-pop'}, el('p', {class: 't-detail-title', text: d.label}),
+    facts, file, qc, flagList, foot);
+  menu.append(summary, body);
+  art.append(el('div', {class: 't-head'}, title, menu, rate), stage);
+  Object.assign(t, {el: art, canvas, stage, menu, wait, ps, pm, markButtons: d.tracked ? buttons : {}, noteLine, noteIn, suggestion, soloBox: solo,
+    soloHome: actions, rejoin});
+  buildSolo(t, solo);
+  refreshTileMarks(t);
+}
+// A tile taken out of sync gets its own scrubber; the shared transport leaves it alone.
+function buildSolo(t, box) {
+  box.replaceChildren();
+  box.classList.toggle('on', t.solo);
+  if (!t.solo) {
+    const b = el('button', {type: 'button', class: 'btn sec', 'aria-pressed': 'false', text: 'Scrub separately', title: 'Take this movie out of shared time and give it its own frame control'});
+    b.addEventListener('click', () => setSolo(t, true));
+    box.append(b);
+    return;
+  }
+  const range = el('input', {type: 'range', class: 'range', min: '0', max: String(lastF(t)), step: String(stepOf(t)), value: String(t.soloPos), 'aria-label': 'Frame of ' + t.d.label + ', scrubbing separately'});
+  const follow = el('button', {type: 'button', class: 'btn sec', text: 'Rejoin', 'aria-label': 'Follow shared time', title: 'Follow shared time'});
+  t.tileSync = () => {
+    range.value = String(t.soloPos);
+    fillRange(range);
+    range.setAttribute('aria-valuetext', 'frame ' + t.soloPos);
+  };
+  range.addEventListener('input', () => { t.soloPos = Number(range.value); redraw(t); });
+  follow.addEventListener('click', () => setSolo(t, false));
+  t.tileSync();
+  box.append(range, follow);
+}
+function setSolo(t, on) {
+  const f = tileFrame(t);
+  t.solo = on;
+  t.soloPos = on ? Math.min(f, lastF(t)) : 0;
+  t.rejoin.hidden = !on;
+  if (on) {
+    t.el.append(t.soloBox);
+    t.menu.open = false;
+  } else t.soloHome.insertBefore(t.soloBox, t.rejoin);
+  buildSolo(t, t.soloBox);
+  t.el.setAttribute('aria-label', tileLabel(t));
+  status(on ? t.d.label + ' now scrubs separately; the shared controls leave it where it is.' : t.d.label + ' follows shared time again.');
+  const target = on ? t.soloBox.querySelector('input[type=range]') : t.menu.querySelector('summary');
+  if (target) target.focus();
+  updateTransport();
+  updateCount();
+  redrawAll(true);
+}
+function setMark(t, mark) {
+  const entry = marks.get(t.d.id) || {mark: null, note: ''};
+  entry.mark = mark;
+  marks.set(t.d.id, entry);
+  saveMarks();
+  refreshTileMarks(t);
+  if (S.focus === t) refreshFocusMarks();
+  updateSheet();
+  if (S.mark !== '*') applyView();
+}
+function setNote(t, note) {
+  const entry = marks.get(t.d.id) || {mark: null, note: ''};
+  entry.note = note.slice(0, 500);
+  marks.set(t.d.id, entry);
+  saveMarks();
+  updateSheet();
+}
+function refreshTileMarks(t) {
+  const m = markOf(t);
+  for (const [key, b] of Object.entries(t.markButtons)) b.setAttribute('aria-pressed', String(m === key));
+  t.el.dataset.mark = m || '';
+  const p = m ? null : proposedMark(t.d);
+  t.pm.hidden = !m;
+  t.pm.textContent = m ? MARK_GLYPH[m] + ' ' + MARK_TEXT[m] : '';
+  t.suggestion.hidden = !p;
+  t.suggestion.textContent = p ? 'mtrack suggests ' + MARK_TEXT[p] : '';
+  const note = noteOf(t);
+  // An open note box must not hold text the focus view or Clear all marks replaced.
+  if (document.activeElement !== t.noteIn) t.noteIn.value = note;
+  t.noteLine.hidden = !note || !t.noteIn.hidden;
+  t.noteLine.replaceChildren(...(note ? [el('b', {text: 'Note: '}), note] : []));
+  t.el.setAttribute('aria-label', tileLabel(t));
+}
+
+// ── drawing ─────────────────────────────────────────────────────────────────
+function headsOf(t) {
+  if (t.heads) return t.heads;
+  const o = t.d.overlay, heads = new Map();
+  for (let i = 0; i < o.f.length; i++) {
+    const f = o.f[i];
+    if (!heads.has(f)) heads.set(f, []);
+    heads.get(f).push(i);
+  }
+  t.heads = heads;
+  return heads;
+}
+function bitmapFrom(b64) {
+  const bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const blob = new Blob([bytes], {type: 'image/jpeg'});
+  if (typeof createImageBitmap === 'function') return createImageBitmap(blob);
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(blob), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('the preview image did not decode')); };
+    img.src = url;
+  });
+}
+// Sheets are decoded only when a tile first comes into view, so a page with
+// many tiles opens without decoding all of them.
+function decode(t) {
+  if (t.bitmaps || t.decoding || t.error) return;
+  t.decoding = true;
+  Promise.all(t.d.preview.sheets.map(bitmapFrom)).then(bitmaps => { t.bitmaps = bitmaps; }, error => { t.error = 'Preview could not be decoded: ' + error.message; }).then(() => {
+    t.decoding = false;
+    redraw(t, true);
+  });
+}
+// Canvas colours and type come from the page tokens.
+let matteColor = '#090a0c', onMatte = '#ffffff', sansFont = 'sans-serif';
+const focusFrame = document.createElement('canvas');
+function readTokens() {
+  const css = getComputedStyle(document.documentElement);
+  matteColor = css.getPropertyValue('--mt-matte').trim() || matteColor;
+  onMatte = css.getPropertyValue('--g-on-matte').trim() || onMatte;
+  sansFont = css.getPropertyValue('--mt-font').trim() || sansFont;
+}
+function paint(canvas, t, highlight, f = tileFrame(t)) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const cw = canvas.clientWidth, ch = canvas.clientHeight;
+  if (!cw || !ch) return;
+  const W = Math.round(cw * dpr), H = Math.round(ch * dpr);
+  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+  const g = canvas.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = matteColor;
+  g.fillRect(0, 0, W, H);
+  const p = t.d.preview, ar = p.tile_w / p.tile_h;
+  let iw = W, ih = W / ar;
+  if (ih > H) { ih = H; iw = H * ar; }
+  const ox = (W - iw) / 2, oy = (H - ih) / 2;
+  if (!t.bitmaps) {
+    // A tile says this in its wait message; the focus view has none.
+    if (canvas !== t.canvas) {
+      g.fillStyle = onMatte;
+      g.font = (13 * dpr) + 'px ' + sansFont;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(t.error || 'Loading preview…', W / 2, H / 2, W - 16 * dpr);
+    }
+    return;
+  }
+  const k = shownIndex(t, f), sheet = Math.floor(k / p.frames_per_sheet), local = k % p.frames_per_sheet;
+  const x = (local % p.cols) * p.tile_w, y = Math.floor(local / p.cols) * p.tile_h;
+  g.imageSmoothingEnabled = true;
+  if (canvas === t.canvas) {
+    g.drawImage(t.bitmaps[sheet], x, y, p.tile_w, p.tile_h, ox, oy, iw, ih);
+  } else {
+    // Isolate this frame so interpolation at its edges cannot sample other
+    // frames in the sheet. The embedded preview stays the same size.
+    if (focusFrame.width !== p.tile_w || focusFrame.height !== p.tile_h) {
+      focusFrame.width = p.tile_w;
+      focusFrame.height = p.tile_h;
+    }
+    focusFrame.getContext('2d').drawImage(t.bitmaps[sheet], x, y, p.tile_w, p.tile_h, 0, 0, p.tile_w, p.tile_h);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(focusFrame, ox, oy, iw, ih);
+  }
+  if (S.overlay && t.d.overlay) drawTracks(g, t, k * stepOf(t), ox, oy, iw / t.d.timeline.width_px, ih / t.d.timeline.height_px, dpr, iw, highlight);
+  if (f > lastF(t)) { g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(ox, oy, iw, ih); }
+}
+function drawTracks(g, t, frame, ox, oy, sx, sy, dpr, iw, highlight) {
+  const o = t.d.overlay, heads = headsOf(t).get(frame);
+  if (!heads) return;
+  const tail = D.preview.tail_frames * t.d.timeline.source_step;
+  const r = (iw < 280 * dpr ? 2.6 : 3.6) * dpr;
+  // Track coordinates name pixel centres; the frame is drawn edge to edge
+  // from (ox, oy), so coordinate c sits half a pixel in from its pixel's edge.
+  const X = i => ox + (o.x[i] + 0.5) * sx, Y = i => oy + (o.y[i] + 0.5) * sy;
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const pass of [0, 1]) for (const i of heads) {
+    const id = o.t[i], chosen = highlight !== null && highlight !== undefined && id === highlight;
+    const colour = pass ? (S.colourByGrowth ? t.growthColours?.get(id) || GREY_TRACK : trackColor(id)) : null;
+    const dim = highlight !== null && highlight !== undefined && !chosen;
+    g.globalAlpha = dim ? 0.35 : (o.r && o.r[i] ? 0.55 : 1);
+    g.setLineDash(o.r && o.r[i] ? [3 * dpr, 3 * dpr] : []);
+    let j = i;
+    while (j > 0 && o.t[j - 1] === id && o.f[j - 1] >= frame - tail) j--;
+    const width = (chosen ? 2.4 : 1.4) * dpr;
+    if (j < i) {
+      g.beginPath(); g.moveTo(X(j), Y(j));
+      for (let m = j + 1; m <= i; m++) g.lineTo(X(m), Y(m));
+      g.strokeStyle = pass ? colour : 'rgba(0,0,0,0.7)';
+      g.lineWidth = pass ? width : width + 2 * dpr;
+      g.stroke();
+    }
+    // A dark rim keeps the ring readable on a saturated comet head.
+    g.beginPath(); g.arc(X(i), Y(i), chosen ? r * 1.4 : r, 0, Math.PI * 2);
+    if (o.g && o.g[i]) g.setLineDash([2 * dpr, 2 * dpr]);
+    g.strokeStyle = pass ? colour : 'rgba(0,0,0,0.75)';
+    g.lineWidth = pass ? 1.6 * dpr : 3.4 * dpr;
+    g.stroke();
+  }
+  g.globalAlpha = 1; g.setLineDash([]);
+}
+function redraw(t, force) {
+  if (!t.el) return;
+  const f = tileFrame(t);
+  const key = [shownIndex(t, f), f > lastF(t), S.overlay, t.bitmaps ? 1 : 0, t.error ? 1 : 0, t.solo ? 1 : 0].join('|');
+  // Plates are text and stay current for every shown tile; only a visible
+  // tile repaints its canvas.
+  if (force || key !== t.plateKey) {
+    t.plateKey = key;
+    const state = f > lastF(t) ? 'Ended at frame ' + lastF(t) : t.solo ? 'Scrubbing separately' : null;
+    t.ps.hidden = !state; t.ps.textContent = state || '';
+  }
+  if (t.visible && (force || key !== t.key)) {
+    t.key = key;
+    paint(t.canvas, t, null);
+    if (t.bitmaps) t.painted = true;
+  }
+  if (t.wait) {
+    t.wait.hidden = !!t.painted;
+    if (!t.painted) t.wait.textContent = t.error || (t.visible ? 'Loading preview…' : 'Preview loads when this tile is on screen');
+  }
+  if (S.focus === t) drawFocus(force);
+  if (t.solo && t.tileSync) t.tileSync();
+}
+function redrawAll(force) { for (const t of tiles) if (t.shown) redraw(t, force); }
+
+// ── transport ───────────────────────────────────────────────────────────────
+let statusTimer;
+function status(text) {
+  clearTimeout(statusTimer);
+  $('status').textContent = text;
+  if (text) statusTimer = setTimeout(() => { $('status').textContent = ''; }, 6000);
+}
+function readoutText(pos, E) {
+  if (S.mode === 'time') return fmtS(pos) + ' / ' + fmtS(E);
+  const f = Math.floor(pos);
+  const dt = S.clockTile && dtOf(S.clockTile);
+  return f + ' / ' + Math.floor(E) + (dt ? ' · ' + fmtS(f * dt) : '');
+}
+// S.want is the position the reader chose. A filter, search or separated tile
+// can shorten extent() and clamp S.pos; S.want brings the position back when
+// the longer movies return. Only updateTransport passes keepWant.
+function setPos(p, quiet, keepWant) {
+  const E = extent();
+  S.pos = Math.max(0, Math.min(E, p));
+  if (!keepWant) S.want = S.pos;
+  const scrub = $('tp-scrub');
+  scrub.value = String(S.pos);
+  fillRange(scrub);
+  const readout = $('tp-read');
+  const reference = S.mode === 'frame' && !S.focus && !S.commonDt && S.clockTile && timeKnown(S.clockTile)
+    ? ' · Time in ' + S.clockTile.d.label : '';
+  const label = (S.mode === 'time' ? '' : 'Frame ') + readoutText(S.pos, E) + reference;
+  readout.textContent = readoutText(S.pos, E);
+  const action = S.mode === 'time' ? 'Go to time' : 'Go to frame';
+  readout.setAttribute('aria-label', action + ' · ' + label);
+  readout.title = action + reference;
+  scrub.setAttribute('aria-valuetext', label);
+  scrub.setAttribute('aria-label', S.focus ? 'Movie frame' : S.mode === 'time' ? 'Shared time' : 'Shared frame');
+  if (!quiet) status('');
+  if (S.focus) drawFocus();
+  else for (const t of tiles) if (t.shown && !t.solo) redraw(t);
+}
+function updateTransport() {
+  const scrub = $('tp-scrub'), E = extent();
+  scrub.max = String(E);
+  scrub.step = S.mode === 'time' ? String(unit()) : '1';
+  if (S.focus) {
+    S.clockTile = S.focus;
+    S.commonDt = dtOf(S.focus);
+    $('readout-size').textContent = readoutText(E, E);
+    $('goto-label').textContent = 'Go to frame';
+    $('goto-in').inputMode = 'numeric';
+    speedLabels();
+    setPos(S.pos, true, true);
+    return;
+  }
+  const ok = timeOK();
+  const time = $('sync-time');
+  time.setAttribute('aria-disabled', String(!ok));
+  $('sync-frame').setAttribute('aria-pressed', String(S.mode === 'frame'));
+  time.setAttribute('aria-pressed', String(S.mode === 'time'));
+  $('goto-label').textContent = S.mode === 'time' ? 'Go to time (s)' : 'Go to frame';
+  $('goto-in').inputMode = S.mode === 'time' ? 'decimal' : 'numeric';
+  const shown = tiles.filter(t => t.shown);
+  const missing = shown.filter(t => !timeKnown(t));
+  const intervals = new Set(shown.filter(timeKnown).map(dtOf));
+  const L = linked(), dts = new Set(L.map(dtOf));
+  S.commonDt = L.length && L.every(timeKnown) && dts.size === 1 ? [...dts][0] : null;
+  // The longest linked movie sets the frame range. Use its time in the
+  // counter when the other movies run on different clocks.
+  S.clockTile = L.reduce((longest, t) => !longest || lastF(t) > lastF(longest)
+    || (lastF(t) === lastF(longest) && timeKnown(t) && !timeKnown(longest)) ? t : longest, null);
+  $('readout-size').textContent = readoutText(E, E);
+  S.timeReason = missing.length ? 'it needs a known frame interval on every shown tile, and ' + plural(missing.length, 'shown tile has', 'shown tiles have') + ' none (' + missing.slice(0, 3).map(t => t.d.label).join(', ') + (missing.length > 3 ? ', …' : '') + ')' : null;
+  time.title = S.timeReason ? 'Time sync is unavailable: ' + S.timeReason : 'Line the tiles up by elapsed time';
+  let head, rest;
+  // One short line, and only what changes what the reader does; the Time button's tooltip names the movies.
+  if (!L.length) { head = 'Every tile scrubs separately.'; rest = 'The shared controls move none.'; }
+  else if (S.mode === 'time') { head = 'Matching elapsed time.'; rest = 'Each movie holds its last frame when it ends.'; }
+  else if (S.timeReason) { head = 'Matching frame numbers.'; rest = 'Time sync needs every tile\'s frame interval; ' + plural(missing.length, 'tile lacks', 'tiles lack') + ' one.'; }
+  else if (intervals.size > 1) { head = 'Matching frame numbers.'; rest = 'Frame intervals differ. Choose Time to match elapsed time.'; }
+  else { head = 'Matching frame numbers.'; rest = 'Shorter movies hold their last frame.'; }
+  if (S.mode === 'frame' && !S.commonDt && S.clockTile && timeKnown(S.clockTile)) {
+    rest += ' The counter shows time in ' + S.clockTile.d.label + '.';
+  }
+  $('sync-note').replaceChildren(el('strong', {text: head}), ' ' + rest);
+  speedLabels();
+  setPos(S.want === undefined ? S.pos : S.want, true, true);
+}
+function setMode(mode) {
+  if (S.focus || mode === S.mode) return;
+  if (mode === 'time' && !timeOK()) {
+    status('Time sync is unavailable: ' + S.timeReason + '.');
+    return;
+  }
+  // Keep the moment of the first linked tile when switching units.
+  const ref = linked()[0];
+  const f = ref ? frameAt(ref, S.pos) : 0;
+  S.mode = mode;
+  S.pos = S.want = ref ? toPos(ref, f) : 0;
+  updateTransport();
+  status(mode === 'time' ? 'Tiles now follow elapsed time.' : 'Tiles now follow frame index.');
+}
+// Speed choices in the experiment's terms, as the tracking viewer labels them:
+// the real-time multiple when the shared position has a known time scale
+// (time sync, or one frame interval on every linked tile), preview frames per
+// second otherwise. Playback moves 12 × unit() positions a second at 1.
+const speedNumber = v => v >= 10 ? String(Math.round(v)) : String(Number(v.toPrecision(2)));
+function speedLabels() {
+  const secondsPerPos = S.mode === 'time' ? 1 : S.commonDt;
+  for (const o of $('speed').options) {
+    const v = Number(o.value);
+    o.textContent = secondsPerPos ? speedNumber(12 * unit() * v * secondsPerPos) + '× real time' : speedNumber(12 * v) + ' fps';
+  }
+}
+let lastTick = 0, playRequest = 0;
+// setPos clamps S.pos to the last frame, so playback keeps its own unclamped
+// position: it holds the last frame for one frame period, then reaches
+// endPos() and wraps or stops. A scrub or step during playback moves S.pos
+// away from it, and playback continues from S.pos.
+let playPos = null;
+function tick(now) {
+  if (!S.playing) return;
+  const wall = Math.min(0.25, (now - lastTick) / 1000);
+  lastTick = now;
+  const from = playPos !== null && Math.max(0, Math.min(extent(), playPos)) === S.pos ? playPos : S.pos;
+  let p = from + 12 * unit() * S.speed * wall;
+  if (p >= endPos()) {
+    if (S.loop) p = 0;
+    else { setPos(extent()); stop(); return; }
+  }
+  playPos = p;
+  setPos(p, true);
+  playRequest = requestAnimationFrame(tick);
+}
+function play(restartAtEnd = true) {
+  if (!playingTiles().length) { status('No tile follows shared time, so there is nothing to play.'); return; }
+  if (restartAtEnd && S.pos >= extent() && !S.loop) setPos(0, true);
+  S.playing = true;
+  $('tp-play').dataset.playing = '';
+  $('tp-play').setAttribute('aria-label', 'Pause');
+  lastTick = performance.now();
+  playRequest = requestAnimationFrame(tick);
+}
+function stop() {
+  cancelAnimationFrame(playRequest);
+  S.playing = false;
+  playPos = null;
+  delete $('tp-play').dataset.playing;
+  $('tp-play').setAttribute('aria-label', 'Play');
+}
+const toggle = () => (S.playing ? stop() : play());
+function gotoTyped() {
+  const raw = $('goto-in').value.trim().replace(/\s*(s|sec|f|frame)$/i, '');
+  const v = Number(raw);
+  if (raw === '' || !Number.isFinite(v) || v < 0) { status('Type a number of ' + (S.mode === 'time' ? 'seconds' : 'frames') + ', 0 or more.'); return; }
+  stop();
+  const E = extent();
+  const target = S.mode === 'time' ? v : Math.round(v);
+  finishGoto(true);
+  setPos(target, true);
+  if (target > E) status((S.mode === 'time' ? fmtS(target) : 'Frame ' + target) + ' is past the end of every shown movie; went to ' + (S.mode === 'time' ? fmtS(E) : 'frame ' + E) + '.');
+  else status('Went to ' + (S.mode === 'time' ? fmtS(target) : 'frame ' + target) + '.');
+}
+function editGoto() {
+  stop();
+  const input = $('goto-in');
+  input.value = S.mode === 'time' ? String(Number(S.pos.toFixed(3))) : String(Math.floor(S.pos));
+  input.hidden = false;
+  $('tp-read').hidden = true;
+  input.focus({preventScroll: true});
+  input.select();
+}
+function finishGoto(returnFocus) {
+  const input = $('goto-in');
+  if (input.hidden) return;
+  input.hidden = true;
+  $('tp-read').hidden = false;
+  if (returnFocus) $('tp-read').focus({preventScroll: true});
+}
+function openPlaybackOptions() {
+  closeMenus($('tp-more'));
+  $('tp-more').open = true;
+  $('speed').focus({preventScroll: true});
+}
+
+// ── filter, sort, layout ────────────────────────────────────────────────────
+function matches(t) {
+  const d = t.d;
+  if (S.q) {
+    const hay = [d.label, d.group || '', d.identity.filename || ''].join(' ').toLowerCase();
+    if (!hay.includes(S.q)) return false;
+  }
+  if (S.group !== '*' && (S.group === '' ? d.group !== null : d.group !== S.group)) return false;
+  if (S.trust !== '*' && trustKey(d) !== S.trust) return false;
+  if (S.verdict !== '*' && (S.verdict === 'none' ? d.tracked : d.qc.verdict !== S.verdict || !d.tracked)) return false;
+  if (S.flag !== '*' && !d.qc.flags.some(f => f.code === S.flag)) return false;
+  if (S.mark !== '*' && (markOf(t) || 'none') !== S.mark) return false;
+  return true;
+}
+const MARK_ORDER = {needs_fix: 0, exclude: 1, keep: 2};
+const rateOf = t => (printableRate(t.d) || {median: 0}).median;
+const byLabel = (a, b) => a.d.label.localeCompare(b.d.label, 'en', {numeric: true});
+const SORTS = {
+  input: (a, b) => a.i - b.i,
+  best: (a, b) => Number(b.el.hasAttribute('data-best')) - Number(a.el.hasAttribute('data-best')) || a.i - b.i,
+  plane: (a, b) => (a.d.plane?.index ?? Infinity) - (b.d.plane?.index ?? Infinity) || a.i - b.i,
+  label: (a, b) => byLabel(a, b) || a.i - b.i,
+  group: (a, b) => (a.d.group || '￿').localeCompare(b.d.group || '￿', 'en', {numeric: true}) || a.i - b.i,
+  // Usable first, then usable with caveats, withheld, not measured, no record
+  // and not tracked; within a status, the higher printed growth rate first.
+  trust: (a, b) => TRUST_ORDER.indexOf(trustKey(a.d)) - TRUST_ORDER.indexOf(trustKey(b.d)) || rateOf(b) - rateOf(a) || a.i - b.i,
+  verdict: (a, b) => verdictRank(b) - verdictRank(a) || warnCount(b) - warnCount(a) || a.i - b.i,
+  flags: (a, b) => b.d.qc.flags.length - a.d.qc.flags.length || a.i - b.i,
+  tracks: (a, b) => (b.d.tracked ? b.d.tracks.n : -1) - (a.d.tracked ? a.d.tracks.n : -1) || a.i - b.i,
+  mark: (a, b) => (MARK_ORDER[markOf(a)] ?? 3) - (MARK_ORDER[markOf(b)] ?? 3) || a.i - b.i,
+};
+let order = [], fullTitle = "";
+// When sorting by input or group, gather each group under its first appearance
+// so the grid and the group list use the same order. A group's rank
+// comes from every tile, shown or not, so a filter or a mark that hides a
+// group's first tile never moves the group.
+function viewOrder(list) {
+  const sorted = list.slice().sort(SORTS[S.sort]);
+  if (!((S.sort === 'input' || S.sort === 'group') && tiles.some(t => t.d.group))) return sorted;
+  const first = new Map();
+  tiles.slice().sort(SORTS[S.sort]).forEach((t, k) => { if (!first.has(t.d.group)) first.set(t.d.group, k); });
+  return sorted.map((t, k) => [t, k]).sort((a, b) => first.get(a[0].d.group) - first.get(b[0].d.group) || a[1] - b[1]).map(x => x[0]);
+}
+function applyView() {
+  const wasTime = S.mode === 'time';
+  for (const t of tiles) t.shown = matches(t);
+  const grouped = (S.sort === 'input' || S.sort === 'group') && tiles.some(t => t.d.group);
+  order = viewOrder(tiles.filter(t => t.shown));
+  const grid = $('grid');
+  for (const t of tiles) if (!t.shown) t.menu.open = false;
+  grid.replaceChildren(...order.map(t => t.el));
+  layoutGrid();
+  if (!order.length) grid.append(el('p', {class: 'empty', text: 'No movie matches these filters. Clear the search or set a filter back to All.'}));
+  const groups = $('groups');
+  groups.replaceChildren();
+  groups.hidden = !grouped || !order.length;
+  if (!groups.hidden) {
+    groups.append(el('h2', {text: 'Groups'}));
+    for (const name of new Set(order.map(t => t.d.group))) {
+      const members = order.filter(t => t.d.group === name);
+      const jump = el('button', {type: 'button', class: 'link', text: name ?? 'No group'});
+      jump.addEventListener('click', () => {
+        $('about').open = false;
+        if (S.focus) closeFocus();
+        focusTile(members[0]);
+      });
+      groups.append(el('div', {class: 'group-head'}, el('h2', {}, jump,
+        el('span', {class: 'n', text: plural(members.length, 'tile')}))));
+    }
+  }
+  if (wasTime && !timeOK()) { S.mode = 'frame'; status('Switched to frame sync: a shown tile has no known frame interval.'); }
+  updateCount();
+  updateTransport();
+  refreshFocusPos();
+  redrawAll(true);
+}
+// For a fixed number of columns, aspect-fit each preview into its row budget.
+// Compare the total visible movie area across column counts.
+function layoutGrid() {
+  const grid = $('grid');
+  if (grid.hidden || !order.length) return;
+  const css = getComputedStyle(grid);
+  const gap = parseFloat(css.columnGap);
+  const width = grid.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+  const height = grid.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
+  // A plane's full Best label needs room beside its tile menu.
+  const minWidth = STACK ? 120 : 152;
+  const maxCols = Math.max(1, Math.floor((width + gap) / (minWidth + gap)));
+  const limit = Math.min(order.length, maxCols, S.size === 'l' ? 2 : S.size === 's' ? 6 : maxCols);
+  // Reserve one line for plane headings and two for movie headings.
+  const header = STACK ? (matchMedia('(max-height:559px)').matches ? 30 : 34) : 62;
+  const aspect = t => t.d.preview.tile_w / t.d.preview.tile_h;
+  let layout = null;
+  for (let cols = 1; cols <= limit; cols++) {
+    const rows = Math.ceil(order.length / cols);
+    const cellWidth = (width - (cols - 1) * gap) / cols - 2;
+    const budget = (height - (rows - 1) * parseFloat(css.rowGap)) / rows - header;
+    const covered = order.reduce((sum, t) => {
+      const h = Math.max(0, Math.min(budget, cellWidth / aspect(t)));
+      return sum + h * h * aspect(t);
+    }, 0);
+    if (!layout || covered > layout.covered) layout = {cols, cellWidth, budget, covered};
+  }
+  if (S.size !== 'm') {
+    const cols = limit, cellWidth = (width - (cols - 1) * gap) / cols - 2;
+    layout = {cols, cellWidth, budget: S.size === 's' ? 120 : 320};
+  }
+  const {cols, cellWidth, budget} = layout;
+  const filtered = order.length < tiles.length;
+  grid.style.setProperty('--columns', cols);
+  let fittedColumn = 0;
+  for (const t of order) {
+    const imageHeight = Math.max(1, Math.min(cellWidth / aspect(t), Math.max(64, budget)));
+    t.el.style.setProperty('--image-height', imageHeight + 'px');
+    const cardWidth = Math.min(cellWidth, Math.max(minWidth, imageHeight * aspect(t))) + 2;
+    t.el.style.width = filtered ? cardWidth + 'px' : '';
+    fittedColumn = Math.max(fittedColumn, cardWidth);
+  }
+  grid.style.setProperty('--fit-column', filtered ? fittedColumn + 'px' : '1fr');
+}
+function updateCount() {
+  const active = [S.q, S.group !== '*', S.trust !== '*', S.verdict !== '*', S.flag !== '*', S.mark !== '*'].filter(Boolean).length;
+  $('filters-summary').querySelector('.tool-label').textContent = 'Filters' + (active ? ' · ' + active : '');
+  $('filters-summary').toggleAttribute('data-active', active > 0);
+  $('filters-summary').setAttribute('aria-label', active ? 'Filters · ' + active + ' active' : 'Filters');
+  const shown = order.length, solo = order.filter(t => t.solo).length;
+  const [all, matching] = STACK ? [tiles.filter(t => t.d.plane?.axis === 'z').length, order.filter(t => t.d.plane?.axis === 'z').length] : [tiles.length, shown];
+  $('title').textContent = active ? matching + ' of ' + plural(all, STACK ? 'plane' : 'movie') : fullTitle;
+  // The tiles shown that give a growth rate; when none does, the words the tool reply uses.
+  const rates = order.filter(t => printableRate(t.d)).length;
+  const rateWords = rates ? rates + ' ' + (rates === 1 ? 'growth rate' : 'growth rates') + (STACK ? ' in µm/min' : '')
+    : shown ? 'None gave a growth rate' : null;
+  $('lede').textContent = [STACK ? '(Fiji = plane + 1)' : null, rateWords].filter(Boolean).join(' · ');
+  $('count').textContent = 'Showing ' + shown + ' of ' + plural(tiles.length, STACK ? 'tile' : 'movie') + (solo ? ' · ' + solo + ' scrubbing separately' : '');
+}
+// A flag code's short plain label: the first clause of its message's opening
+// sentence, which says in plain words what is wrong. Capped so the filter menu
+// stays inside a 390 px page; the code stays in the option beside it.
+function flagLabel(message) {
+  const clause = String(message || '').split('. ')[0].split(/[;:,]/)[0].trim().replace(/\.$/, '');
+  if (clause.length <= 60) return clause;
+  const cut = clause.slice(0, 59), space = cut.lastIndexOf(' ');
+  return (space > 30 ? cut.slice(0, space) : cut) + '…';
+}
+function fillSelect(id, options) {
+  const s = $(id);
+  s.replaceChildren(...options.map(([value, text]) => el('option', {value, text})));
+  if (s.closest('#filters')) s.closest('label').hidden = options.length <= 1;
+}
+// ── focus view ──────────────────────────────────────────────────────────────
+function openFocus(t) {
+  if (!S.focus) S.galleryClock = {pos: S.pos, want: S.want, mode: S.mode, playing: S.playing};
+  stop();
+  const frame = shownIndex(t, tileFrame(t)) * stepOf(t);
+  closeMenus();
+  S.focus = t;
+  S.mode = 'frame';
+  S.pos = S.want = frame;
+  $('shell').dataset.focus = '';
+  for (const id of ['gallery-heading', 'grid', 'tools', 'sync-options', 'sync-note', 'review', 'about']) $(id).hidden = true;
+  for (const id of ['fv-header', 'focus', 'fv-viewer', 'focus-details']) $(id).hidden = false;
+  fillFocus(t);
+  updateTransport();
+  $('fv-back').focus({preventScroll: true});
+  play(false);
+}
+function closeFocus() {
+  const t = S.focus;
+  if (!t) return;
+  closeMenus();
+  stop();
+  const {pos, want, mode, playing} = S.galleryClock;
+  Object.assign(S, {pos, want, mode, focus: null, galleryClock: null, selTrack: null});
+  delete $('shell').dataset.focus;
+  for (const id of ['fv-header', 'focus', 'fv-viewer', 'focus-details', 'copy-request']) $(id).hidden = true;
+  for (const id of ['gallery-heading', 'grid', 'tools', 'sync-options', 'sync-note', 'review', 'about']) $(id).hidden = false;
+  const active = t.shown ? t : order[0];
+  applyView();
+  if (active) {
+    active.el.scrollIntoView({block: 'nearest'});
+    active.el.querySelector('.open-name').focus({preventScroll: true});
+  } else $('filters-summary').focus();
+  if (playing) play();
+}
+// The focused movie leaves `order` when a review-mark filter hides it after a
+// mark. Step from its place in the unfiltered sort, so Next opens the movie
+// after it rather than the first one.
+function focusNeighbour(delta) {
+  const i = order.indexOf(S.focus);
+  if (i >= 0) return order[i + delta];
+  const rank = new Map(viewOrder(tiles).map((t, k) => [t, k]));
+  const r = rank.get(S.focus);
+  return delta > 0 ? order.find(t => rank.get(t) > r) : order.slice().reverse().find(t => rank.get(t) < r);
+}
+function refreshFocusPos() {
+  if (!S.focus) return;
+  const i = order.indexOf(S.focus);
+  $('fv-pos').textContent = i >= 0 ? (i + 1) + ' of ' + order.length : 'Hidden by the filters; ' + order.length + ' shown';
+  $('fv-prev').disabled = !focusNeighbour(-1); $('fv-next').disabled = !focusNeighbour(1);
+}
+function stepFocus(delta) {
+  if (!S.focus) return;
+  const next = focusNeighbour(delta);
+  if (next) openFocus(next);
+}
+function factRow(dl, label, value, detail, mono) {
+  dl.append(el('dt', {text: label}), el('dd', {}, el('span', {class: mono ? 'val mono' : 'val', text: value}), detail ? el('span', {class: 'det', text: ' · ' + detail}) : null));
+}
+function refreshFocusMarks() {
+  const t = S.focus;
+  if (!t) return;
+  for (const b of $('fv-marks').children) b.setAttribute('aria-pressed', String(markOf(t) === b.dataset.mark));
+  const note = $('fv-note');
+  if (document.activeElement !== note) note.value = noteOf(t);
+}
+function fillFocus(t) {
+  S.focus = t; S.selTrack = null;
+  const d = t.d;
+  $('fv-header').toggleAttribute('data-plane', d.plane?.axis === 'z');
+  refreshFocusPos();
+  $('fv-title').textContent = d.plane?.axis === 'z' ? 'Plane ' + d.plane.index + ' (Fiji ' + (d.plane.index + 1) + ')' : d.label;
+  $('fv-title').title = d.label;
+  $('fv-canvas').setAttribute('aria-label', 'Preview of ' + d.label);
+  $('fv-chips').replaceChildren(rateRow(d));
+  $('fv-detail-chips').replaceChildren(joinDots(el('span', {class: 't-facts'}, ''), [d.tracked ? trackCount(d) : null, unitsSpan(d), d.curation.curated ? 'curated' : null]));
+  // The two lines the result records for its growth rate and event rates.
+  const trust = $('fv-trust');
+  const lines = d.trust ? [...new Set([d.trust.growth_rate.line, d.trust.event_rates.line])] : d.tracked ? [NO_RECORD] : [];
+  trust.replaceChildren(...lines.map(line => el('p', {text: line})));
+  const markBox = $('fv-marks');
+  markBox.replaceChildren();
+  markButtons(markBox, t);
+  for (const b of markBox.children) b.removeAttribute('title');
+  $('fv-note').value = noteOf(t);
+  refreshFocusMarks();
+  const href = viewerLink(d);
+  const copy = el('button', {type: 'button', class: 'btn pri', text: 'Copy for chat'});
+  copy.addEventListener('click', () => copyFocusRequest(d, copy));
+  $('fv-viewer').replaceChildren(href
+    ? el('a', {class: 'btn pri', href, text: 'Open in tracks viewer'})
+    : copy);
+  const notes = $('fv-notes');
+  notes.replaceChildren(...d.notes.map(n => el('li', {text: n})));
+  const qc = $('fv-qc');
+  qc.replaceChildren();
+  if (d.curation.curated) qc.append(el('p', {class: 't-qc'}, el('span', {class: 'badge b-neutral', text: 'curated' + (d.curation.n_verified || d.curation.n_rejected ? ': ' + d.curation.n_verified + ' verified, ' + d.curation.n_rejected + ' rejected' : '')})));
+  if (!d.tracked) qc.append(el('p', {class: 'hint', text: 'This movie has not been tracked.'}));
+  else if (!d.qc.flags.length) qc.append(el('p', {class: 'hint', text: 'No warnings or notes.'}));
+  else {
+    const table = el('table', {class: 'flag-table'});
+    for (const f of d.qc.flags) table.append(el('tr', {}, el('td', {class: 'lv lv-' + f.level, text: LEVEL_WORD[f.level] || f.level}), el('td', {}, flagMessage(f))));
+    qc.append(table);
+  }
+  const facts = $('fv-facts');
+  facts.replaceChildren();
+  if (!d.tracked) factRow(facts, 'Tracking', 'none yet', '');
+  // A rate prints at the tile's precision, so one number reads the same everywhere.
+  const isRate = u => /\/(min|frame)$/.test(u || '');
+  for (const f of d.facts) factRow(facts, f.label, f.value === null ? 'withheld' : typeof f.value === 'number' ? (isRate(f.unit) ? fmtRate(f.value) : fmt(f.value)) + (f.unit ? ' ' + f.unit : '') : String(f.value), f.detail);
+  fillTracks(t);
+  const id = $('fv-id');
+  id.replaceChildren();
+  const ident = d.identity;
+  factRow(id, 'File', ident.filename || 'No source file recorded', '', !!ident.filename);
+  if (d.plane) factRow(id, 'Selection', planeText(d));
+  else if (d.projection) factRow(id, 'Selection', d.projection);
+  factRow(id, 'Movie', d.timeline.width_px + '×' + d.timeline.height_px + ' px · ' + plural(d.timeline.n_frames, 'frame'), d.timeline.calibration_text);
+  factRow(id, 'Preview', d.preview.tile_w + '×' + d.preview.tile_h + ' px · ' + plural(d.preview.n, 'frame') + (d.preview.step > 1 ? ' · every ' + ordinal(d.preview.step) : ''), 'contrast: ' + d.preview.contrast_mode);
+  sizeFocusCanvas();
+  t.focusKey = '';
+  drawFocus(true);
+}
+function fillTracks(t) {
+  const d = t.d, table = $('fv-tracks'), note = $('fv-tracks-note');
+  table.replaceChildren();
+  $('fv-tracks-wrap').hidden = !d.tracked || !d.tracks.shown;
+  if (!d.tracked) { note.textContent = 'No tracks: this movie has not been tracked.'; return; }
+  const c = d.tracks.columns, time = d.timeline.time_known;
+  // Path speed is path length divided by elapsed time. Mark tracks excluded from the
+  // path-speed median.
+  const speedNote = !d.tracks.speed_unit ? '' : ' Path speed is path length over elapsed time, not the growth rate.' + (c.speed_excluded ? ' Speeds marked “excluded” are left out of the median because those paths lack a clear direction.' : '');
+  note.textContent = (d.tracks.shown < d.tracks.n ? 'The first ' + d.tracks.shown + ' of ' + d.tracks.n + ' tracks by ID; the full viewer lists every track. ' : '') + 'Choose an ID to show that track and go to its first frame. Frames are acquired frames.' + speedNote;
+  const head = [['ID'], ['Frames'], ['Points'], ['Gaps'], time ? ['Duration', 's'] : null, d.tracks.speed_unit ? ['Path speed', d.tracks.speed_unit] : null, c.status ? ['Status'] : null].filter(Boolean);
+  table.append(el('thead', {}, el('tr', {}, ...head.map(([h, u]) => el('th', {scope: 'col'}, h, u ? el('span', {class: 'u', text: u}) : null)))));
+  const body = el('tbody');
+  for (let i = 0; i < c.id.length; i++) {
+    const tid = c.id[i];
+    const dot = el('span', {class: 'dot', 'aria-hidden': 'true'});
+    dot.style.background = trackColor(tid);
+    const btn = el('button', {type: 'button', 'aria-label': 'Show track ' + tid}, dot, '#' + tid);
+    btn.addEventListener('click', () => selectTrack(t, tid, c.start[i]));
+    const cells = [el('td', {}, btn), el('td', {text: c.start[i] + '–' + c.end[i]}), el('td', {text: fmt(c.points[i])}), el('td', {text: fmt(c.gaps[i])})];
+    if (time) cells.push(el('td', {text: fmt(c.duration_s[i])}));
+    if (d.tracks.speed_unit) cells.push(c.speed_excluded && c.speed_excluded[i] ? el('td', {class: 'sx', text: fmt(c.speed[i]) + ' excluded'}) : el('td', {text: fmt(c.speed[i])}));
+    if (c.status) cells.push(el('td', {text: c.status[i] || 'unreviewed'}));
+    body.append(el('tr', {'data-track': String(tid)}, ...cells));
+  }
+  table.append(body);
+}
+function selectTrack(t, tid, start) {
+  S.selTrack = tid;
+  for (const row of $('fv-tracks').querySelectorAll('tr[data-track]')) row.setAttribute('aria-current', String(row.dataset.track === String(tid)));
+  stop();
+  $('focus-details').open = false;
+  $('focus-details').querySelector('summary').focus();
+  setPos(start, true);
+  status('Track ' + tid + ' highlighted; went to its first frame, ' + start + '.');
+  drawFocus(true);
+}
+function sizeFocusCanvas() {
+  const t = S.focus;
+  if (!t) return;
+  const canvas = $('fv-canvas'), stage = $('fv-stage'), p = t.d.preview;
+  const ratio = Math.min(stage.clientWidth / p.tile_w, stage.clientHeight / p.tile_h);
+  canvas.style.width = Math.floor(p.tile_w * ratio) + 'px';
+  canvas.style.height = Math.floor(p.tile_h * ratio) + 'px';
+}
+function drawFocus(force) {
+  const t = S.focus;
+  if (!t) return;
+  if (!t.bitmaps) decode(t);
+  const key = shownIndex(t, Math.floor(S.pos));
+  if (!force && key === t.focusKey) return;
+  t.focusKey = key;
+  paint($('fv-canvas'), t, S.selTrack, Math.floor(S.pos));
+}
+function copyFocusRequest(d, button) {
+  const name = (d.identity.filename || d.label).replace(/\s+/g, ' ').trim();
+  const subject = d.plane?.axis === 'z' ? 'plane ' + d.plane.index + ' of ' + name : name;
+  const area = $('copy-request');
+  area.value = 'Open ' + subject + ' in the tracks viewer.';
+  area.hidden = false;
+  area.focus({preventScroll: true});
+  area.select();
+  const done = () => {
+    area.hidden = true;
+    if (button.isConnected) button.focus({preventScroll: true});
+    status('Copied. Paste it into the chat.');
+  };
+  const fallback = () => status('The request is selected. Copy it with the keyboard.');
+  try { if (document.execCommand('copy')) { done(); return; } } catch (_) {}
+  try { navigator.clipboard.writeText(area.value).then(done, fallback); } catch (_) { fallback(); }
+}
+
+// A flag's message in the focus view: its first sentence, with the rest behind
+// a "more" control. A message can run past 100 words, and the list has a
+// dozen of them. A sentence ends at ". " before a capital letter or a digit,
+// so a decimal point or an abbreviation inside a number does not end it.
+function firstSentence(text) {
+  const cut = /[.!?](?=\s+[A-Z0-9“"(])/.exec(text);
+  if (!cut) return [text, ''];
+  return [text.slice(0, cut.index + 1), text.slice(cut.index + 1).trim()];
+}
+function displayFlagText(message) {
+  return String(message || '').replace(
+    'from a structural channel via reference_movie, fiducials or tracks',
+    'using a structural reference movie, fiducials or tracks',
+  );
+}
+function flagMessage(f) {
+  const [head, rest] = firstSentence(displayFlagText(f.message));
+  const msg = el('span', {class: 'msg'}, head);
+  if (!rest) return msg;
+  const more = el('span', {class: 'msg-more', hidden: true, text: ' ' + rest});
+  // Use the displayed flag label in the button's accessible name.
+  const name = flagLabel(f.message) || 'this flag';
+  const btn = el('button', {type: 'button', class: 'link more', 'aria-expanded': 'false', 'aria-label': 'more of ' + name + ': read the full message', text: 'more'});
+  btn.addEventListener('click', () => {
+    const open = more.hidden;
+    more.hidden = !open;
+    btn.textContent = open ? 'less' : 'more';
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', (open ? 'less of ' : 'more of ') + name + (open ? ': hide the rest of the message' : ': read the full message'));
+  });
+  msg.append(more, ' ', btn);
+  return msg;
+}
+
+// ── review sheet ────────────────────────────────────────────────────────────
+// The growth rate the tile prints, for the sheet: the median only when the
+// result's qc.trust says it can be used, so a withheld movie has a blank cell.
+const sheetRate = d => { const g = printableRate(d); return g ? g.median : null; };
+function sheetRows() {
+  return tiles.map(t => {
+    const d = t.d, id = d.identity;
+    return {item_id: d.id, label: d.label, group: d.group, plane: planeText(d), filename: id.filename, source_sha256: id.source_sha256, frames_sha256: id.frames_sha256, result_id: id.result_id, analysis_result_id: id.analysis_result_id, channel: id.channel, z_reduction: id.z_reduction, tracked: d.tracked, qc_verdict: d.tracked ? d.qc.verdict : null, qc_flag_codes: d.qc.flags.map(f => f.code), n_tracks: d.tracked ? d.tracks.n : null, growth_trust: trustKey(d), growth_rate_um_min: sheetRate(d), reviewer_mark: markOf(t), reviewer_note: noteOf(t), proposed_mark: proposedMark(d)};
+  });
+}
+function markCounts() {
+  const counts = {keep: 0, needs_fix: 0, exclude: 0, unmarked: 0};
+  for (const t of tiles) counts[markOf(t) || 'unmarked']++;
+  return counts;
+}
+function sheetJSON() {
+  return JSON.stringify({
+    schema: D.triage_schema,
+    about: D.notes.marks,
+    mark_meanings: D.marks,
+    gallery_id: D.gallery_id,
+    gallery_title: D.title,
+    gallery_generated_at: D.generated_at,
+    exported_at: new Date().toISOString(),
+    counts: markCounts(),
+    items: sheetRows(),
+  }, null, 2) + '\n';
+}
+// z_reduction is a plane index (0, 1, 2) for a z-plane tile and a projection
+// name ("max") otherwise. The JSON keeps it as the record has it; a CSV column
+// that mixes numbers and words sorts and filters badly in a spreadsheet, so the
+// CSV splits it into z_plane (a whole number) and z_projection (a name).
+const CSV_COLUMNS = ['item_id', 'label', 'group', 'plane', 'filename', 'source_sha256', 'frames_sha256', 'result_id', 'channel', 'z_plane', 'z_projection', 'qc_verdict', 'qc_flag_codes', 'n_tracks', 'growth_trust', 'growth_rate_um_min', 'reviewer_mark', 'reviewer_note', 'proposed_mark', 'record'];
+function csvCell(v) {
+  let s = v === null || v === undefined ? '' : Array.isArray(v) ? v.join(' ') : String(v);
+  // A spreadsheet treats a leading = + - @ as a formula; quote it as text.
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+// The calibration behind the sheet's µm/min column, as the three comment
+// lines io.csv_calibration_preamble writes into every mtrack table. A value is
+// known only from metadata or the user; anything else is "unknown". Tiles that
+// disagree make the line "differs per movie".
+function csvCalibrationPreamble(timelines) {
+  const n = 3;
+  const line = (name, valueKey, sourceKey, unit) => {
+    const texts = new Set(timelines.map(t => {
+      const source = t[sourceKey], value = t[valueKey];
+      const known = (source === 'metadata' || source === 'user') && value !== null && value !== undefined;
+      return (known ? Number(Number(value).toPrecision(6)) + ' ' + unit : 'unknown') + ' (' + (source || 'assumed') + ')';
+    }));
+    return '# ' + name + ': ' + (texts.size === 1 ? [...texts][0] : texts.size ? 'differs per movie (see each result)' : 'unknown (assumed)');
+  };
+  return ['# mtrack calibration: skip these ' + n + ' lines to read the table (pandas: skiprows=' + n + '; R: skip=' + n + ')',
+    line('pixel_size_um', 'pixel_size_um', 'pixel_size_source', 'µm'),
+    line('frame_interval_s', 'frame_interval_s', 'frame_interval_source', 's')];
+}
+function sheetCSV() {
+  const lines = [...csvCalibrationPreamble(tiles.filter(t => t.d.tracked).map(t => t.d.timeline)), CSV_COLUMNS.join(',')];
+  for (const r of sheetRows()) {
+    r.record = 'reviewer judgement from a preview; not a measurement';
+    r.z_plane = Number.isInteger(r.z_reduction) ? r.z_reduction : null;
+    r.z_projection = typeof r.z_reduction === 'string' ? r.z_reduction : null;
+    lines.push(CSV_COLUMNS.map(k => csvCell(r[k])).join(','));
+  }
+  return lines.join('\r\n') + '\r\n';
+}
+const slug = s => (s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'gallery');
+// The sheet buttons sit at the foot of the page, far below #status, so the
+// result is repeated beside them; #status alone announces it.
+function saved(text) { status(text); $('sheet-status').textContent = text; }
+// Whether a download can reach the person, as far as this page can tell (the
+// tracks viewer's rule, viewer/src/util.js): a top-level page or an
+// unsandboxed frame, yes; a readable sandboxed frame, by its tokens; an
+// opaque sandboxed frame (Claude Science runs pages that way), unknown.
+function downloadSupport() {
+  if (window.top === window.self) return 'yes';
+  let frame = null;
+  try { frame = window.frameElement; } catch (_) { return 'unknown'; }
+  if (!frame) return 'unknown';
+  const sandbox = frame.getAttribute('sandbox');
+  if (sandbox === null) return 'yes';
+  return sandbox.split(/\s+/).includes('allow-downloads') ? 'yes' : 'no';
+}
+// The copy route, offered beside every export: the clipboard, or the sheet
+// text selected under Review sheet when the clipboard is refused.
+function copySheet(text, format) {
+  const fallback = () => {
+    closeMenus($('review'));
+    $('review').open = true;
+    textFormat = format;
+    $('sheet-text-box').hidden = false;
+    updateSheet();
+    const area = $('sheet-text');
+    area.scrollIntoView({block: 'center'});
+    area.focus(); area.select();
+    saved('This host blocks the clipboard. The sheet is selected below: copy it with the keyboard.');
+  };
+  // A frame whose policy refuses the clipboard goes straight to the selection.
+  const policy = document.permissionsPolicy || document.featurePolicy;
+  if (policy && policy.allowsFeature && !policy.allowsFeature('clipboard-write')) { fallback(); return; }
+  try {
+    navigator.clipboard.writeText(text).then(() => saved('Copied the review sheet. Paste it into the chat or a file.'), fallback);
+  } catch (_) { fallback(); }
+}
+// Never "Saved": a page cannot see whether a file arrived. It says what it
+// did and always offers the copy.
+function download(name, text, type) {
+  const format = /json/.test(type) ? 'json' : 'csv';
+  let support = downloadSupport();
+  if (support !== 'no') {
+    try {
+      const url = URL.createObjectURL(new Blob([text], {type}));
+      const a = el('a', {href: url, download: name});
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch (_) { support = 'failed'; }
+  }
+  const sentence = {
+    yes: 'Sent ' + name + ' to your downloads.',
+    unknown: 'Tried to download ' + name + '. This host does not say whether it arrived.',
+    no: 'This host blocks downloads.',
+    failed: 'The download of ' + name + ' failed.',
+  }[support];
+  saved(sentence + ' ');
+  const copy = el('button', {type: 'button', class: 'link', text: support === 'yes' ? 'Copy it instead' : 'Copy the sheet'});
+  copy.addEventListener('click', () => copySheet(text, format));
+  $('status').append(copy);
+}
+let textFormat = 'json';
+function updateSheet() {
+  const c = markCounts();
+  $('sheet-counts').textContent = 'Keep ' + c.keep + ' · Needs fix ' + c.needs_fix + ' · Exclude ' + c.exclude + ' · Not yet marked ' + c.unmarked + '.';
+  if (!$('sheet-text-box').hidden) $('sheet-text').value = textFormat === 'json' ? sheetJSON() : sheetCSV();
+}
+
+// ── wiring ──────────────────────────────────────────────────────────────────
+function applyTheme(next) {
+  document.documentElement.setAttribute('data-theme', next);
+  readTokens();
+  redrawAll(true);
+  if (S.focus) drawFocus(true);
+  themeLabel();
+}
+// Light unless the page asks for dark, or asks for auto on a dark system.
+function effectiveTheme() {
+  const set = document.documentElement.getAttribute('data-theme');
+  if (set === 'dark') return 'dark';
+  if (set === 'auto') return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return 'light';
+}
+// The visible words are the accessible name: "Switch to the dark theme" did
+// not start with "Dark theme", the words on the button.
+function themeLabel() {
+  $('theme').textContent = (effectiveTheme() === 'dark' ? 'Light' : 'Dark') + ' theme';
+}
+// Sliders, checkboxes and buttons take no typed text, so the page keys work on them.
+function isTyping(target) {
+  if (!target) return false;
+  if (target.tagName === 'INPUT') return !/^(range|checkbox|radio|button|submit|reset)$/.test(target.type);
+  return target.isContentEditable || /^(TEXTAREA|SELECT)$/.test(target.tagName);
+}
+// Space presses a control only when the keyboard put focus there. A mouse click
+// also focuses a button in Chromium, so without this check Space would press
+// the last clicked button again (Clear all marks, Exclude) instead of playing.
+// :focus-visible cannot tell: Chromium matches it again on the key press itself.
+let pointerControl = null;
+function keyboardControl(target) {
+  if (!target || !(/^(BUTTON|SUMMARY)$/.test(target.tagName) || (target.tagName === 'INPUT' && /^(checkbox|radio)$/.test(target.type)))) return false;
+  return target !== pointerControl && !target.classList.contains('open-name');
+}
+// Up and Down reach the nearest tile in the next row, including a short last row.
+function verticalNeighbour(from, dir) {
+  const shown = order.filter(t => t.el.offsetParent);
+  const rows = [...new Set(shown.map(t => t.el.offsetTop))].sort((a, b) => a - b);
+  const row = rows[rows.indexOf(from.el.offsetTop) + dir];
+  if (row === undefined) return null;
+  const centre = e => e.offsetLeft + e.offsetWidth / 2, c = centre(from.el);
+  let best = null;
+  for (const t of shown) if (t.el.offsetTop === row && (!best || Math.abs(centre(t.el) - c) < Math.abs(centre(best.el) - c))) best = t;
+  return best;
+}
+function focusTile(t) {
+  t.el.scrollIntoView({block: 'nearest'});
+  t.el.querySelector('.open-name').focus({preventScroll: true});
+}
+
+function closeMenus(keep) {
+  for (const menu of document.querySelectorAll('details.panel-menu[open]')) {
+    if (menu !== keep) menu.open = false;
+  }
+}
+function placeTileMenu(menu) {
+  const box = menu.querySelector('summary').getBoundingClientRect();
+  const width = menu.querySelector('.t-body').offsetWidth;
+  const top = Math.max($('main').getBoundingClientRect().top + 4, Math.min(box.bottom + 4, innerHeight - 320));
+  menu.style.setProperty('--tile-menu-x', Math.max(12, Math.min(box.right - width, innerWidth - width - 12)) + 'px');
+  menu.style.setProperty('--tile-menu-y', top + 'px');
+}
+
+function init() {
+  document.title = D.title + ' · mtrack review gallery';
+  const tracked = D.items.filter(d => d.tracked).length;
+  const title = $('title');
+  title.textContent = plural(D.items.length, 'movie');
+  if (STACK) {
+    const total = stackPlanes[0].plane.count, shown = stackPlanes.length;
+    const name = stackPlanes[0].identity.filename || 'one stack';
+    const scope = total > shown ? shown + ' of ' + plural(total, 'plane') + ' · ' : plural(shown, 'plane') + ' of ';
+    title.textContent = partialPlaneReport ? D.title : scope + name + (shown < D.items.length ? ' + merged' : '');
+    $('grid').dataset.stack = '';
+    $('grid').setAttribute('aria-label', 'Plane tiles');
+  }
+  if (STACK) {
+    const summary = $('about').querySelector('summary');
+    summary.querySelector('.tool-label').textContent = 'Planes';
+    summary.setAttribute('aria-label', 'Planes');
+    summary.title = 'Planes';
+  }
+  fullTitle = title.textContent;
+  title.title = [...new Set([title.textContent, D.title, tracked + ' tracked'])].join(' · ');
+  $('gallery-heading').toggleAttribute('data-stack', STACK);
+  const about = $('about-notes');
+  if (D.notes.previews) about.append(el('p', {text: D.notes.previews}));
+  if (D.items.some(d => d.plane?.axis === 'z')) about.append(el('p', {text: 'Each plane is tracked separately. Tracks do not link across planes.'}));
+  if (D.items.some(d => d.projection)) about.append(el('p', {text: 'A merged tile shows tracking on the 2-D projection.'}));
+  if (D.items.some(d => d.plane?.axis === 'channel')) about.append(el('p', {text: 'Each channel is shown separately.'}));
+  about.append(el('p', {text: 'Numbers come from each movie\'s tracking result, not from the previews.'}));
+  if (D.notes.marks) about.append(el('p', {text: D.notes.marks}));
+  $('tail-n').textContent = String(D.preview.tail_frames);
+  $('sheet-about').textContent = D.notes.marks + ' Each row names its movie by file and result.';
+  const made = new Date(D.generated_at);
+  $('footer').textContent = 'mtrack ' + D.mtrack_version + (Number.isNaN(made.valueOf()) ? '' : ' · ' +
+    new Intl.DateTimeFormat(undefined, {dateStyle: 'long', timeZone: 'UTC'}).format(made));
+
+  const groups = [...new Set(D.items.map(d => d.group))];
+  fillSelect('f-group', [['*', 'All groups'], ...groups.filter(g => g !== null).map(g => [g, g]), ...(groups.includes(null) && groups.length > 1 ? [['', 'No group']] : [])]);
+  const verdicts = [['*', 'All'], ['fail', '✕ Needs attention'], ['warn', '▲ Has warnings'], ['pass', '✓ Checks passed'], ['none', 'Not tracked']].filter(([v]) => v === '*' || D.items.some(d => v === 'none' ? !d.tracked : d.tracked && d.qc.verdict === v));
+  fillSelect('f-verdict', verdicts);
+  // Each growth-rate status present, with its number of movies.
+  const trustCounts = new Map();
+  for (const d of D.items) trustCounts.set(trustKey(d), (trustCounts.get(trustKey(d)) || 0) + 1);
+  fillSelect('f-trust', [['*', 'All'], ...TRUST_ORDER.filter(k => trustCounts.has(k)).map(k => [k, (TRUST[k][0] ? TRUST[k][0] + ' ' : '') + TRUST[k][2] + ' (' + trustCounts.get(k) + ')'])]);
+  // Each code with the label most of its movies' messages give, first seen on a tie.
+  const codes = new Map();
+  for (const d of D.items) for (const f of d.qc.flags) {
+    const entry = codes.get(f.code) || {n: 0, labels: new Map()};
+    const label = flagLabel(f.message);
+    entry.n += 1;
+    if (label) entry.labels.set(label, (entry.labels.get(label) || 0) + 1);
+    codes.set(f.code, entry);
+  }
+  const flagOption = ([c, e]) => {
+    const top = [...e.labels].sort((a, b) => b[1] - a[1])[0];
+    return [c, (top ? top[0] : 'Unlabelled flag') + ' (' + e.n + ')'];
+  };
+  fillSelect('f-flag', [['*', 'Any or none'], ...[...codes].sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0])).map(flagOption)]);
+  fillSelect('f-mark', [['*', 'All'], ['none', 'Not yet marked'], ['keep', 'Keep'], ['needs_fix', 'Needs fix'], ['exclude', 'Exclude']]);
+  fillSelect('sort', [...(STACK ? [...(bestPlane === '' ? [] : [['best', 'Best first']]), ['plane', 'Plane number']] : [['input', 'Input order']]),
+    ['label', 'Label'], ['group', 'Group'], ['trust', 'Growth rate, usable first'], ['verdict', 'Tracking quality, worst first'], ['flags', 'Number of warnings'], ['tracks', 'Number of tracks'], ['mark', 'Review mark']]);
+  $('sort').value = initialSort;
+
+  for (const t of tiles) buildTile(t);
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const t = tiles.find(u => u.el === entry.target);
+      if (!t) continue;
+      t.visible = entry.isIntersecting;
+      if (t.visible) { decode(t); redraw(t, true); }
+    }
+  }, {root: $('grid'), rootMargin: '192px 0px'}) : null;
+  for (const t of tiles) { if (io) io.observe(t.el); else { t.visible = true; decode(t); } }
+  if ('ResizeObserver' in window) {
+    let pending = false;
+    const resize = new ResizeObserver(() => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => { pending = false; layoutGrid(); redrawAll(true); if (S.focus) { sizeFocusCanvas(); drawFocus(true); } });
+    });
+    resize.observe(document.body);
+    resize.observe($('grid'));
+    resize.observe($('fv-stage'));
+    for (const t of tiles) resize.observe(t.stage);
+  }
+
+  document.addEventListener('toggle', e => {
+    const menu = e.target;
+    if (!menu.matches('details.panel-menu[open]')) return;
+    closeMenus(menu);
+    if (menu.classList.contains('tile-menu')) placeTileMenu(menu);
+  }, true);
+  const reposition = () => {
+    const menu = $('grid').querySelector('.tile-menu[open]');
+    if (menu) placeTileMenu(menu);
+  };
+  $('grid').addEventListener('scroll', reposition);
+  window.addEventListener('resize', reposition);
+  $('q').addEventListener('input', e => { S.q = e.target.value.trim().toLowerCase(); applyView(); });
+  for (const [id, key] of [['f-group', 'group'], ['f-trust', 'trust'], ['f-verdict', 'verdict'], ['f-flag', 'flag'], ['f-mark', 'mark']]) $(id).addEventListener('change', e => { S[key] = e.target.value; applyView(); });
+  const sort = $('sort');
+  const sortSummary = $('sort-menu').querySelector('summary');
+  const labelSort = () => { sortSummary.title = 'Sort · ' + sort.selectedOptions[0].textContent; };
+  labelSort();
+  sort.addEventListener('change', () => {
+    S.sort = sort.value;
+    labelSort();
+    $('sort-menu').open = false;
+    sortSummary.focus({preventScroll: true});
+    applyView();
+  });
+  for (const b of document.querySelectorAll('[data-size]')) if (b.tagName === 'BUTTON') b.addEventListener('click', () => {
+    S.size = b.dataset.size;
+    $('grid').dataset.size = S.size;
+    for (const o of document.querySelectorAll('button[data-size]')) o.setAttribute('aria-pressed', String(o === b));
+    layoutGrid();
+    redrawAll(true);
+  });
+  $('overlay').addEventListener('change', e => { S.overlay = e.target.checked; redrawAll(true); if (S.focus) drawFocus(true); });
+  if (growthScale) {
+    $('track-colour').hidden = false;
+    $('growth-low').textContent = '≤ ' + growthScale.low + ' µm/min';
+    $('growth-high').textContent = '≥ ' + growthScale.high + ' µm/min';
+    $('growth-ramp').style.background = 'linear-gradient(90deg,' + GROWTH_RAMP.join(',') + ')';
+    const setColour = growth => {
+      S.colourByGrowth = growth;
+      $('colour-track').setAttribute('aria-pressed', String(!growth));
+      $('colour-growth').setAttribute('aria-pressed', String(growth));
+      $('growth-legend').hidden = !growth;
+      layoutGrid();
+      redrawAll(true);
+    };
+    $('colour-track').addEventListener('click', () => setColour(false));
+    $('colour-growth').addEventListener('click', () => setColour(true));
+  }
+  $('theme').addEventListener('click', () => applyTheme(effectiveTheme() === 'dark' ? 'light' : 'dark'));
+  const playButton = $('tp-play');
+  let pressTimer = 0, longPress = false;
+  playButton.addEventListener('contextmenu', e => { e.preventDefault(); openPlaybackOptions(); });
+  playButton.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); openPlaybackOptions(); }
+  });
+  playButton.addEventListener('pointerdown', e => {
+    longPress = false;
+    if (e.pointerType === 'touch') pressTimer = setTimeout(() => { longPress = true; openPlaybackOptions(); }, 500);
+  });
+  for (const event of ['pointerup', 'pointercancel', 'pointerleave']) playButton.addEventListener(event, () => clearTimeout(pressTimer));
+  playButton.addEventListener('click', () => {
+    if (!longPress) toggle();
+    longPress = false;
+  });
+  $('tp-start').addEventListener('click', () => { stop(); setPos(0); });
+  $('tp-end').addEventListener('click', () => { stop(); setPos(extent()); });
+  $('tp-back').addEventListener('click', () => { stop(); setPos(prevPos(S.pos)); });
+  $('tp-fwd').addEventListener('click', () => { stop(); setPos(nextPos(S.pos)); });
+  $('tp-scrub').addEventListener('input', e => { stop(); setPos(Number(e.target.value)); });
+  $('sync-frame').addEventListener('click', () => setMode('frame'));
+  $('sync-time').addEventListener('click', () => setMode('time'));
+  $('tp-read').addEventListener('click', editGoto);
+  $('goto-in').addEventListener('blur', () => finishGoto(false));
+  $('goto-in').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); gotoTyped(); }
+    if (e.key === 'Escape') { e.preventDefault(); finishGoto(true); }
+  });
+  $('speed').addEventListener('change', e => { S.speed = Number(e.target.value) || 1; });
+  $('loop').addEventListener('click', () => { S.loop = !S.loop; $('loop').setAttribute('aria-pressed', String(S.loop)); });
+  $('fv-back').addEventListener('click', closeFocus);
+  $('fv-prev').addEventListener('click', () => stepFocus(-1));
+  $('fv-next').addEventListener('click', () => stepFocus(1));
+  $('fv-note').addEventListener('input', e => { if (S.focus) { setNote(S.focus, e.target.value); refreshTileMarks(S.focus); } });
+  $('dl-csv').addEventListener('click', () => download(slug(D.title) + '.review-sheet.csv', sheetCSV(), 'text/csv'));
+  $('dl-json').addEventListener('click', () => download(slug(D.title) + '.review-sheet.json', sheetJSON(), 'application/json'));
+  $('copy-marks').addEventListener('click', () => copySheet(sheetJSON(), 'json'));
+  $('copy-table').addEventListener('click', () => copySheet(sheetCSV(), 'csv'));
+  let clearArmed = null;
+  $('clear-marks').addEventListener('click', () => {
+    if (![...marks.values()].some(m => m.mark || m.note)) { status('Nothing to clear: no movie has a mark or a note.'); return; }
+    if (!clearArmed) {
+      $('clear-marks').textContent = 'Press again to clear every mark and note';
+      clearArmed = setTimeout(() => { clearArmed = null; $('clear-marks').textContent = 'Clear all marks'; }, 4000);
+      return;
+    }
+    clearTimeout(clearArmed); clearArmed = null;
+    $('clear-marks').textContent = 'Clear all marks';
+    marks.clear(); saveMarks();
+    for (const t of tiles) refreshTileMarks(t);
+    refreshFocusMarks(); updateSheet(); applyView();
+    status('Cleared every mark and note.');
+  });
+
+  document.addEventListener('pointerdown', e => {
+    document.documentElement.dataset.pointer = '';
+    pointerControl = e.target.closest('button, summary, input');
+    closeMenus(e.target.closest('details.panel-menu'));
+  }, true);
+  document.addEventListener('focusin', e => { if (e.target !== pointerControl) pointerControl = null; }, true);
+  document.addEventListener('keydown', e => {
+    if (!e.metaKey && !e.ctrlKey && !e.altKey) delete document.documentElement.dataset.pointer;
+  }, true);
+  document.addEventListener('keydown', e => {
+    if (e.defaultPrevented) return;
+    if (e.key === 'Escape') {
+      if (!$('copy-request').hidden) {
+        $('copy-request').hidden = true;
+        $('fv-viewer').querySelector('button')?.focus();
+        return;
+      }
+      const menu = document.querySelector('details.panel-menu[open]');
+      if (menu) {
+        e.preventDefault();
+        menu.open = false;
+        (menu.id === 'tp-more' ? $('tp-play') : menu.querySelector('summary')).focus();
+        return;
+      }
+      if (S.focus) { e.preventDefault(); closeFocus(); return; }
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
+    if (e.key === ' ' && !keyboardControl(e.target)) { e.preventDefault(); toggle(); return; }
+    if (!S.focus && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      const card = e.target.closest('.tile');
+      const tile = order.find(t => t.el === card);
+      if (tile && !e.target.closest('.panel-pop, .solo')) {
+        e.preventDefault();
+        const next = verticalNeighbour(tile, e.key === 'ArrowDown' ? 1 : -1);
+        if (next) focusTile(next);
+      } else if (e.target === document.body || e.target === $('grid')) {
+        e.preventDefault();
+        if (order.length) focusTile(order[e.key === 'ArrowDown' ? 0 : order.length - 1]);
+      }
+      return;
+    }
+    if (e.target.closest('.solo input')) return;
+    if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault();
+      stop();
+      const delta = e.key === 'ArrowLeft' ? -10 : 10;
+      const ref = S.clockTile;
+      if (ref) setPos(toPos(ref, frameAt(ref, S.pos) + delta));
+      return;
+    }
+    const frames = {',': () => prevPos(S.pos), ArrowLeft: () => prevPos(S.pos), '.': () => nextPos(S.pos),
+      ArrowRight: () => nextPos(S.pos), Home: () => 0, End: extent};
+    if (Object.hasOwn(frames, e.key)) { e.preventDefault(); stop(); setPos(frames[e.key]()); }
+    else if (e.key === '[' && S.focus) { e.preventDefault(); stepFocus(-1); }
+    else if (e.key === ']' && S.focus) { e.preventDefault(); stepFocus(1); }
+  });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (document.documentElement.getAttribute('data-theme') === 'auto') { readTokens(); redrawAll(true); themeLabel(); } });
+  // A host may set data-theme after load; keep the toggle's label true.
+  if ('MutationObserver' in window) new MutationObserver(themeLabel).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+  readTokens();
+  themeLabel();
+  applyView();
+  updateSheet();
+  if (reducedMotion) status('The gallery is paused. Press Play to start.');
+  if (storageBlocked) warnStorage();
+  // Another tab of this gallery saved its marks: take them up, so the next
+  // save here does not write over them.
+  window.addEventListener('storage', e => {
+    if (e.key !== STORE) return;
+    try { loadMarks(e.newValue); } catch (_) { return; }
+    for (const t of tiles) refreshTileMarks(t);
+    refreshFocusMarks(); updateSheet();
+    if (S.mark !== '*') applyView();
+  });
+}
+init();
+// Hooks for the browser smoke test; read-only views of page state.
+window.mtrackGallery = Object.freeze({
+  state: () => ({mode: S.mode, pos: S.pos, playing: S.playing, focus: S.focus ? S.focus.d.id : null, order: order.map(t => t.d.id), shown: tiles.filter(t => t.shown).map(t => t.d.id)}),
+  tileFrame: id => { const t = tiles.find(u => u.d.id === id); return t ? tileFrame(t) : null; },
+  decoded: () => tiles.filter(t => t.bitmaps).map(t => t.d.id),
+  sheetJSON, sheetCSV,
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "schema": "mtrack.release-requirements.v1",
+  "claude_code": {
+    "minimum_version": "2.1.325",
+    "validation_version": "2.1.325"
+  },
+  "node": {
+    "minimum_version": "22.12.0"
+  }
+}

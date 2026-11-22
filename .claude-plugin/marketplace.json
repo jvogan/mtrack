@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "mtrack-tools",
+  "owner": {
+    "name": "Jacob Vogan",
+    "url": "https://github.com/jvogan/mtrack"
+  },
+  "description": "Measure microtubule growth and dynamics in time-lapse movies with your AI agent: growth rates with a verdict, tracks to check on the movie, kymographs, regions and comparisons.",
+  "version": "0.1.1",
+  "plugins": [
+    {
+      "name": "mtrack",
+      "source": "./",
+      "description": "Measure microtubule growth and dynamics in time-lapse movies with your AI agent: growth rates with a verdict, tracks to check on the movie, kymographs, regions and comparisons.",
+      "version": "0.1.1",
+      "author": {
+        "name": "Jacob Vogan"
+      }
+    }
+  ]
+}

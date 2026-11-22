@@ -1,0 +1,97 @@
+{
+  "note": "Real EB3-GFP kymograph for face-validating the review workflow. The fixed line was chosen because it crosses visible diagonal comet streaks; it is not an annotation, a benchmark target, or ground truth.",
+  "what_it_shows": "A calibrated source projection and the raw loaded intensities sampled along one fixed line during source frames 0-58. The record contains no measurement and leaves growth direction unknown for the reviewer to establish.",
+  "scientific_scope": {
+    "marker": "EB3 comet",
+    "supported_classification": "visible growth streak for UI inspection only",
+    "not_supported": "Comet disappearance cannot identify catastrophe, shrinkage, pause, rescue, bleaching, focal-plane loss, or tracking loss.",
+    "measurement_state": "image_only; zero saved measurements",
+    "rate_formula": "slope_px_per_frame * pixel_size_um * 60 / frame_interval_s",
+    "rate_conversion_um_min_per_px_frame": 1.5999905085127264,
+    "rate_status": "The conversion is calibrated arithmetic, not a validated publishable rate for this movie.",
+    "sampling_limitations": {
+      "frame_interval_s": 10.000061988830566,
+      "plus_tip_tested_regime_s": [
+        0.5,
+        2.0
+      ],
+      "cadence_verdict": "About 10 s/frame is five times slower than the 2 s upper edge of the documented plusTipTracker tested regime, so fast growth is temporally undersampled.",
+      "pixel_size_um": 0.26666673777779676,
+      "spatial_verdict": "0.267 µm/px is above the ~0.250 µm/px error threshold in docs/SCIENCE.md for quantitative microtubule tracking.",
+      "allowed_use": "Exercise projection/ROI/kymograph rendering, direction review, endpoint authoring, provenance and rate-unit arithmetic only; do not report a biological growth rate from this example."
+    },
+    "direction": "unknown in the source record; confirm start→end or end→start against the projection before classifying a streak",
+    "evaluation_claim": "None. The ROI was selected for an interpretable UI example, so this artifact must not be used to estimate detection, tracking, segmentation, or rate-recovery accuracy."
+  },
+  "source": {
+    "dataset_id": "zenodo-4501412-eb3-timelapse",
+    "name": "EB3-GFP timelapse with nocodazole addition",
+    "doi": "10.5281/zenodo.4501412",
+    "source_record": "https://doi.org/10.5281/zenodo.4501412",
+    "licence": "CC-BY-4.0",
+    "licence_tier": "permissive",
+    "licence_source": "Zenodo record metadata, license.id = cc-by-4.0",
+    "creators": [
+      "Mahlandt, E.K.",
+      "Arts, J.J.G.",
+      "Goedhart, J"
+    ],
+    "attribution": "\"Example data from timelapse fluorescence imaging experiments\" by E.K. Mahlandt, J.J.G. Arts and J. Goedhart, DOI 10.5281/zenodo.4501412, licensed CC BY 4.0.",
+    "modifications": "mtrack loaded source frames 0-58, maximum-projected those frames for display, sampled a 3-pixel-wide fixed line into float32 kymograph intensities, and packaged the record and self-contained HTML with visible source attribution. These derivatives are not endorsed by the source creators.",
+    "sha256": "4bd3f89107c9687d4584af1fb64ba726ffe6d3e9ff8f0f102626ef84adaeae82",
+    "bytes": 33396000,
+    "frames_in_registered_movie": 127,
+    "frames_sampled": [
+      0,
+      58
+    ],
+    "shape_yx": [
+      512,
+      512
+    ],
+    "dtype": "uint8",
+    "calibration": {
+      "pixel_size_um": 0.26666673777779676,
+      "frame_interval_s": 10.000061988830566,
+      "source": "metadata",
+      "note": "Both numbers were MEASURED by mtrack.io.load_movie from metadata embedded in EB3-timelapse.tif. A direct file load returned 0.26666673777779676 um/px and 10.000061988830566 s/frame with calibration_source='metadata', so no external calibration measurement is needed. mtrack.datasets.load deliberately replays the verified registry values as user-supplied runtime calibration; demo manifests therefore record source='metadata' and runtime_source='user'."
+    }
+  },
+  "roi": {
+    "vertices_yx": [
+      [
+        260.0,
+        285.0
+      ],
+      [
+        430.0,
+        465.0
+      ]
+    ],
+    "width_px": 3.0,
+    "step_px": 1.0,
+    "selection": "Fixed manual face-validity ROI, recorded in source-image [y,x] pixels. It was visually chosen once for clear streaks and is not selected by or scored against the measurements.",
+    "intensity_sha256": "sha256:c8acac512864d75cc9cac95c3fcb90fc080f32640a76984582e3f762578853f1"
+  },
+  "derived_artifact_policy": {
+    "redistributable": true,
+    "basis": "The registered input is CC-BY-4.0 and mtrack.datasets.may_redistribute(entry) is true.",
+    "attribution_location": "this manifest and the standalone HTML footer",
+    "restricted_input_rule": "Kymograph JSON/HTML contain pixel-derived imagery and sampled intensities. For policy, noncommercial, or unknown registry tiers, write them only to gitignored out/ and do not commit or redistribute them."
+  },
+  "reproduce": "PYTHONPATH=python/src .venv/bin/python -m mtrack.datasets fetch zenodo-4501412-eb3-timelapse && PYTHONPATH=python/src .venv/bin/python scripts/demo_eb3_kymograph.py",
+  "tool": "scripts/demo_eb3_kymograph.py",
+  "kymograph_id": "sha256:408cff586b35ba220de46606f1be51359ed87e127b5f8eb90ba89959cea99538",
+  "runtime": {
+    "source_tiff_committed": false,
+    "network": "Only the explicit registry fetch may use the network. The builder verifies the cached byte count, magic number and SHA-256 before reading pixels."
+  },
+  "files": {
+    "eb3-growth-review.kymograph.json": 3166302,
+    "eb3-growth-review.kymograph.html": 3654299
+  },
+  "file_sha256": {
+    "eb3-growth-review.kymograph.json": "556a9a9d53d023b6cbbe4ecb9ae5ae76b92203552e2f9ec450fe9361d969df1e",
+    "eb3-growth-review.kymograph.html": "bc319fb44987449eab03c1e26cf04fc8efe9f1d2a383ec2758c99463d44d7b0a"
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "note": "Synthetic tracking viewer tour recorded by viewer/record-demo.mjs. The stills and GIF use separate captures of the same source page.",
+  "what_it_shows": "Tracking a simulated 60-frame, 256 × 256 movie recovered 51 of 60 true tracks. Measured growth was 14.73 µm/min median (14.99 mean) against 14.87 median (15.11 mean) in the simulation, a median relative error of −0.9%. Detection recall was 0.932, precision 0.938 and localisation RMSE 0.789 px.",
+  "reproduce": "PYTHONPATH=python/src .venv/bin/python scripts/e2e_smoke.py && node viewer/record-demo.mjs out/e2e/e2e_viewer.html --scenario tour --out out/demo/synthetic-tour --gif --mp4 --verify-frames 6",
+  "reproduce_note": "Copy the five listed stills from out/demo/synthetic-tour/stills/. The animation command records the 1360 × 720 view.",
+  "recordings": {
+    "stills": {
+      "command_field": "reproduce",
+      "output_manifest": "out/demo/synthetic-tour/manifest.json"
+    },
+    "animation": {
+      "command_field": "animation.reproduce",
+      "output_manifest": "out/demo/hero-banner/manifest.json"
+    }
+  },
+  "frame_caption_provenance": "Frame numbers come from the displayed playback counters.",
+  "tool": "viewer/record-demo.mjs",
+  "scenario": "tour",
+  "recorded_on": "2026-11-22",
+  "source": {
+    "file": "out/e2e/e2e_viewer.html",
+    "bytes": 3400412,
+    "sha256": "sha256:40a07a39db71932ce3472e23136b75d520cccce48a1f686ab6f7c51b3ff26fe1",
+    "execution_identity": {
+      "source_tree_sha256": "de28ded5d12ffab600008c361314382ba6f0d80618fc69b85ef51554ea135bcc",
+      "parameter_profile_sha256": "4ae48aae422fb5afa10b8cbb5ff9126910fcc0333ca483e63cb33d289a8f8005"
+    }
+  },
+  "measured": {
+    "note": "Scores from out/e2e/scores.json for the recorded movie.",
+    "n_true_tracks": 60,
+    "n_recovered_tracks": 51,
+    "growth_rate_um_min_estimated": {
+      "median": 14.728699692822573,
+      "mean": 14.991546824585368
+    },
+    "growth_rate_um_min_true": {
+      "median": 14.869918863627838,
+      "mean": 15.113466652350322
+    },
+    "growth_rate_median_rel_err": -0.009496969828846203,
+    "detection_recall": 0.9317548746518106,
+    "detection_precision": 0.938288920056101,
+    "localisation_rmse_px": 0.7892476527150892,
+    "tracking_idf1": 0.93361285814116,
+    "tracking_mota": 0.8690807799442897
+  },
+  "capture": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "deviceScaleFactor": 1,
+    "theme": "light",
+    "chromiumArgs": [
+      "--single-process"
+    ],
+    "extraWidths": [
+      1440,
+      1024,
+      420
+    ]
+  },
+  "runtime": {
+    "pageErrors": [],
+    "consoleErrors": [],
+    "nonLocalRequests": []
+  },
+  "stills_note": "The viewer reports usable growth of 14.7 µm/min. All five stills show frame 21. Four use a 1440 × 900 viewport and width-420.png uses a 420 px viewport.",
+  "stills": [
+    {
+      "file": "02-tracking.png",
+      "bytes": 227228,
+      "sha256": "sha256:196d366f36fdd100ca6475d261b1af7e80cf56b476e059eb59d78b41e1107428",
+      "frame": 21,
+      "shows": "The tracked movie is paused at frame 21. The comet markers and full-track tails are coloured by speed, with the speed key on the matte and the drawer closed."
+    },
+    {
+      "file": "04-selected-track.png",
+      "bytes": 270722,
+      "sha256": "sha256:ba23d8516c6211797bb4f87b5cf247432cc774a0548dd95a24bf4bcfa3af75ca",
+      "shows": "The longest-lived track, with its projection, fitted growth segment and path statistics in the Track 1 tab."
+    },
+    {
+      "file": "05-summary.png",
+      "bytes": 286576,
+      "sha256": "sha256:132c9cd17a78bc8d93e674697bff2ddd5a13b91008ad1248a7ce5fbc239fd09e",
+      "shows": "Statistics and flags in Results, with descriptive statistics for growth rate, path speed, duration and displacement above the Events table."
+    },
+    {
+      "file": "08-curate.png",
+      "bytes": 263238,
+      "sha256": "sha256:abce4f5a3d88efe13132da7379bf124ff3d3c29926c2223860ce42903d6046ca",
+      "shows": "Track 1 verified in the Tracks table. Join, Split and Reject are in the status line alongside the verification reply."
+    },
+    {
+      "file": "width-420.png",
+      "bytes": 240690,
+      "sha256": "sha256:4ac83790a1533c13b97f1446facde1d6cdaac6c19a8dbb4382fc120b2dc84b24",
+      "shows": "The same result at a 420 px viewport, showing the compact header, movie, playback controls and closed drawer."
+    }
+  ],
+  "animation": {
+    "file": "tour-hero.gif",
+    "bytes": 1934800,
+    "sha256": "sha256:17991219cf243b457b9a1ab29da08ecf808e7cc02751bd9eb1b669b3f5ca3635",
+    "observed_frames": [
+      21,
+      22,
+      23,
+      25,
+      26,
+      28,
+      29,
+      31,
+      33,
+      34
+    ],
+    "geometry": "960x508, 10 frames at requested 8 fps, 1.26 s by the sum of the GIF frame delays (130/120 ms, with final 130 ms), whole UI recorded at 1360x720 and scaled to 960 px.",
+    "reproduce": "PYTHONPATH=python/src .venv/bin/python scripts/e2e_smoke.py && node viewer/record-demo.mjs out/e2e/e2e_viewer.html --scenario tour --out out/demo/hero-banner --width 1360 --height 720 --gif --play 20:34 --gif-crop full --gif-width 960 --gif-fps 8 --widths \"\" && cp out/demo/hero-banner/tour.gif examples/demo/synthetic-tour/tour-hero.gif",
+    "shows": "Playback starts after a seek to frame 20, with comet markers and trajectory tails. The counters read 21, 22, 23, 25, 26, 28, 29, 31, 33, 34.",
+    "not_byte_reproducible": "Screen-recording timing can vary intermediate frames and GIF bytes."
+  }
+}

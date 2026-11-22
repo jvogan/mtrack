@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en" data-mtrack-viewer="missing">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<title>mtrack tracking viewer</title>
+<!--
+  Host page for the mtrack MCP App.
+
+  This file is a shell, not the viewer. At build time `scripts/build-app.mjs`
+  inlines the viewer bundle and the MCP bridge into the marked slots below and
+  flips `data-mtrack-viewer` to "present". Nothing is ever fetched: the app runs
+  under a Content Security Policy whose connect, resource, frame, and base-uri
+  allowlists are all empty, so an external stylesheet, font, or script would
+  simply be blocked.
+-->
+<style>
+  :root, :root[data-theme="light"] {
+    color-scheme: light;
+    --mt-bg: #ffffff;            /* page */
+    --mt-surface: #f5f6f8;       /* toolbars, table head, wells */
+    --mt-surface-2: #eceef2;     /* hover and selected fill */
+    --mt-matte: #090a0c;         /* behind imagery, every theme */
+    --mt-ink: #14171c;           /* text and the one primary fill */
+    --mt-ink-2: #454b55;         /* secondary text */
+    --mt-ink-3: #626975;         /* tertiary text; 4.5:1 or better on all three surfaces */
+    --mt-on-ink: #ffffff;
+    --mt-line: #e2e5ea;          /* hairlines and card borders */
+    --mt-line-control: #8a92a0;  /* input, checkbox, radio boundaries; 3:1 on bg */
+    --mt-ok: #17754a;    --mt-ok-bg: #e7f4ec;
+    --mt-warn: #7d5200;  --mt-warn-bg: #fff3d1;
+    --mt-bad: #b3261e;   --mt-bad-bg: #fdecea;
+    --mt-focus: #1f6feb;
+    --mt-shadow-thumb: 0 1px 2px rgba(20, 23, 28, .14);
+    --mt-shadow-pop: 0 8px 28px rgba(20, 23, 28, .16);
+
+    --mt-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mt-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --mt-t-title: 22px;    /* page title, 650, line-height 1.25, letter-spacing -0.01em */
+    --mt-t-section: 18px;  /* section heading, 650, 1.3 */
+    --mt-t-sub: 16px;      /* sub-heading and card title, 600, 1.35 */
+    --mt-t-body: 15px;     /* prose, 400, 1.5 */
+    --mt-t-ui: 14px;       /* controls and table cells, 1.4 */
+    --mt-t-meta: 13px;     /* units, column heads, badges: the floor */
+
+    --mt-s1: 4px; --mt-s2: 8px; --mt-s3: 12px; --mt-s4: 16px; --mt-s5: 24px; --mt-s6: 32px;
+    --mt-r-control: 8px; --mt-r-card: 12px; --mt-r-stage: 10px; --mt-r-pill: 999px;
+    --mt-h-control: 36px;  /* 32px is allowed only in the on-stage toolbar */
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --mt-bg: #17191d;
+    --mt-surface: #1f2227;
+    --mt-surface-2: #2b2f36;
+    --mt-ink: #eef0f3;
+    --mt-ink-2: #c3c8d0;
+    --mt-ink-3: #9aa1ad;
+    --mt-on-ink: #14171c;
+    --mt-line: #2f333a;
+    --mt-line-control: #737b88;
+    --mt-ok: #6bd29a;    --mt-ok-bg: #16301f;
+    --mt-warn: #f0c36a;  --mt-warn-bg: #3a2d10;
+    --mt-bad: #ff9a90;   --mt-bad-bg: #43201c;
+    --mt-focus: #6ea8ff;
+    --mt-shadow-thumb: 0 1px 2px rgba(0, 0, 0, .5);
+    --mt-shadow-pop: 0 8px 28px rgba(0, 0, 0, .55);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] {
+      color-scheme: dark;
+      --mt-bg: #17191d;
+      --mt-surface: #1f2227;
+      --mt-surface-2: #2b2f36;
+      --mt-ink: #eef0f3;
+      --mt-ink-2: #c3c8d0;
+      --mt-ink-3: #9aa1ad;
+      --mt-on-ink: #14171c;
+      --mt-line: #2f333a;
+      --mt-line-control: #737b88;
+      --mt-ok: #6bd29a;    --mt-ok-bg: #16301f;
+      --mt-warn: #f0c36a;  --mt-warn-bg: #3a2d10;
+      --mt-bad: #ff9a90;   --mt-bad-bg: #43201c;
+      --mt-focus: #6ea8ff;
+      --mt-shadow-thumb: 0 1px 2px rgba(0, 0, 0, .5);
+      --mt-shadow-pop: 0 8px 28px rgba(0, 0, 0, .55);
+    }
+  }
+
+  /* The shell shares the viewer's tokens, so a hosted viewer never sits in a
+     frame of another colour. Light is the default; the viewer's theme button
+     sets data-theme on this same <html>, and data-theme="auto" follows the
+     reader's setting. Nothing here follows the operating system otherwise. */
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    background: var(--mt-bg);
+    color: var(--mt-ink);
+    font: 400 var(--mt-t-body)/1.5 var(--mt-font);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Keep the mount at a definite height without sharing the viewer's grid ID. */
+  #mtrack-shell { display: flex; flex-direction: column; height: 100%; }
+  #mtrack-status {
+    flex: 0 0 auto;
+    max-height: 25%;
+    box-sizing: border-box;
+    overflow: auto;
+    padding: var(--mt-s2) var(--mt-s4);
+    border-bottom: 1px solid var(--mt-line);
+    color: var(--mt-ink-2);
+    font-size: var(--mt-t-ui);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  #mtrack-status[hidden] { display: none; }
+  :root[data-mtrack-state="error"] #mtrack-status { color: var(--mt-ink); background: var(--mt-bad-bg); }
+  #mtrack-shell > #mtrack-root { flex: 1; min-height: 0; min-width: 0; }
+  #mtrack-placeholder, #mtrack-incompatible { display: none; }
+  :root[data-mtrack-viewer="missing"] #mtrack-placeholder,
+  :root[data-mtrack-viewer="incompatible"] #mtrack-incompatible { display: block; padding: var(--mt-s5); max-width: 64ch; }
+  #mtrack-placeholder h1, #mtrack-incompatible h1 { font-size: var(--mt-t-section); font-weight: 650; line-height: 1.3; margin: 0 0 var(--mt-s3); }
+  #mtrack-placeholder p, #mtrack-incompatible p { margin: 0 0 var(--mt-s3); color: var(--mt-ink-2); }
+  #mtrack-placeholder code {
+    font: var(--mt-t-meta)/1.6 var(--mt-mono);
+    background: var(--mt-surface);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  #mtrack-placeholder pre, #mtrack-incompatible pre {
+    font: var(--mt-t-meta)/1.6 var(--mt-mono);
+    background: var(--mt-surface);
+    border-radius: var(--mt-r-control);
+    padding: var(--mt-s3);
+    overflow-x: auto;
+  }
+  a { color: var(--mt-ink); text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--mt-focus); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div id="mtrack-shell">
+  <div id="mtrack-status" role="status" aria-live="polite" hidden></div>
+  <div id="mtrack-root"></div>
+  <section id="mtrack-placeholder">
+    <h1>Viewer bundle not built</h1>
+    <p>
+      The connector and its MCP bridge are working, but the microtubule tracking
+      viewer's own JavaScript bundle was not present when this page was built, so
+      there is nothing here to draw tracks with.
+    </p>
+    <pre>node viewer/build.mjs           # from the repository root
+cd connector &amp;&amp; npm run build  # re-inlines it into this page</pre>
+    <p>
+      Then fully quit and reopen Claude Science, or press <em>Reconnect</em> on the
+      <code>mtrack-local</code> connector, so the new page is fetched.
+    </p>
+  </section>
+  <section id="mtrack-incompatible">
+    <h1>Viewer bundle does not expose the app seam</h1>
+    <p>
+      A viewer bundle was found, but it does not define
+      <code>window.mtrackViewer</code>, so this page cannot hand it a tracking
+      bundle. It was deliberately not embedded: a viewer that boots from an
+      inline data element would report its own error here and hide this one.
+    </p>
+    <pre>window.mtrackViewer = {
+  mount(rootEl, bundle),   // bundle may be null
+  update(bundle),          // mtrack.viewer.v1; movie may be null
+};</pre>
+    <p>
+      The standalone HTML artifact is unaffected — it is the same viewer code
+      driven a different way, and it still works.
+    </p>
+  </section>
+  <noscript>
+    <p style="padding:24px">This viewer needs JavaScript.</p>
+  </noscript>
+</div>
+<!--MTRACK_VIEWER_CSS-->
+<!--MTRACK_VIEWER_JS-->
+<!--MTRACK_BRIDGE-->
+</body>
+</html>

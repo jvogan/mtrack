@@ -1,0 +1,92 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+build/
+dist/
+.venv/
+
+# Node
+node_modules/
+connector/dist/
+viewer/dist/
+
+# Local input for the viewer's dev harness (viewer/index.html)
+viewer/dev-bundle.json
+
+# Data — movies are large and often unpublished. Nothing in data/ is committed
+# except the manifest that says where to fetch it from.
+data/*
+!data/.gitkeep
+!data/MANIFEST.md
+!data/registry.json
+!data/curated/
+data/curated/*
+!data/curated/*.groundtruth.json
+*.tif
+*.tiff
+*.nd2
+*.czi
+*.lif
+*.lsm
+*.oib
+*.oif
+*.stk
+*.avi
+*.mov
+*.mp4
+!docs/media/mtrack-demo.mp4
+*.mkv
+*.m4v
+*.wmv
+*.npy
+*.npz
+
+# Explicitly reviewed, redistributable derived/synthetic fixtures already
+# tracked by this repository.
+!examples/demo/eb3-nocodazole/drugresponse.mp4
+
+# Generated outputs
+out/
+*_result.json
+*_tracks.csv
+*_points.csv
+*_segments.csv
+benchmark_results.csv
+!examples/benchmark_results.csv
+
+# Viewer artifacts are large (embedded imagery). The committed demo is the
+# exception — it is the thing a human opens to see whether this works.
+*.viewer.html
+!examples/viewer-demo.html
+*.viewer.json
+*.kymograph.json
+# The committed kymograph demos list these records with a size and SHA-256 in
+# their manifest.json, so a plain `git add` must not skip them.
+!examples/demo/eb3-kymograph/eb3-growth-review.kymograph.json
+!examples/demo/lattice-kymograph/lattice-growth-review.kymograph.json
+
+# Scratch. A Playwright MCP session writes console logs and accessibility-tree
+# dumps into the first; the second is a general working directory. Neither
+# belongs in the repository.
+.playwright-mcp/
+scratchpad/
+
+# Agent-harness state. `settings.local.json` is one machine's accumulated
+# permission grants, and `worktrees/` holds entire nested checkouts of this
+# repository that a background agent works in. Committing either would be bad
+# in a different way: the first leaks local configuration into a public
+# snapshot, the second commits a copy of the repository into itself.
+.claude/
+
+# Agent scratch probes. Twice an agent left an untracked and
+# unignored `*.scratch.mjs` under connector/scripts/ with an absolute home
+# path baked into it — one `git add -A` from committing it to a public repo.
+# Both were cleaned up by hand; this makes the next one harmless.
+*.scratch.mjs
+
+# OS
+.DS_Store

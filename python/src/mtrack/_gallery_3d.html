@@ -1,0 +1,474 @@
+<style>
+/* 3D view of a z-stack (mtrack.volume): only plane galleries that carry a
+   volume block include this. Imagery sits on the black matte, as in Planes. */
+.vol-switch{align-self:flex-start;margin:2px 0 0 var(--gutter)}
+.mast:has(.vol-switch) .gallery-heading{padding-left:var(--mt-s3)}
+.mast:has(.vol-switch) .fv-header{margin-left:var(--mt-s3)}
+.shell[data-view="3d"] #grid,.shell[data-view="3d"] #focus{display:none!important}
+/* Sort, Filters and Layers act on the plane tiles only. */
+.shell[data-view="3d"] :is(#sort-menu,#filters,#layers){display:none!important}
+.vol{flex:1;display:flex;flex-direction:column;gap:var(--mt-s2);min-width:0;min-height:0;padding:var(--mt-s2) var(--gutter)}
+.vol-bar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--mt-s2) var(--mt-s3);min-width:0}
+.vol-plane{display:flex;align-items:center;gap:2px;flex:none}
+.vol-plane .icon-btn{background:var(--mt-surface)}
+.vol-plane-name{min-width:7.4em;text-align:center;font:600 var(--mt-t-ui)/1.2 var(--mt-font);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vol-note{color:var(--mt-ink-2);font-size:var(--mt-t-ui);line-height:1.4}
+.vol-note:empty{display:none}
+.vol-stage{position:relative;flex:1;min-height:0;background:var(--mt-matte);border-radius:var(--mt-r-stage);overflow:hidden;cursor:grab;touch-action:none;user-select:none}
+.vol-stage[data-drag]{cursor:grabbing}
+.vol-stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.vol-hint{position:absolute;right:8px;bottom:8px;pointer-events:none}
+.vol-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:var(--mt-s4);color:var(--g-on-matte);font:500 var(--mt-t-ui)/1.4 var(--mt-font);text-align:center}
+@media (max-height:559px){.vol{padding-left:var(--mt-s2);gap:var(--mt-s1)}.vol-switch{margin-top:0}}
+</style>
+<script id="mtrack-volume-data" type="application/json" data-template-sha256="__MTRACK_3D_SHA__">__MTRACK_VOLUME__</script>
+<script>
+'use strict';
+(() => {
+const $ = id => document.getElementById(id);
+const G = window.mtrackGallery;
+let V, D;
+try {
+  V = JSON.parse($('mtrack-volume-data').textContent);
+  D = JSON.parse($('mtrack-gallery-data').textContent);
+} catch (_) { return; }
+if (!G || !V || V.schema !== 'mtrack.gallery.volume.v1' || !Array.isArray(V.sheets) || !V.sheets.length
+    || !Array.isArray(V.frames) || V.frames.length !== V.sheets.length) return;
+function el(tag, attrs, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'text') node.textContent = String(v);
+    else if (k === 'class') node.className = v;
+    else node.setAttribute(k, v === true ? '' : String(v));
+  }
+  for (const kid of kids) if (kid !== null && kid !== undefined) node.append(kid);
+  return node;
+}
+const svg = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', 'ic'); s.setAttribute('viewBox', '0 0 20 20'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); s.append(p); return s; };
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NZ = V.n_z, W = V.width, H = V.height, COLS = V.cols, BEST = V.best_plane;
+const fmt = v => v >= 100 ? String(Math.round(v)) : v.toFixed(1);
+
+// ── geometry: x across the image, y up through the planes, z down the image ──
+const px = typeof V.pixel_size_um === 'number' && V.pixel_size_um > 0 ? V.pixel_size_um : null;
+const dz = typeof V.z_step_um === 'number' && V.z_step_um > 0 ? V.z_step_um : null;
+const unit = px ? ' µm' : ' px';
+const sizeX = V.source_width_px * (px || 1), sizeZ = V.source_height_px * (px || 1);
+const sizeY = NZ * (px && dz ? dz : (px || 1));
+const big = Math.max(sizeX, sizeY, sizeZ);
+const half = [sizeX / big, sizeY / big, sizeZ / big];
+const labels = [fmt(sizeX) + unit, px && dz ? fmt(sizeY) + ' µm' : NZ + ' planes', fmt(sizeZ) + unit];
+const notes = [];
+if (!(px && dz)) notes.push('Depth is not to scale: the file gives no ' + (px ? 'z step.' : 'pixel size.'));
+const nth = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+if (V.frames.length === 1) notes.push('3D shows frame ' + V.frames[0] + ' only.');
+else if (V.frames[1] - V.frames[0] > 1) notes.push('3D shows every ' + nth(V.frames[1] - V.frames[0]) + ' frame.');
+
+// ── comets tracked on planes, at their depth ─────────────────────────────────
+const tracked = [];
+for (const d of D.items) {
+  if (d.plane?.axis !== 'z' || !d.overlay || !Array.isArray(d.overlay.f)) continue;
+  const o = d.overlay, byFrame = new Map();
+  for (let i = 0; i < o.f.length; i++) {
+    if (o.r?.[i] || o.g?.[i]) continue;
+    const list = byFrame.get(o.f[i]) || [];
+    list.push(o.x[i], o.y[i]);
+    byFrame.set(o.f[i], list);
+  }
+  tracked.push({id: d.id, plane: d.plane.index, byFrame});
+}
+const bestTile = D.items.find(d => d.plane?.axis === 'z' && d.plane.index === BEST) || D.items.find(d => d.plane?.axis === 'z');
+
+// ── page parts ───────────────────────────────────────────────────────────────
+const bPlanes = el('button', {type: 'button', 'aria-pressed': 'true', text: 'Planes'});
+const b3d = el('button', {type: 'button', 'aria-pressed': 'false', text: '3D'});
+const sw = el('div', {class: 'seg vol-switch', role: 'group', 'aria-label': 'View', id: 'vol-switch'}, bPlanes, b3d);
+document.querySelector('.mast').prepend(sw);
+const prev = el('button', {type: 'button', class: 'icon-btn', id: 'vol-prev', 'aria-label': 'Previous plane', title: 'Previous plane'}, svg('M12.5 4.5 7 10l5.5 5.5'));
+const next = el('button', {type: 'button', class: 'icon-btn', id: 'vol-next', 'aria-label': 'Next plane', title: 'Next plane'}, svg('M7.5 4.5 13 10l-5.5 5.5'));
+const name = el('span', {class: 'vol-plane-name', id: 'vol-plane', 'aria-live': 'polite'});
+const comets = el('button', {type: 'button', class: 'toggle', id: 'vol-comets', 'aria-pressed': 'false', text: 'Comets',
+  title: tracked.length ? 'Comets tracked in ' + (tracked.length === 1 ? 'plane ' : 'planes ') + tracked.map(t => t.plane).join(', ') + ', at their depth' : ''});
+const stage = el('div', {class: 'vol-stage', id: 'vol-stage', role: 'img', 'aria-label': '3D view of the stack. Drag to turn.'});
+const glCanvas = el('canvas', {id: 'vol-canvas'});
+const ink = el('canvas', {id: 'vol-ink', 'aria-hidden': 'true'});
+const hint = el('span', {class: 'plate vol-hint', text: 'Drag to turn'});
+stage.append(glCanvas, ink, hint);
+const view = el('section', {class: 'vol', id: 'vol-view', 'aria-label': '3D view', hidden: true},
+  el('div', {class: 'vol-bar'}, el('div', {class: 'vol-plane', role: 'group', 'aria-label': 'Plane outlined'}, prev, name, next), tracked.length ? comets : null),
+  ...notes.map(n => el('p', {class: 'vol-note', text: n})),
+  stage);
+$('main').append(view);
+const about = $('about-notes');
+if (about) {
+  about.append(el('p', {text: '3D: the brightest point along each line of sight through all ' + NZ + ' planes, each shrunk to ' + W + ' × ' + H + ' px and lightly smoothed. '
+    + 'Black and white are the ' + nth(V.display.percentiles[0]) + ' and ' + V.display.percentiles[1] + 'th percentiles of the brightest points seen from above, '
+    + 'with a gentle curve between them so faint comets stay visible.'
+    + (tracked.length ? ' Comets are those tracked in the frame shown, drawn at their plane\'s depth.' : '')}));
+}
+
+// ── state ────────────────────────────────────────────────────────────────────
+const S3 = {view: 'planes', plane: BEST, yaw: -0.62, elev: 0.5, auto: !reducedMotion, ramp: 0, comets: false, ti: -1, shown: -1, draws: 0};
+const ELEV = [-1.35, 1.4];
+function setPlane(k) {
+  S3.plane = Math.max(0, Math.min(NZ - 1, k));
+  name.textContent = 'Plane ' + S3.plane + (S3.plane === BEST ? ' · Best' : '');
+  prev.disabled = S3.plane === 0; next.disabled = S3.plane === NZ - 1;
+  dirty = true;
+}
+
+// ── drawing ─────────────────────────────────────────────────────────────────
+let gl = null, prog = null, tex = null, U = {}, dirty = true;
+const VS = `#version 300 es
+in vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }`;
+const FS = `#version 300 es
+precision highp float; precision highp sampler3D;
+uniform sampler3D vol; uniform mat3 toWorld; uniform vec3 halfSize; uniform vec3 cam; uniform float dens;
+out vec4 color;
+const vec3 matte = vec3(0.035, 0.039, 0.047);
+void main(){
+  vec3 o = toWorld * vec3((gl_FragCoord.x - cam.x) * cam.z, (gl_FragCoord.y - cam.y) * cam.z, 8.0);
+  vec3 d = toWorld * vec3(0.0, 0.0, -1.0);
+  d = d + vec3(equal(d, vec3(0.0))) * 1e-6;
+  vec3 t0 = (-halfSize - o) / d, t1 = (halfSize - o) / d;
+  vec3 lo = min(t0, t1), hi = max(t0, t1);
+  float a = max(max(lo.x, lo.y), lo.z), b = min(min(hi.x, hi.y), hi.z);
+  if (b <= a) { color = vec4(matte, 1.0); return; }
+  float n = clamp(ceil((b - a) * dens), 1.0, 480.0), dt = (b - a) / n, m = 0.0;
+  for (int i = 0; i < 480; i++) {
+    if (float(i) >= n) break;
+    vec3 p = o + d * (a + (float(i) + 0.5) * dt);
+    vec3 q = p / (2.0 * halfSize) + 0.5;
+    m = max(m, texture(vol, vec3(q.x, q.z, q.y)).r);
+  }
+  color = vec4(max(vec3(m), matte), 1.0);
+}`;
+function setupGL() {
+  try { gl = glCanvas.getContext('webgl2', {antialias: false, alpha: false, depth: false}); } catch (_) { gl = null; }
+  if (!gl) return false;
+  const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
+  const vs = shader(gl.VERTEX_SHADER, VS), fs = shader(gl.FRAGMENT_SHADER, FS);
+  if (!vs || !fs) { gl = null; return false; }
+  prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl = null; return false; }
+  gl.useProgram(prog);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  for (const k of ['vol', 'toWorld', 'halfSize', 'cam', 'dens']) U[k] = gl.getUniformLocation(prog, k);
+  tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_3D, tex);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, W, H, NZ, 0, gl.RED, gl.UNSIGNED_BYTE, null);
+  for (const [p, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_3D, p, v);
+  gl.uniform1i(U.vol, 0);
+  gl.uniform3f(U.halfSize, ...half);
+  gl.uniform1f(U.dens, 1.3 * Math.max(W / (2 * half[0]), NZ / (2 * half[1]), H / (2 * half[2])));
+  glCanvas.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; message('The 3D view stopped: the browser dropped its drawing context. Reload the page to draw it again.'); });
+  return true;
+}
+function message(text) {
+  for (const n of stage.querySelectorAll('.vol-msg')) n.remove();
+  stage.append(el('p', {class: 'vol-msg', text}));
+  hint.hidden = true;
+}
+// Rows of the view matrix: rotate about the plane axis (yaw), then tilt (elev).
+function rotation() {
+  const cy = Math.cos(S3.yaw), sy = Math.sin(S3.yaw), ce = Math.cos(S3.elev), se = Math.sin(S3.elev);
+  return [cy, 0, sy, se * sy, ce, -se * cy, -ce * sy, se, ce * cy];
+}
+let cssW = 0, cssH = 0, dpr = 1, scale = 1, margin = 46, hintBox = null;
+function fit() {
+  const r = stage.getBoundingClientRect();
+  cssW = Math.max(1, Math.round(r.width)); cssH = Math.max(1, Math.round(r.height));
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  for (const c of [glCanvas, ink]) { c.width = Math.round(cssW * dpr); c.height = Math.round(cssH * dpr); }
+  margin = cssW < 420 || cssH < 300 ? 30 : 46;
+  hintBox = hint.hidden ? null : [hint.offsetLeft, hint.offsetTop, hint.offsetWidth, hint.offsetHeight];
+  dirty = true;
+}
+// The box fits at every turn of the present tilt: across, its footprint's
+// diagonal; up, the plane axis and the footprint as the tilt shows them.
+function fitScale() {
+  const across = Math.hypot(half[0], half[2]);
+  const tall = half[1] * Math.abs(Math.cos(S3.elev)) + across * Math.abs(Math.sin(S3.elev));
+  scale = Math.max(across / Math.max(40, cssW / 2 - margin), tall / Math.max(40, cssH / 2 - margin));
+}
+function project(M, p) {
+  const x = M[0] * p[0] + M[1] * p[1] + M[2] * p[2], y = M[3] * p[0] + M[4] * p[1] + M[5] * p[2], z = M[6] * p[0] + M[7] * p[1] + M[8] * p[2];
+  return [cssW / 2 + x / scale, cssH / 2 - y / scale, z];
+}
+const planeY = k => -half[1] + (k + 0.5) / NZ * 2 * half[1];
+let outline = [];
+function draw() {
+  dirty = false;
+  fitScale();
+  const M = rotation();
+  if (gl && S3.shown >= 0) {
+    gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+    gl.uniformMatrix3fv(U.toWorld, false, M);
+    gl.uniform3f(U.cam, glCanvas.width / 2, glCanvas.height / 2, scale / dpr);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    S3.draws++;
+  }
+  const g = ink.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, cssW, cssH);
+  if (!gl) return;
+  const [hx, hy, hz] = half;
+  const corner = (i, j, k) => project(M, [i * hx, j * hy, k * hz]);
+  // The box: thin and light, so the cell stays in front.
+  g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,0.34)';
+  const edges = [];
+  for (const a of [-1, 1]) for (const b of [-1, 1]) {
+    edges.push([0, corner(-1, a, b), corner(1, a, b)], [1, corner(a, -1, b), corner(a, 1, b)], [2, corner(a, b, -1), corner(a, b, 1)]);
+  }
+  g.beginPath();
+  for (const [, p, q] of edges) { g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); }
+  g.stroke();
+  // Comets tracked on planes, at their depth, in the frame the volume shows.
+  if (S3.comets && S3.shown >= 0) {
+    const frame = V.frames[S3.shown];
+    g.fillStyle = '#56B4E9';
+    for (const t of tracked) {
+      const pts = t.byFrame.get(frame);
+      if (!pts) continue;
+      const y = planeY(t.plane);
+      g.beginPath();
+      for (let i = 0; i < pts.length; i += 2) {
+        const s = project(M, [((pts[i] + 0.5) / V.source_width_px * 2 - 1) * hx, y, ((pts[i + 1] + 0.5) / V.source_height_px * 2 - 1) * hz]);
+        g.moveTo(s[0] + 2.6, s[1]); g.arc(s[0], s[1], 2.6, 0, 2 * Math.PI);
+      }
+      g.fill();
+    }
+  }
+  // The plane outlined, and its name beside its rightmost corner.
+  const y = planeY(S3.plane);
+  outline = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, k]) => project(M, [i * hx, y, k * hz]));
+  g.beginPath();
+  outline.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
+  g.closePath();
+  g.fillStyle = 'rgba(255,255,255,0.07)'; g.fill();
+  g.lineWidth = 2; g.strokeStyle = '#ffffff'; g.stroke();
+  placed.length = 0; plates.length = 0;
+  if (hintBox) placed.push(hintBox);
+  // No label lies across the outline.
+  avoid = outline.map((p, i) => [p, outline[(i + 1) % 4]]);
+  // The plane's name outside its outline, beside the first corner where it fits whole:
+  // right of the rightmost, left of the leftmost, above the highest, below the lowest.
+  const text = name.textContent.replace(' · Best', ''), w = plateWidth(g, text, 600), h = 22;
+  const by = (i, sign) => outline.reduce((a, b) => (sign * b[i] > sign * a[i] ? b : a));
+  const spots = [[by(0, 1), 10, -h / 2], [by(0, -1), -10 - w, -h / 2], [by(1, -1), -w / 2, -10 - h], [by(1, 1), -w / 2, 10]]
+    .map(([p, dx, dy]) => [p[0] + dx, p[1] + dy]);
+  const spot = spots.find(([x, y]) => x >= 4 && x + w <= cssW - 4 && y >= 4 && y + h <= cssH - 4) || spots[0];
+  plate(g, text, spot[0], spot[1] + h / 2, 'left', 600);
+  // Edge lengths: the lowest edge across and along the image, the leftmost upright;
+  // none for an edge seen end on.
+  const pick = (axis, score) => edges.filter(e => e[0] === axis).reduce((a, b) => (score(b) > score(a) ? b : a));
+  const mid = e => [(e[1][0] + e[2][0]) / 2, (e[1][1] + e[2][1]) / 2];
+  const seen = e => Math.hypot(e[2][0] - e[1][0], e[2][1] - e[1][1]) >= 28;
+  for (const axis of [0, 2]) {
+    const e = pick(axis, e => mid(e)[1]);
+    if (!seen(e)) continue;
+    // Out from the box's middle until the label clears its edge.
+    const m = mid(e), len = Math.hypot(m[0] - cssW / 2, m[1] - cssH / 2) || 1;
+    const ux = (m[0] - cssW / 2) / len, uy = (m[1] - cssH / 2) / len;
+    const off = 8 + Math.abs(ux) * plateWidth(g, labels[axis], 500) / 2 + Math.abs(uy) * h / 2;
+    plate(g, labels[axis], m[0] + ux * off, m[1] + uy * off, 'center', 500);
+  }
+  const up = pick(1, e => -mid(e)[0]);
+  if (seen(up)) plate(g, labels[1], mid(up)[0] - 10, mid(up)[1], 'right', 500);
+}
+// Labels already drawn this frame: a later one moves off an earlier one, and off the lines in avoid.
+const placed = [], plates = [];
+let avoid = [];
+// Whether the segment p-q passes through the box (Liang-Barsky clipping).
+function crosses([p, q], l, t, w, h) {
+  const dx = q[0] - p[0], dy = q[1] - p[1];
+  let a = 0, b = 1;
+  for (const [num, den] of [[p[0] - l, -dx], [l + w - p[0], dx], [p[1] - t, -dy], [t + h - p[1], dy]]) {
+    if (den === 0) { if (num < 0) return false; continue; }
+    if (den < 0) a = Math.max(a, num / den); else b = Math.min(b, num / den);
+  }
+  return a <= b;
+}
+const plateFont = weight => weight + ' 14px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+function plateWidth(g, text, weight) { g.font = plateFont(weight); return g.measureText(text).width + 14; }
+function plate(g, text, x, y, align, weight) {
+  const w = plateWidth(g, text, weight), h = 22;
+  let left = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  if (align === 'left' && left + w > cssW - 4) left = x - 20 - w;
+  if (align === 'right' && left < 4) left = x + 20;
+  left = Math.max(4, Math.min(cssW - w - 4, left));
+  let top = Math.max(4, Math.min(cssH - h - 4, y - h / 2));
+  const hits = t => placed.some(r => left < r[0] + r[2] + 4 && r[0] < left + w + 4 && t < r[1] + r[3] + 4 && r[1] < t + h + 4)
+    || avoid.some(seg => crosses(seg, left - 3, t - 3, w + 6, h + 6));
+  for (let k = 1; k <= 6 && hits(top); k++) {
+    const t = Math.max(4, Math.min(cssH - h - 4, y - h / 2 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (h + 6)));
+    if (!hits(t)) { top = t; break; }
+  }
+  placed.push([left, top, w, h]);
+  plates.push({text, box: [left, top, w, h]});
+  g.fillStyle = 'rgba(0,0,0,0.6)';
+  g.beginPath(); g.roundRect ? g.roundRect(left, top, w, h, 6) : g.rect(left, top, w, h); g.fill();
+  g.fillStyle = '#ffffff'; g.textBaseline = 'middle'; g.textAlign = 'left';
+  g.fillText(text, left + 7, top + h / 2 + 0.5);
+}
+
+// ── time points: decoded on demand, the rest after ──────────────────────────
+const volumes = new Map(), decoding = new Map();
+let scratch = null;
+function decode(i) {
+  if (volumes.has(i)) return Promise.resolve(volumes.get(i));
+  if (decoding.has(i)) return decoding.get(i);
+  const job = (async () => {
+    const bin = atob(V.sheets[i]), bytes = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+    const bmp = await createImageBitmap(new Blob([bytes], {type: 'image/jpeg'}));
+    scratch = scratch || document.createElement('canvas');
+    if (scratch.width !== bmp.width || scratch.height !== bmp.height) { scratch.width = bmp.width; scratch.height = bmp.height; }
+    const c = scratch.getContext('2d', {willReadFrequently: true});
+    c.drawImage(bmp, 0, 0);
+    const rgba = c.getImageData(0, 0, bmp.width, bmp.height).data, sw = bmp.width;
+    bmp.close?.();
+    const out = new Uint8Array(W * H * NZ);
+    for (let k = 0; k < NZ; k++) {
+      const r = Math.floor(k / COLS), col = k % COLS;
+      for (let y = 0; y < H; y++) {
+        let src = ((r * H + y) * sw + col * W) * 4;
+        const dst = (k * H + y) * W;
+        for (let x = 0; x < W; x++, src += 4) out[dst + x] = rgba[src];
+      }
+    }
+    volumes.set(i, out);
+    decoding.delete(i);
+    return out;
+  })();
+  decoding.set(i, job);
+  return job;
+}
+let prefetching = false;
+async function prefetch() {
+  if (prefetching) return;
+  prefetching = true;
+  for (let i = 0; i < V.sheets.length; i++) {
+    if (!volumes.has(i)) { try { await decode(i); } catch (_) { break; } }
+  }
+}
+function upload(i) {
+  if (!gl || S3.shown === i || !volumes.has(i)) return;
+  gl.texSubImage3D(gl.TEXTURE_3D, 0, 0, 0, 0, W, H, NZ, gl.RED, gl.UNSIGNED_BYTE, volumes.get(i));
+  S3.shown = i;
+  dirty = true;
+}
+function timePoint() {
+  // The focus view runs its own clock in frames; the tiles follow the shared one.
+  const st = G.state();
+  const f = st.focus ? Math.floor(st.pos + 1e-9) : bestTile ? G.tileFrame(bestTile.id) : 0;
+  let i = 0;
+  for (let k = 0; k < V.frames.length; k++) if (V.frames[k] <= f) i = k;
+  return i;
+}
+function syncTime() {
+  const i = timePoint();
+  S3.ti = i;
+  if (volumes.has(i)) upload(i);
+  else decode(i).then(() => { if (S3.ti === i) upload(i); }, () => message('The 3D view could not read its pictures.'));
+}
+
+// ── the loop: turning, dragging, following the strip ────────────────────────
+let raf = 0, last = 0;
+const TURN = 2 * Math.PI / 12;
+function loop(now) {
+  raf = 0;
+  if (S3.view !== '3d') return;
+  const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+  last = now;
+  if (S3.auto && S3.shown >= 0) {
+    S3.ramp = Math.min(1, S3.ramp + dt / 1.2);
+    const ease = S3.ramp * S3.ramp * (3 - 2 * S3.ramp);
+    S3.yaw += TURN * ease * dt;
+    dirty = true;
+  }
+  syncTime();
+  if (dirty) draw();
+  raf = requestAnimationFrame(loop);
+}
+let drag = null;
+stage.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  S3.auto = false;
+  drag = {x: e.clientX, y: e.clientY, id: e.pointerId};
+  stage.setPointerCapture(e.pointerId);
+  stage.dataset.drag = '';
+});
+stage.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const k = 3.2 / Math.max(240, Math.min(cssW, cssH));
+  S3.yaw += (e.clientX - drag.x) * k;
+  S3.elev = Math.max(ELEV[0], Math.min(ELEV[1], S3.elev + (e.clientY - drag.y) * k));
+  drag.x = e.clientX; drag.y = e.clientY;
+  dirty = true;
+});
+const endDrag = e => { if (drag && e.pointerId === drag.id) { drag = null; delete stage.dataset.drag; } };
+stage.addEventListener('pointerup', endDrag);
+stage.addEventListener('pointercancel', endDrag);
+
+function setView(v) {
+  if (v === S3.view) return;
+  S3.view = v;
+  bPlanes.setAttribute('aria-pressed', String(v === 'planes'));
+  b3d.setAttribute('aria-pressed', String(v === '3d'));
+  const shell = $('shell');
+  if (v === '3d') {
+    shell.dataset.view = '3d';
+    view.hidden = false;
+    const focus = G.state().focus;
+    const picked = focus && D.items.find(d => d.id === focus);
+    if (picked?.plane?.axis === 'z') setPlane(picked.plane.index);
+    if (!gl && !prog) {
+      if (!setupGL()) { message('This browser cannot draw the 3D view.'); return; }
+    }
+    fit();
+    syncTime();
+    prefetch();
+    last = 0;
+    if (!raf) raf = requestAnimationFrame(loop);
+  } else {
+    delete shell.dataset.view;
+    view.hidden = true;
+    cancelAnimationFrame(raf); raf = 0;
+  }
+}
+bPlanes.addEventListener('click', () => setView('planes'));
+b3d.addEventListener('click', () => setView('3d'));
+prev.addEventListener('click', () => setPlane(S3.plane - 1));
+next.addEventListener('click', () => setPlane(S3.plane + 1));
+comets.addEventListener('click', () => { S3.comets = !S3.comets; comets.setAttribute('aria-pressed', String(S3.comets)); dirty = true; });
+if ('ResizeObserver' in window) new ResizeObserver(() => { if (S3.view === '3d') { fit(); if (!raf) draw(); } }).observe(stage);
+setPlane(BEST);
+
+// Hooks for the browser check; read-only views of the 3D view.
+window.mtrack3d = Object.freeze({
+  state: () => ({view: S3.view, plane: S3.plane, best: BEST, yaw: S3.yaw, elev: S3.elev, auto: S3.auto, comets: S3.comets,
+    timePoints: V.frames.length, frame: S3.shown >= 0 ? V.frames[S3.shown] : null, shown: S3.shown, draws: S3.draws, gl: !!gl, notes: notes.slice()}),
+  outline: () => outline.map(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]),
+  // The labels drawn on the solid: text and box in CSS px of the stage.
+  plates: () => plates.map(p => ({text: p.text, box: p.box.map(v => Math.round(v * 10) / 10)})),
+  // Pixels of the drawn volume on a coarse grid: how many are lit, and a checksum.
+  probe: () => {
+    if (!gl) return null;
+    const w = 240, h = Math.max(1, Math.round(240 * glCanvas.height / glCanvas.width));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d', {willReadFrequently: true});
+    // Drawn again in this task, so the picture is there to copy.
+    draw();
+    g.drawImage(glCanvas, 0, 0, w, h);
+    const px = g.getImageData(0, 0, w, h).data;
+    let lit = 0, sum = 0;
+    for (let i = 0; i < px.length; i += 4) { if (px[i] > 40) lit++; sum = (sum * 31 + px[i]) % 1000000007; }
+    return {lit, sum, w, h};
+  },
+});
+})();
+</script>

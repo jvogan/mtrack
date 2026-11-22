@@ -1,0 +1,58 @@
+{
+  "schema": "mtrack.e2e-scores.v1",
+  "what": "Detection, tracking and growth-rate scores against simulated ground truth.",
+  "generator": "scripts/e2e_smoke.py",
+  "checked_by": "scripts/check_readme_numbers.py",
+  "reproduce": "PYTHONPATH=python/src python scripts/e2e_smoke.py",
+  "full_scores": "out/e2e/scores.json contains all scores from the run.",
+  "environment": {
+    "note": "Measurement date, platform and software versions for these scores. Floating-point results can vary across library versions.",
+    "measured_on": "2026-11-16",
+    "python_version": "3.12.13",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "system": "Darwin",
+    "machine": "arm64",
+    "mtrack_version": "0.1.1",
+    "numpy_version": "2.4.6",
+    "scipy_version": "1.18.0",
+    "scikit_image_version": "0.26.0",
+    "pillow_version": "12.3.0",
+    "tifffile_version": "2026.7.14"
+  },
+  "run": {
+    "preset": "realistic_tirf",
+    "n_frames": 60,
+    "seed": 20260724,
+    "pixel_size_um": 0.107,
+    "frame_interval_s": 2.0,
+    "stages_passed": 7,
+    "stages_total": 7,
+    "n_gt_tracks": 60,
+    "n_pred_tracks": 51,
+    "match_radius_px": 3.0
+  },
+  "detection": {
+    "recall": 0.9317548746518106,
+    "precision": 0.938288920056101,
+    "precision_scope": "whole_movie",
+    "rmse_px": 0.7892476527150892,
+    "rmse_nm": 84.44949884051455,
+    "rmse_debiased_px": 0.43218106557026353,
+    "rmse_debiased_nm": 46.2433740160182,
+    "along_axis_median_px": -0.6327508427577417,
+    "across_axis_median_px": 0.0029017112884812957
+  },
+  "tracking": {
+    "track_purity": 0.938288920056101
+  },
+  "biology": {
+    "note": "growth_rate_configured_um_min is the parameter the simulator was asked for. The realised truth on this seed is what a recovered rate is scored against, and the relative error is computed against the realised median.",
+    "growth_rate_configured_um_min": 15.0,
+    "growth_rate_est_median_um_min": 14.728699692822573,
+    "growth_rate_est_mean_um_min": 14.991546824585368,
+    "growth_rate_true_median_um_min": 14.869918863627838,
+    "growth_rate_true_mean_um_min": 15.113466652350322,
+    "growth_rate_median_rel_err": -0.009496969828846203,
+    "growth_rate_mean_rel_err": -0.008066966406148362
+  }
+}

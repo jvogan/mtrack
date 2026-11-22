@@ -1,0 +1,2791 @@
+/* mtrack tracking viewer.
+   Light paper, ink chrome: the interface itself has no hue, and every
+   saturated colour on the page encodes data (track identity, growth / pause /
+   shrink phase, QC severity). Imagery sits on a black matte in every theme,
+   because fluorescence is judged on black. The token block below is shared by
+   all four mtrack pages; do not edit it here alone. */
+
+:root, :root[data-theme="light"] {
+  color-scheme: light;
+  --mt-bg: #ffffff;            /* page */
+  --mt-surface: #f5f6f8;       /* toolbars, table head, wells */
+  --mt-surface-2: #eceef2;     /* hover and selected fill */
+  --mt-matte: #090a0c;         /* behind imagery, every theme */
+  --mt-ink: #14171c;           /* text and the one primary fill */
+  --mt-ink-2: #454b55;         /* secondary text */
+  --mt-ink-3: #626975;         /* tertiary text; 4.5:1 or better on all three surfaces */
+  --mt-on-ink: #ffffff;
+  --mt-line: #e2e5ea;          /* hairlines and card borders */
+  --mt-line-control: #8a92a0;  /* input, checkbox, radio boundaries; 3:1 on bg */
+  --mt-ok: #17754a;    --mt-ok-bg: #e7f4ec;
+  --mt-warn: #7d5200;  --mt-warn-bg: #fff3d1;
+  --mt-bad: #b3261e;   --mt-bad-bg: #fdecea;
+  --mt-focus: #1f6feb;
+  --mt-shadow-thumb: 0 1px 2px rgba(20, 23, 28, .14);
+  --mt-shadow-pop: 0 8px 28px rgba(20, 23, 28, .16);
+
+  --mt-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mt-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --mt-t-title: 22px;    /* page title, 650, line-height 1.25, letter-spacing -0.01em */
+  --mt-t-section: 18px;  /* section heading, 650, 1.3 */
+  --mt-t-sub: 16px;      /* sub-heading and card title, 600, 1.35 */
+  --mt-t-body: 15px;     /* prose, 400, 1.5 */
+  --mt-t-ui: 14px;       /* controls and table cells, 1.4 */
+  --mt-t-meta: 13px;     /* units, column heads, badges: the floor */
+
+  --mt-s1: 4px; --mt-s2: 8px; --mt-s3: 12px; --mt-s4: 16px; --mt-s5: 24px; --mt-s6: 32px;
+  --mt-r-control: 8px; --mt-r-card: 12px; --mt-r-stage: 10px; --mt-r-pill: 999px;
+  --mt-h-control: 36px;  /* 32px is allowed only in the on-stage toolbar */
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --mt-bg: #17191d;
+  --mt-surface: #1f2227;
+  --mt-surface-2: #2b2f36;
+  --mt-ink: #eef0f3;
+  --mt-ink-2: #c3c8d0;
+  --mt-ink-3: #9aa1ad;
+  --mt-on-ink: #14171c;
+  --mt-line: #2f333a;
+  --mt-line-control: #737b88;
+  --mt-ok: #6bd29a;    --mt-ok-bg: #16301f;
+  --mt-warn: #f0c36a;  --mt-warn-bg: #3a2d10;
+  --mt-bad: #ff9a90;   --mt-bad-bg: #43201c;
+  --mt-focus: #6ea8ff;
+  --mt-shadow-thumb: 0 1px 2px rgba(0, 0, 0, .5);
+  --mt-shadow-pop: 0 8px 28px rgba(0, 0, 0, .55);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    color-scheme: dark;
+    --mt-bg: #17191d;
+    --mt-surface: #1f2227;
+    --mt-surface-2: #2b2f36;
+    --mt-ink: #eef0f3;
+    --mt-ink-2: #c3c8d0;
+    --mt-ink-3: #9aa1ad;
+    --mt-on-ink: #14171c;
+    --mt-line: #2f333a;
+    --mt-line-control: #737b88;
+    --mt-ok: #6bd29a;    --mt-ok-bg: #16301f;
+    --mt-warn: #f0c36a;  --mt-warn-bg: #3a2d10;
+    --mt-bad: #ff9a90;   --mt-bad-bg: #43201c;
+    --mt-focus: #6ea8ff;
+    --mt-shadow-thumb: 0 1px 2px rgba(0, 0, 0, .5);
+    --mt-shadow-pop: 0 8px 28px rgba(0, 0, 0, .55);
+  }
+}
+
+/* Viewer-local values. The plate is the readout background on imagery: white
+   13 px text on 60 % black. The stage marks are the colours the overlay canvas
+   draws on the matte (overlay.js `verdictColors` and the region outline); the
+   overlay key samples them. All of these are the same in every theme, because
+   the stage is black in every theme. */
+:root {
+  --mt-plate: rgba(0, 0, 0, .6);
+  --mt-on-plate: #ffffff;
+  --mt-plate-track: rgba(255, 255, 255, .2);
+  --mt-stage-warn: #f0c36a;
+  --mt-stage-line: #eceff3;
+  --mt-stage-detect: #B07CFF;  /* colors.js DETECTION_COLOR */
+  /* The panel holds a dozen numeric columns and a stack of statistics. It
+     tracks the window, with a floor that keeps the table usable at 1280 px and
+     a ceiling that stops the movie being crowded out. */
+  --panel-w: clamp(420px, 32vw, 560px);
+  --mt-gutter: 16px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--mt-bg);
+  color: var(--mt-ink);
+  font-family: var(--mt-font);
+  font-size: var(--mt-t-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+/* The whole app is a fixed-height grid whose middle row scrolls internally.
+   Without an explicit height chain from <html> down to #mtrack-app, the grid is
+   content-sized and the virtualised table's sizer stretches the page instead. */
+body { overflow: hidden; }
+#mtrack-root { height: 100%; min-height: 0; }
+
+/* Monospace is for file names, flag codes and column names only. Numbers stay
+   in the sans family with tabular figures. */
+.mono { font-family: var(--mt-mono); }
+.mono, .num { font-variant-numeric: tabular-nums; }
+
+button, select, input, textarea { font: inherit; color: inherit; }
+
+:focus { outline: none; }
+:focus-visible {
+  outline: 2px solid var(--mt-ink);
+  outline-offset: 2px;
+}
+/* No outline on the image: it takes the keys, and an outline there reads as
+   a selection. */
+#mtrack-app .stage:focus, #mtrack-app .stage:focus-visible { outline: none; }
+
+/* ───────────────────────── the panel ───────────────────────── */
+
+/* One fixed panel that never scrolls, sized for an app's side panel (about
+   660 x 725). Rows: title, warning, tool strip, status line, the review row
+   when an assistant edited, the image (all the rest), the frame slider and
+   the drawer's tabs. Areas are named, so a row that comes and goes never moves
+   the image onto another row. Under 560 px of height the tool strip becomes a
+   rail at the image's left and the title shares its row with the status line
+   (the short arrangement, further down). The column is `minmax(0, 1fr)`: an
+   underscore file name once made the app wider than its panel. */
+#mtrack-app {
+  --mt-gutter: 12px;
+  --mt-comment-inset: 104px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto auto minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "title" "warn" "tools" "status" "review" "image" "handoff" "slider" "drawer";
+  height: 100%;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--mt-bg);
+}
+#mtrack-app > .hdr { grid-area: title; }
+#mtrack-app > .hdr-alert { grid-area: warn; }
+#mtrack-app > .toolstrip { grid-area: tools; }
+#mtrack-app > .statusline { grid-area: status; }
+#mtrack-app > .review-strip { grid-area: review; }
+#mtrack-app > .stage-box { grid-area: image; }
+#mtrack-app > .handoff { grid-area: handoff; max-height: 40vh; overflow-y: auto; }
+#mtrack-app > .slider-row { grid-area: slider; }
+#mtrack-app > .side { grid-area: drawer; }
+/* ⌘A selects no chrome: only the drawer's tables and Results, the note box
+   and the other text boxes hold text worth selecting. */
+#mtrack-app { -webkit-user-select: none; user-select: none; }
+#mtrack-app .pane, #mtrack-app textarea, #mtrack-app input, #mtrack-app pre {
+  -webkit-user-select: text; user-select: text;
+}
+
+/* ── title row: the file name and the answer ──
+   The host draws its own button over the top-right 100 x 40 px, so the row
+   keeps that corner empty. */
+.hdr {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--mt-s2);
+  height: 32px;
+  min-width: 0;
+  padding: 0 var(--mt-comment-inset) 0 var(--mt-gutter);
+  overflow: hidden;
+  background: var(--mt-bg);
+}
+.hdr h1 {
+  flex: 0 1 auto;
+  min-width: 3rem;
+  margin: 0;
+  font-size: var(--mt-t-body);
+  font-weight: 600;
+  line-height: 32px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.growth-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  margin: 0;
+  padding: 0 var(--mt-s2);
+  border: none;
+  border-radius: var(--mt-r-control);
+  background: transparent;
+  color: var(--mt-ink);
+  font-size: var(--mt-t-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.growth-chip:hover { background: var(--mt-surface); }
+.growth-chip .g-lbl { color: var(--mt-ink-2); }
+.growth-chip .g-num, .mt-card-rate { font-size: var(--mt-t-sub); font-weight: 650; font-variant-numeric: tabular-nums; }
+.growth-chip .g-unit { color: var(--mt-ink-2); }
+.growth-chip .badge-pill { min-height: 20px; font-size: var(--mt-t-meta); }
+.hdr .help-btn { flex: none; margin-left: auto; width: 28px; min-height: 28px; height: 28px; padding: 0; }
+@media (max-width: 579px) { .growth-chip .g-lbl { display: none; } }
+
+/* ── warning line: one 24 px line; the whole text is its tooltip ── */
+#mtrack-app > .hdr-alert.status-line {
+  align-items: center;
+  height: 24px;
+  margin: 0 var(--mt-gutter) var(--mt-s1);
+  padding: 0 var(--mt-s3);
+  border-radius: 6px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: var(--mt-t-meta);
+}
+#mtrack-app > .hdr-alert.status-line::before { transform: none; }
+.hdr-alert .chip { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hdr-alert .chip + .chip::before { content: '· '; }
+#mtrack-app > .hdr-alert[hidden] { display: none; }
+
+/* ── tool strip: tools at the left, one active; the panel's actions at the right ── */
+.toolstrip {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-s2);
+  height: 40px;
+  min-width: 0;
+  padding: 0 var(--mt-s2);
+  background: var(--mt-surface);
+  border-top: 1px solid var(--mt-line);
+  border-bottom: 1px solid var(--mt-line);
+}
+.toolstrip .tgroup { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.toolstrip .tgroup.right { margin-left: auto; gap: var(--mt-s1); }
+.tool-mount { display: flex; align-items: center; gap: 2px; }
+.tool-mount:empty { display: none; }
+.toolstrip .tsep { flex: none; width: 1px; height: 20px; margin: 0 var(--mt-s1); background: var(--mt-line-control); }
+.btn.tbtn {
+  min-height: 32px;
+  height: 32px;
+  padding: 0 10px;
+  gap: 6px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--mt-ink);
+}
+.btn.tbtn:hover { background: var(--mt-surface-2); }
+.btn.tbtn[aria-expanded="true"], .btn.tbtn[aria-pressed="true"] { background: var(--mt-surface-2); border-color: transparent; font-weight: 600; }
+.btn.tbtn:disabled { border-color: transparent; }
+.btn.tbtn.icon-only { width: 32px; padding: 0; }
+.btn.tbtn.icon-only .txt { display: none; }
+.tbtn svg, .copy-chat svg { width: 18px; height: 18px; flex: none; }
+.btn.copy-chat { min-height: 32px; height: 32px; padding: 0 var(--mt-s3); gap: 6px; }
+.btn.copy-chat:disabled { border-color: var(--mt-line-control); }
+.btn.copy-chat svg { display: none; }
+/* Under 620 px the right group is icons with tooltips. */
+@media (max-width: 619px) {
+  .toolstrip .tgroup.right .tbtn .txt { display: none; }
+  .toolstrip .tgroup.right .btn.tbtn { width: 32px; padding: 0; }
+}
+
+/* ── status line: the pixel, the zoom, and replies to every action ── */
+.statusline {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-s3);
+  height: 26px;
+  min-width: 0;
+  padding: 0 var(--mt-gutter);
+  overflow: hidden;
+  font-size: var(--mt-t-meta);
+  line-height: 24px;
+  color: var(--mt-ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  background: var(--mt-bg);
+}
+.statusline .px-readout { flex: none; color: var(--mt-ink); }
+.statusline .px-readout:empty { display: none; }
+.statusline .px-readout[hidden] { display: none; }
+.zoom-readout {
+  flex: none;
+  height: 22px;
+  margin: 0;
+  padding: 0 6px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--mt-ink-2);
+  font-size: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.zoom-readout:hover { background: var(--mt-surface); color: var(--mt-ink); }
+.statusline .curate-say {
+  order: 0;
+  /* Gives way before a picked track's name and buttons do. */
+  flex: 1 1000 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  height: 22px;
+  font-size: inherit;
+  line-height: 22px;
+  color: var(--mt-ink);
+}
+.statusline .curate-say .say-text {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  -webkit-line-clamp: unset;
+}
+.statusline .curate-say.warn, .statusline .curate-say.err { padding: 0 var(--mt-s2); border-radius: 4px; }
+.statusline .curate-say:has(.say-text:empty) { display: flex; }
+.statusline .say-hint { color: var(--mt-ink-3); overflow: hidden; text-overflow: ellipsis; }
+.statusline .curate-say:not(:has(.say-text:empty)) .say-hint { display: none; }
+.statusline .host-slot { flex: 0 1 auto; min-width: 0; display: flex; }
+.statusline .host-slot:empty { display: none; }
+.statusline .host-status {
+  position: static;
+  transform: none;
+  max-width: none;
+  min-width: 0;
+  padding: 0 var(--mt-s2);
+  border-radius: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 22px;
+  pointer-events: auto;
+}
+
+/* ── the image: edge to edge on the matte ── */
+.stage-box { position: relative; min-width: 0; min-height: 0; background: var(--mt-matte); }
+.stage-box > .stage { position: absolute; inset: 0; border-radius: 0; }
+/* The zoom is in the status line; the plate shows only a detection count. */
+.stage-box .stage-note { display: none; }
+.stage-box .stage-note.has-det { display: block; top: 8px; bottom: auto; left: 8px; }
+
+/* The colour key sits on the image, bottom left, clear of the scale bar. */
+.stage-box > .legend-strip {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 3;
+  max-width: calc(100% - 150px);
+  padding: 2px var(--mt-s2);
+  border-radius: 6px;
+  background: var(--mt-plate);
+  color: var(--mt-on-plate);
+  font-size: var(--mt-t-meta);
+  line-height: 1.5;
+}
+.stage-box > .legend-strip[hidden],
+.stage-box > .legend-strip:not(:has(.legend > .row, .legend > .ttl:not(.plain-track))) { display: none; }
+.stage-box .legend.in-strip { gap: 2px var(--mt-s3); color: var(--mt-on-plate); font-size: var(--mt-t-meta); }
+/* The heading wraps at its spaces, never cut: placeKey (app.js) then measures
+   its whole size and puts the key where it fits. */
+.stage-box .legend.in-strip .ttl {
+  color: var(--mt-on-plate);
+  font-size: var(--mt-t-meta);
+  min-width: 0;
+}
+.stage-box .legend.in-strip .ttl.plain-track { display: none; }
+.stage-box .legend.in-strip .row,
+.stage-box .legend.in-strip .caveat-row { gap: 6px; color: var(--mt-on-plate); font-size: var(--mt-t-meta); }
+/* The speed scale may break after the ramp when the key sits in a narrow matte. */
+.stage-box .legend.in-strip .ramp-row { flex-wrap: wrap; row-gap: 2px; }
+.stage-box .legend.in-strip .ramp { width: 90px; }
+.stage-box .legend.in-strip .ends { color: var(--mt-on-plate); }
+/* Cut to its swatches where the room is short; the words are its tooltip. */
+.stage-box > .legend-strip.compact .legend .row > span:not(.sw) { display: none; }
+.stage-box > .legend-strip.compact .legend.in-strip .ramp { width: 64px; }
+
+/* ── frame slider: Play, "19 / 119 · 38.0 s", the stack slider ── */
+.slider-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--mt-s2);
+  height: 36px;
+  min-width: 0;
+  padding: 0 var(--mt-gutter) 0 6px;
+  background: var(--mt-bg);
+  border-top: 1px solid var(--mt-line);
+}
+.slider-row .btn.play { flex: none; width: 28px; min-height: 28px; height: 28px; font-size: var(--mt-t-meta); }
+.slider-row input[type="range"].scrub { flex: 1 1 0; min-width: 0; }
+.counter-btn {
+  flex: 0 0 var(--counter-width, auto);
+  height: 28px;
+  margin: 0;
+  padding: 0 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: text;
+}
+.counter-btn:hover { background: var(--mt-surface); }
+.counter-btn[hidden] { display: none; }
+.counter { display: block; }
+.counter b { color: var(--mt-ink); font-weight: 600; }
+.slider-row .goto-wrap[hidden] { display: none; }
+.slider-row .goto { width: 7rem; height: 28px; }
+@media (max-width: 579px) {
+  .slider-row { gap: 2px; }
+  .slider-row .goto { width: 4rem; }
+  .counter-btn { padding-inline: 2px; font-size: var(--mt-t-meta); }
+}
+
+/* ── the drawer: closed it is its tab row; open, a bottom sheet ── */
+.side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  background: var(--mt-bg);
+  border-top: 1px solid var(--mt-line);
+}
+.side > .tabbar { grid-row: 1; }
+.side > .pane-host { grid-row: 2; }
+#mtrack-app:not(.drawer-open) .side > .pane-host { display: none; }
+#mtrack-app.drawer-open .side { height: min(320px, 46vh); }
+.tabbar {
+  display: flex;
+  align-items: stretch;
+  gap: var(--mt-s2);
+  height: 32px;
+  min-width: 0;
+  padding: 0 var(--mt-s1) 0 var(--mt-gutter);
+  background: var(--mt-bg);
+}
+#mtrack-app.drawer-open .tabbar { border-bottom: 1px solid var(--mt-line); }
+.tabs {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--mt-s1);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tabbar .tab { padding: 0 var(--mt-s2); margin: 2px 0; font-size: var(--mt-t-ui); line-height: 28px; }
+.btn.drawer-toggle { flex: none; align-self: center; width: 28px; min-height: 28px; height: 28px; padding: 0; }
+/* The tabs open and close the drawer, and the growth number opens Results,
+   so neither the drawer button nor the tall strip's Results button is shown.
+   The short panel has no tabs on screen and keeps Results on its rail. */
+.btn.drawer-toggle { display: none; }
+@media (min-height: 560px) { .tbtn.strip-results { display: none; } }
+/* File's rarely used rows, behind one "More". */
+.file-more > summary { cursor: pointer; padding: 6px 0; font-size: var(--mt-t-ui); color: var(--mt-ink-2); }
+
+/* ── popovers: Layers, Fiji, Play's options ── */
+#mtrack-app > .popover {
+  z-index: 8;
+  top: 0;
+  right: var(--mt-s2);
+  max-height: calc(100% - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--mt-s3) var(--mt-s4);
+}
+.layers-pop { width: min(400px, calc(100% - 16px)); }
+.pop-sec + .pop-sec { margin-top: var(--mt-s3); padding-top: var(--mt-s3); border-top: 1px solid var(--mt-line); }
+.pop-sec > h3 { margin: 0 0 var(--mt-s2); font-size: var(--mt-t-ui); font-weight: 600; color: var(--mt-ink-2); }
+.layers-list { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.layers-list > .sep, .layers-list > .spacer { display: none; }
+.layers-list .grp { display: inline-flex; align-items: center; gap: 6px; }
+.layers-list .grp.tight { gap: 2px; }
+.layers-list .grp [hidden], .layers-list > [hidden] { display: none; }
+.layers-pop .btn.tog, .layers-pop .btn.quiet, .layers-pop .btn { min-height: 30px; }
+.layers-pop .btn.tog { padding: 0 10px; }
+.layers-pop select.sel { height: 30px; }
+/* The layers with a key on the movie follow the plain switches in the same
+   list, each switch carrying its swatch; a key with no switch (the zigzag
+   ring, the dashed links, colours repeating) is a line of its own. */
+.layers-pop .legend.layer-keys {
+  flex: 1 1 100%;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+}
+.layers-pop .legend.layer-keys:empty { display: none; }
+.layers-pop .legend.layer-keys .row { flex-wrap: wrap; max-width: 100%; color: var(--mt-ink-2); }
+.layers-pop .legend.layer-keys .row:not(:has(.legend-tog)) { flex: 1 1 100%; order: 1; }
+.layers-pop .colour-row { margin-top: var(--mt-s3); }
+.layers-pop .legend.layer-keys .btn.legend-tog { height: auto; min-height: 30px; padding: 3px 10px; white-space: normal; text-align: left; }
+.stage-box .legend.in-strip .row > span { white-space: nowrap; }
+.contrast-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px var(--mt-s3); align-items: center; }
+.contrast-grid input[type="range"].lvl { width: 100%; }
+.contrast-grid .acts { grid-column: 1 / -1; display: flex; gap: var(--mt-s2); }
+.menu-pop { width: min(300px, calc(100% - 16px)); }
+.menu-pop .menu-empty { margin: 0; color: var(--mt-ink-2); font-size: var(--mt-t-ui); }
+.play-pop { display: flex; align-items: center; gap: var(--mt-s2); }
+
+/* The picked track and its actions, in the status line. */
+.pick-box { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 2px; }
+.pick-box[hidden], .pick-act[hidden] { display: none; }
+.pick-label { flex: none; margin-right: var(--mt-s1); color: var(--mt-ink); font-weight: 600; }
+.pick-facts { flex: 0 1 auto; min-width: 0; margin-right: var(--mt-s1); overflow: hidden; text-overflow: ellipsis; color: var(--mt-ink-2); }
+.pick-facts:empty { display: none; }
+.pick-act { flex: none; }
+.pick-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  margin: 0;
+  padding: 0 6px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--mt-ink);
+  font-size: inherit;
+  cursor: pointer;
+}
+.pick-act:hover { background: var(--mt-surface-2); }
+.pick-act[aria-pressed="true"] { background: var(--mt-surface-2); font-weight: 600; }
+.pick-act kbd { font-family: var(--mt-mono); font-size: var(--mt-t-meta); color: var(--mt-ink-3); }
+@media (max-width: 619px) {
+  .pick-act kbd { display: none; }
+  /* With a track picked, its actions win the line over the pixel readout. */
+  .statusline:has(.pick-box:not([hidden])) .px-readout { display: none; }
+}
+/* Wider, the readout shares the line with a picked track and gives way first. */
+.statusline:has(.pick-box:not([hidden])) .px-readout {
+  min-width: 0 !important; flex: 0 100 auto; overflow: hidden; text-overflow: ellipsis;
+}
+.statusline:has(.pick-box:not([hidden])) .curate-say:not(.standing) .say-hint { display: none; }
+/* A reply (for six seconds) or a standing prompt (a pending join, an armed
+   Add) takes the place of the pixel readout, the zoom and the track's facts. */
+.statusline:has(.curate-say.fresh, .curate-say.standing) .px-readout,
+.statusline:has(.curate-say.fresh, .curate-say.standing) .zoom-readout,
+.statusline:has(.curate-say.fresh, .curate-say.standing) .pick-facts { display: none; }
+.file-pop .file-curator { gap: var(--mt-s2); }
+.file-pop .file-curator[hidden] { display: none; }
+.file-pop .curator { flex: 1 1 auto; min-width: 0; height: 30px; }
+
+/* The title row's File menu and help. */
+.hdr .file-btn { flex: none; margin-left: auto; min-height: 28px; height: 28px; padding: 0 var(--mt-s2); }
+.hdr .file-btn + .help-btn { margin-left: 0; }
+.file-pop .xrow.file-help { display: none; }
+.file-pop { width: min(380px, calc(100% - 16px)); padding: var(--mt-s2) var(--mt-s3); }
+.file-scope { display: flex; align-items: center; gap: var(--mt-s2); padding: var(--mt-s1) 0 var(--mt-s2); }
+.file-scope select.sel { height: 30px; }
+.file-pop .scope-note { margin: 0 0 var(--mt-s2); }
+.file-pop .xrow { display: flex; align-items: center; gap: 6px; min-height: 40px; border-top: 1px solid var(--mt-line); }
+.file-pop .xrow .btn { min-height: 30px; height: 30px; padding: 0 10px; }
+.file-pop .xlabel { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.file-pop .xtitle { font-size: var(--mt-t-ui); color: var(--mt-ink); }
+.file-pop .xmeta { font-size: var(--mt-t-meta); color: var(--mt-ink-3); font-variant-numeric: tabular-nums; }
+.file-pop .file-log { justify-content: flex-end; }
+.file-pop > .handoff { padding: var(--mt-s2) 0; border-top: none; }
+
+/* The drawer's Results: the result block, then closed sections. */
+#pane-summary { padding: var(--mt-s3) var(--mt-gutter); }
+#pane-summary > .result-block { padding: 0 0 var(--mt-s3); }
+details.drawer-sec { margin-top: 0; border-top: 1px solid var(--mt-line); }
+details.drawer-sec > summary {
+  padding: var(--mt-s2) 0;
+  font-size: var(--mt-t-ui);
+  font-weight: 600;
+  color: var(--mt-ink);
+  cursor: pointer;
+}
+details.drawer-sec[open] > summary { margin-bottom: var(--mt-s2); }
+.marks-empty { margin: var(--mt-s3) var(--mt-gutter); }
+.tab[hidden] { display: none; }
+
+/* ── the short arrangement: a rail at the image's left ── */
+@media (max-height: 559px) {
+  #mtrack-app {
+    /* The title takes what it needs up to 55% of the row (the file name
+       shrinks first); the status line gets the rest. */
+    grid-template-columns: 44px fit-content(min(55%, calc(100% - 44px - var(--mt-comment-inset)))) minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "title title status"
+      "warn warn warn"
+      "review review review"
+      "tools image image"
+      "handoff handoff handoff"
+      "slider slider slider";
+  }
+  .hdr { padding-right: var(--mt-s2); border-bottom: 1px solid var(--mt-line); }
+  .hdr h1 { min-width: 2.5rem; }
+  .growth-chip .g-lbl { display: none; }
+  .growth-chip { padding: 0 var(--mt-s1); }
+  /* Help moves into the File menu; ? still opens it. */
+  .hdr .help-btn { display: none; }
+  .file-pop .xrow.file-help { display: flex; }
+  /* A picked track and its actions float on the image's top-left corner,
+     clear of the drawer's sheet; they wrap rather than run under it. */
+  #mtrack-app > .pick-box {
+    grid-area: image;
+    position: absolute;
+    z-index: 4;
+    top: var(--mt-s2);
+    left: var(--mt-s2);
+    max-width: calc(100% - 2 * var(--mt-s2));
+    flex-wrap: wrap;
+    padding: 2px var(--mt-s1) 2px var(--mt-s3);
+    background: var(--mt-bg);
+    border: 1px solid var(--mt-line);
+    border-radius: var(--mt-r-control);
+    box-shadow: var(--mt-shadow-pop);
+    font-size: var(--mt-t-meta);
+    line-height: 26px;
+    white-space: nowrap;
+  }
+  #mtrack-app.drawer-open > .pick-box { max-width: calc(100% - min(372px, 62vw) - 2 * var(--mt-s2)); }
+  #mtrack-app > .pick-box .pick-act kbd { display: none; }
+  /* A reply, a prompt or a drawing tool's hint: one line over the image's
+     top edge, clear of the host's corner, for as long as the tall panel
+     shows it in its status line. A picked track's bar steps down under it. */
+  #mtrack-app > .curate-say {
+    grid-area: image;
+    position: absolute;
+    z-index: 4;
+    top: 0;
+    left: 0;
+    right: var(--mt-comment-inset);
+    display: flex;
+    align-items: center;
+    gap: var(--mt-s2);
+    min-height: 28px;
+    padding: 2px var(--mt-s3);
+    background: var(--mt-bg);
+    border-bottom: 1px solid var(--mt-line);
+    font-size: var(--mt-t-meta);
+    line-height: 20px;
+  }
+  #mtrack-app > .curate-say:not(.fresh):not(.standing):not(.toolhint) { display: none; }
+  #mtrack-app > .curate-say:not(:has(.say-text:empty)) .say-hint,
+  #mtrack-app > .curate-say:has(.say-text:empty) .say-text { display: none; }
+  #mtrack-app > .curate-say .say-text, #mtrack-app > .curate-say .say-hint {
+    display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  #mtrack-app > .curate-say .say-hint { color: var(--mt-ink-2); }
+  /* With the drawer's sheet open the line keeps left of it and may wrap. */
+  #mtrack-app.drawer-open > .curate-say { right: min(372px, 62vw); }
+  #mtrack-app.drawer-open > .curate-say .say-text,
+  #mtrack-app.drawer-open > .curate-say .say-hint { white-space: normal; }
+  #mtrack-app:has(> .curate-say.fresh, > .curate-say.standing, > .curate-say.toolhint) > .pick-box { top: 36px; }
+  .statusline { height: 32px; padding: 0 var(--mt-comment-inset) 0 0; border-bottom: 1px solid var(--mt-line); }
+  /* While the pointer is on the image the pixel readout has the cell: the
+     zoom shows on the image itself, and returns when the pointer leaves. */
+  .statusline .px-readout { min-width: 0 !important; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+  .statusline:has(.px-readout:not(:empty):not([hidden])) .zoom-readout { display: none; }
+  .toolstrip {
+    flex-direction: column;
+    height: auto;
+    padding: var(--mt-s1) 0;
+    gap: var(--mt-s1);
+    border-top: none;
+    border-bottom: none;
+    border-right: 1px solid var(--mt-line);
+    /* Its height is the image row's, so its buttons can ask how much there is. */
+    container: rail / size;
+  }
+  .toolstrip .tgroup, .tool-mount { flex-direction: column; }
+  .toolstrip .tgroup.right { margin-left: 0; margin-top: auto; }
+  .toolstrip .tsep { width: 20px; height: 1px; margin: var(--mt-s1) 0; }
+  .toolstrip .btn .txt { display: none; }
+  .toolstrip .btn.tbtn, .toolstrip .btn.copy-chat { width: 36px; padding: 0; }
+  .btn.copy-chat svg { display: block; }
+  .slider-row { height: 32px; }
+  /* The drawer is a sheet over the image's right side; the title, status
+     line and slider stay in reach. */
+  #mtrack-app > .side {
+    /* Placed in the image's grid area, so it starts below whatever rows
+       show above the image (a warning, the assistant's review) and ends
+       above the slider. */
+    grid-area: image;
+    position: absolute;
+    z-index: 5;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: min(372px, 62vw);
+    border-top: none;
+    border-left: 1px solid var(--mt-line);
+  }
+  #mtrack-app:not(.drawer-open) > .side { display: none; }
+  #mtrack-app.drawer-open .side { height: auto; }
+}
+
+/* ── a wide window: the open drawer is a right-hand sheet ── */
+@media (min-width: 1100px) and (min-height: 560px) {
+  #mtrack-app.drawer-open {
+    grid-template-columns: minmax(0, 1fr) clamp(380px, 32vw, 560px);
+    grid-template-rows: auto auto auto auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "title title" "warn warn" "tools tools" "status status"
+      "review review" "image drawer" "handoff drawer" "slider drawer";
+  }
+  #mtrack-app.drawer-open .side { height: auto; border-top: none; border-left: 1px solid var(--mt-line); }
+}
+
+/* The review row: one line; its whole text is the tooltip. */
+#mtrack-app > .review-strip { flex-wrap: nowrap; margin: var(--mt-s1) var(--mt-gutter); padding: 2px var(--mt-s2) 2px var(--mt-s3); }
+#mtrack-app > .review-strip .rv-text { flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#mtrack-app > .review-strip .rv-actions { flex-wrap: nowrap; gap: var(--mt-s1); }
+#mtrack-app > .review-strip .btn { min-height: 30px; height: 30px; padding: 0 var(--mt-s2); }
+
+
+/* ───────────────────────── status lines ───────────────────────── */
+
+/* A 10 px dot in the status colour, then a sentence in ink. Neutral and `ok`
+   lines have no container; `warn` and `bad` sit on their fill. */
+.status-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--mt-s2);
+  margin: 0;
+  font-size: var(--mt-t-ui);
+  line-height: 1.45;
+  color: var(--mt-ink);
+}
+.status-line::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mt-ink-3);
+  transform: translateY(1px);
+}
+.status-line.ok::before { background: var(--mt-ok); }
+.status-line.warn, .status-line.bad {
+  padding: var(--mt-s2) var(--mt-s3);
+  border-radius: var(--mt-r-control);
+}
+.status-line.warn { background: var(--mt-warn-bg); }
+.status-line.warn::before { background: var(--mt-warn); }
+.status-line.bad { background: var(--mt-bad-bg); }
+.status-line.bad::before { background: var(--mt-bad); }
+.status-line[hidden] { display: none; }
+
+/* ───────────────────────── badges ───────────────────────── */
+
+.badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mt-s1);
+  min-height: 22px;
+  padding: 0 var(--mt-s2);
+  border-radius: var(--mt-r-pill);
+  background: var(--mt-surface);
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-ui);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.badge-pill.warn { background: var(--mt-warn-bg); color: var(--mt-warn); }
+.badge-pill.bad { background: var(--mt-bad-bg); color: var(--mt-bad); }
+.badge-pill.ok { background: var(--mt-ok-bg); color: var(--mt-ok); }
+.badge-pill.code { font-family: var(--mt-mono); }
+
+/* ───────────────────────── buttons ───────────────────────── */
+
+/* Secondary is the default. `.primary` is the one ink-filled action in a view;
+   `.quiet` has no border and is for help, theme, zoom and step controls. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--mt-h-control);
+  padding: 0 var(--mt-s3);
+  background: var(--mt-bg);
+  border: 1px solid var(--mt-line-control);
+  border-radius: var(--mt-r-control);
+  color: var(--mt-ink);
+  font-size: var(--mt-t-ui);
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+.btn:hover { background: var(--mt-surface); }
+.btn.primary,
+.btn.primary:hover {
+  background: var(--mt-ink);
+  border-color: var(--mt-ink);
+  color: var(--mt-on-ink);
+  font-weight: 600;
+}
+.btn.quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--mt-ink-2);
+}
+.btn.quiet:hover { background: var(--mt-surface); color: var(--mt-ink); }
+.btn.icon { width: var(--mt-h-control); padding: 0; font-size: 16px; }
+/* Disabled keeps a readable label: --mt-ink-3 is 4.5:1 or better on every
+   surface, and "not pressable" is carried by the lighter border. Every edit
+   control is disabled until a track is selected, so this is the first thing a
+   curator sees, and it has to read as waiting rather than broken. */
+.btn:disabled,
+.btn:disabled:hover {
+  background: transparent;
+  border-color: var(--mt-line);
+  color: var(--mt-ink-3);
+  font-weight: 500;
+  cursor: default;
+}
+.btn.quiet:disabled { border-color: transparent; }
+
+/* A pressed ordinary button (Merge picking, Add point armed, Open log armed):
+   the selected fill and weight, never a tint. */
+.btn[aria-pressed="true"]:not(.tog):not(.primary) {
+  background: var(--mt-surface-2);
+  border-color: var(--mt-ink);
+  font-weight: 600;
+}
+
+/* Toggle chip: an independent on/off. On is the selected fill, ink, 600 and a
+   leading check, so the state never rests on the fill alone. */
+.btn.tog {
+  border-color: var(--mt-line);
+  border-radius: var(--mt-r-pill);
+  background: transparent;
+  color: var(--mt-ink-2);
+  padding: 0 14px;
+}
+.btn.tog:hover { background: var(--mt-surface); color: var(--mt-ink); }
+.btn.tog[aria-pressed="true"] {
+  background: var(--mt-surface-2);
+  border-color: var(--mt-surface-2);
+  color: var(--mt-ink);
+  font-weight: 600;
+}
+.btn.tog[aria-pressed="true"]::before { content: '✓'; font-weight: 600; }
+.btn.tog:disabled { background: transparent; border-color: var(--mt-line); }
+
+/* The play control: the transport's one filled shape. */
+.btn.play {
+  border-radius: 50%;
+  background: var(--mt-ink);
+  border-color: var(--mt-ink);
+  color: var(--mt-on-ink);
+  font-size: 13px;
+}
+.btn.play:hover { background: var(--mt-ink); }
+
+/* Step buttons draw their marks: a chevron, and a bar for the first and last
+   frame, so the round play button is the only filled shape. */
+.step-mark { position: relative; display: block; width: 14px; height: 14px; }
+.step-mark::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  width: 7px;
+  height: 7px;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+}
+.step-mark.prev::before, .step-mark.first::before { left: 5px; transform: rotate(45deg); }
+.step-mark.next::before, .step-mark.last::before { left: 1px; transform: rotate(-135deg); }
+.step-mark.first::after, .step-mark.last::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  width: 2px;
+  height: 10px;
+  background: currentColor;
+}
+.step-mark.first::after { left: 2px; }
+.step-mark.last::after { right: 2px; }
+.step-mark.first::before { left: 7px; }
+.step-mark.last::before { left: -1px; }
+
+/* ───────────────────────── inputs ───────────────────────── */
+
+.field-lbl {
+  font-size: var(--mt-t-ui);
+  font-weight: 600;
+  color: var(--mt-ink-2);
+  white-space: nowrap;
+}
+
+/* The select draws its own chevron on the wrapper: a background image would
+   need a `url()`, and the page loads nothing. */
+.sel-wrap { position: relative; display: inline-flex; flex: none; }
+.sel-wrap::after {
+  content: '▾';
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  transform: translateY(-52%);
+  font-size: 13px;
+  color: var(--mt-ink-2);
+  pointer-events: none;
+}
+select.sel {
+  -webkit-appearance: none;
+  appearance: none;
+  height: var(--mt-h-control);
+  padding: 0 30px 0 var(--mt-s3);
+  background: var(--mt-bg);
+  border: 1px solid var(--mt-line-control);
+  border-radius: var(--mt-r-control);
+  color: var(--mt-ink);
+  font-size: var(--mt-t-ui);
+  cursor: pointer;
+  max-width: 11rem;
+}
+select.sel:hover { background: var(--mt-surface); }
+
+.goto, .curator {
+  height: var(--mt-h-control);
+  padding: 0 var(--mt-s3);
+  background: var(--mt-bg);
+  border: 1px solid var(--mt-line-control);
+  border-radius: var(--mt-r-control);
+  color: var(--mt-ink);
+  font-size: var(--mt-t-ui);
+}
+.goto { width: 5.5rem; font-variant-numeric: tabular-nums; }
+.curator { width: 11rem; }
+.goto::placeholder, .curator::placeholder { color: var(--mt-ink-3); opacity: 1; }
+.goto.bad { border-color: var(--mt-bad); }
+/* Why Enter did nothing, floating above the field so the bar keeps its shape. */
+.goto-wrap { position: relative; display: inline-flex; }
+.goto-msg {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  z-index: 6;
+  width: max-content;
+  max-width: min(20rem, 80vw);
+  padding: 6px 10px;
+  border-radius: var(--mt-r-control);
+  background: var(--mt-bad-bg);
+  color: var(--mt-ink);
+  box-shadow: var(--mt-shadow-pop);
+  font-size: var(--mt-t-ui);
+  line-height: 1.4;
+  white-space: normal;
+}
+.goto-msg[hidden] { display: none; }
+
+/* The frame range: a 6 px track filled with ink up to an 18 px ink thumb. The
+   filled share is `--fill`, which the transport sets on every frame. */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  --fill: 0%;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--mt-ink) var(--fill), var(--mt-surface-2) var(--fill));
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--mt-ink);
+  border: 2px solid var(--mt-bg);
+  box-shadow: var(--mt-shadow-thumb);
+}
+input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--mt-surface-2); }
+input[type="range"]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--mt-ink); }
+input[type="range"]::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--mt-ink); border: 2px solid var(--mt-bg); box-shadow: var(--mt-shadow-thumb);
+}
+input[type="range"].scrub { flex: 1 1 140px; min-width: 100px; }
+
+/* ── shortcut help: a popover under the header ── */
+
+.popover {
+  position: absolute;
+  z-index: 6;
+  top: calc(100% + 6px);
+  right: var(--mt-gutter);
+  max-width: calc(100vw - 2 * var(--mt-gutter));
+  padding: var(--mt-s4);
+  background: var(--mt-bg);
+  border: 1px solid var(--mt-line);
+  border-radius: var(--mt-r-card);
+  box-shadow: var(--mt-shadow-pop);
+  font-size: var(--mt-t-ui);
+}
+.popover[hidden] { display: none; }
+
+/* The shortcut help is bounded by the viewport and scrolls itself: at 420 px
+   the list is taller than the room under the header, and with `body`
+   `overflow: hidden` an unbounded tail would be unreachable. `toggleHelp`
+   tightens the bound to the room actually below the header. The gutter is held
+   open so the scrollbar stays a standing mark that the list continues. */
+.curate-help:focus { outline: none; }
+.curate-help {
+  width: 24rem;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--mt-ink-3) var(--mt-surface);
+}
+.curate-help .ttl {
+  margin: 0 0 var(--mt-s3);
+  font-size: var(--mt-t-sub);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--mt-ink);
+}
+.curate-help .sub {
+  margin: var(--mt-s4) 0 var(--mt-s2);
+  font-size: var(--mt-t-ui);
+  font-weight: 600;
+  color: var(--mt-ink-2);
+}
+.curate-help .ttl + .sub { margin-top: 0; }
+/* The plain-language part comes first and reads as prose, in ink. */
+.curate-help p.help-plain { margin: 0 0 var(--mt-s2); color: var(--mt-ink); }
+.curate-help .help-plain + .ttl { margin-top: var(--mt-s4); padding-top: var(--mt-s3); border-top: 1px solid var(--mt-line); }
+.curate-help dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--mt-s2) var(--mt-s3);
+  margin: 0;
+  align-items: baseline;
+}
+.curate-help dt { margin: 0; }
+.curate-help dd { margin: 0; color: var(--mt-ink-2); font-size: var(--mt-t-body); line-height: 1.45; }
+/* The review-column marks: each mark and its meaning, one dl row. */
+.curate-help .rv-item { display: contents; }
+.curate-help .rv-glyph { color: var(--mt-warn); font-weight: 600; font-size: var(--mt-t-ui); }
+.curate-help kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  font-family: var(--mt-mono);
+  font-size: var(--mt-t-meta);
+  color: var(--mt-ink);
+  background: var(--mt-surface);
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.curate-help p {
+  margin: var(--mt-s3) 0 0;
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-body);
+  line-height: 1.5;
+}
+
+/* ───────────────────────── stage ───────────────────────── */
+
+.stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  background: var(--mt-matte);
+  border-radius: var(--mt-r-stage);
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+.stage.dragging { cursor: grabbing; }
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.stage canvas.overlay { pointer-events: none; }
+
+/* Readouts on imagery: white 13 px text on a 60 % black plate, in every theme,
+   because the stage is black in every theme and the movie under it can be
+   bright. */
+.stage-note, .hover-id, .overlay-msg.corner {
+  font-size: var(--mt-t-meta);
+  line-height: 1.35;
+  color: var(--mt-on-plate);
+  background: var(--mt-plate);
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.stage-note {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  max-width: calc(100% - 20px);
+  font-size: var(--mt-t-ui);  /* it carries the detection count a reader counts against */
+  padding: 3px 8px;
+  pointer-events: none;
+}
+
+/* The track under the pointer, named beside it. */
+.hover-id {
+  position: absolute;
+  z-index: 3;
+  padding: 2px 8px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.hover-id.flip { transform: translateX(-100%); }
+.hover-id[hidden] { display: none; }
+
+.overlay-msg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mt-s2);
+  padding: 20px;
+  color: var(--mt-on-plate);
+  font-size: var(--mt-t-ui);
+  text-align: center;
+  pointer-events: none;
+}
+/* A standing note while the tracks are on screen ("no movie imagery") goes in a
+   corner above the zoom readout. Centred, it was drawn across the tracks. */
+.overlay-msg.corner {
+  inset: auto auto 40px 10px;
+  max-width: calc(100% - 20px);
+  padding: 3px 8px;
+  display: block;
+  text-align: left;
+}
+.progress {
+  width: 160px;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--mt-plate-track);
+}
+.progress > i { display: block; height: 100%; width: 0%; background: var(--mt-on-plate); }
+
+/* While placement is armed the next click writes a point, so the stage says so
+   with a 2 px white inset, drawn on a layer above the canvases: an inset shadow
+   on the stage itself is painted over by them. It is the only click on the
+   movie that creates data rather than navigating. */
+#mtrack-app.curating .stage.grabbing-point { cursor: move; }
+#mtrack-app.placing .stage { cursor: crosshair; }
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: none;
+}
+#mtrack-app.placing .stage::after {
+  box-shadow: inset 0 0 0 2px var(--mt-on-plate), inset 0 0 0 4px var(--mt-plate);
+}
+
+.legend {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  max-width: 200px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--mt-plate);
+  color: var(--mt-on-plate);
+  font-size: var(--mt-t-ui);
+  pointer-events: none;
+}
+/* Deliberately NOT text-transform: uppercase. This line carries units, and
+   uppercasing "µm/min" yields "ΜM/MIN" (capital Greek Mu). */
+.legend .ttl { font-weight: 600; }
+.legend .row { display: flex; align-items: center; gap: 6px; }
+.legend .sw { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+/* The key samples look like what the canvas draws, on the same black: the
+   caveat is a broken amber ring and the region a light dashed line. */
+.legend .sw.ring, .legend .sw.region {
+  position: relative;
+  background: var(--mt-matte);
+}
+.legend .sw.ring { width: 18px; height: 18px; border-radius: 50%; }
+.legend .sw.ring.caveat::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 2px dashed var(--mt-stage-warn);
+  border-radius: 50%;
+}
+.legend .sw.region { width: 24px; height: 16px; border-radius: 3px; }
+/* A detection on no kept track: the faint thin ring the canvas draws. */
+.legend .sw.ring.short::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1.5px solid rgba(236, 239, 243, 0.62);
+  border-radius: 50%;
+}
+/* Unreliable links: the thin dashed stroke the canvas draws, on black. */
+.legend .sw.dash {
+  position: relative;
+  width: 24px;
+  height: 16px;
+  border-radius: 3px;
+  background: var(--mt-matte);
+}
+.legend .sw.dash::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 7px;
+  border-top: 1.5px dashed #aeb6c2;
+}
+/* The compass key for Direction without a cell body: hue by growth angle. */
+.legend .sw.compass { width: 18px; height: 18px; border-radius: 50%; }
+/* The detection mark as drawn, on the corner plate beside the count: a
+   violet square on a dark halo. */
+.stage-note .sw.det {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 5px;
+  vertical-align: -1px;
+  border: 2px solid var(--mt-stage-detect);
+  border-radius: 1px;
+  box-shadow: 0 0 0 1px var(--mt-matte);
+}
+.legend .sw.region::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 7px;
+  border-top: 2px dashed var(--mt-stage-line);
+}
+.legend .ramp { height: 8px; border-radius: 4px; }
+.legend .ends { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+
+.legend.in-strip {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mt-s1) var(--mt-s4);
+  max-width: none;
+  padding: 0;
+  background: none;
+  color: var(--mt-ink-2);
+  pointer-events: auto;
+}
+.legend.in-strip .ttl { color: var(--mt-ink); }
+.legend.in-strip .row { gap: var(--mt-s2); color: var(--mt-ink-2); }
+.legend.in-strip .ramp { width: 120px; }
+.legend.in-strip .ramp-row { font-variant-numeric: tabular-nums; }
+/* The growth rate's place on the speed ramp: a dark-rimmed white tick that
+   stands above and below the ramp, keyed by the same tick beside its number. */
+.legend .ramp.has-tick { position: relative; }
+.legend .ramp-tick, .legend .ramp-tick-key {
+  width: 3px;
+  height: 14px;
+  border-radius: 1px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(4, 6, 9, 0.85);
+}
+.legend .ramp-tick { position: absolute; top: -3px; transform: translateX(-50%); }
+.legend .ramp-mark { display: inline-flex; align-items: center; gap: var(--mt-s2); margin-left: var(--mt-s2); }
+.legend .ramp-tick-key { display: inline-block; flex: none; }
+.legend.in-strip .ends { gap: var(--mt-s2); color: var(--mt-ink-3); }
+/* A caveat about the drawing ("46 tracks share about 10 colours") is a neutral
+   status line: a dot and a sentence. */
+.legend.in-strip .caveat-row::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mt-ink-3);
+}
+.legend.in-strip .caveat-row.has-sw::before { display: none; }
+.legend.in-strip .caveat-row { color: var(--mt-ink); font-size: var(--mt-t-body); }
+/* The colour-blind switch at the end of the away/toward key: the toolbar's
+   toggle, low enough to keep the key on one line. */
+.legend.in-strip .btn.legend-tog {
+  min-height: 24px;
+  padding: 0 var(--mt-s2);
+}
+.legend.in-strip .btn.legend-tog[hidden] { display: none; }
+/* The events key is its layer's switch: unpressed, it reads as off. */
+.legend.in-strip .events-row { gap: var(--mt-s1); }
+.legend.in-strip .legend-tog .txt { display: inline-flex; align-items: center; gap: var(--mt-s2); }
+.legend.in-strip .legend-tog[aria-pressed="false"] { color: var(--mt-ink-3); }
+.legend.in-strip .legend-tog[aria-pressed="false"] .sw { opacity: 0.45; }
+/* The disappearance mark as drawn: a white bar on a dark rim, on black. */
+.legend .sw.endbar, .legend .sw.cat, .legend .sw.res {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--mt-matte);
+}
+.legend .sw.endbar::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 3px;
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(4, 6, 9, 0.8);
+}
+/* Labelled tips: catastrophe a down triangle in the shrinkage colour, rescue
+   an up triangle in the growth colour, as the canvas draws them. */
+.legend .sw.cat::after, .legend .sw.res::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 4px;
+  width: 12px;
+  height: 10px;
+}
+.legend .sw.cat::after { background: #E4572E; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.legend .sw.res::after { background: #00A878; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+#mtrack-app .stage.drawing-area { cursor: crosshair; }
+
+/* ───────────────────────── side panel ───────────────────────── */
+
+.tab {
+  appearance: none;
+  flex: none;
+  margin: 0 0 -1px;
+  padding: 10px 2px 8px;
+  background: none;
+  border: none;
+  border-radius: var(--mt-r-control);
+  color: var(--mt-ink-3);
+  font-size: var(--mt-t-body);
+  line-height: 1.4;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 120ms ease-out, background 120ms ease-out;
+}
+.tab:hover { color: var(--mt-ink); background: var(--mt-surface); }
+#mtrack-app.drawer-open .tab[aria-selected="true"] {
+  background: var(--mt-surface-2);
+  color: var(--mt-ink);
+  font-weight: 600;
+}
+.tab:focus-visible { outline-offset: -2px; }
+.tab .badge {
+  margin-left: 6px;
+  color: var(--mt-ink-3);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.pane-host { min-height: 0; min-width: 0; display: grid; grid-template-rows: minmax(0, 1fr); }
+/* `relative` so the track table's edge affordances are positioned against the
+   pane rather than a scroll container they would scroll away with. */
+.pane { display: none; min-height: 0; overflow: auto; position: relative; }
+.pane.active { display: block; }
+.pane.flush { overflow: hidden; display: none; }
+/* `minmax(0, 1fr)` on the column too: an `auto` column lets the table's
+   `min-width` win, and a table wider than the panel is clipped with no
+   scrollbar. */
+.pane.flush.active {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+/* A section is a heading and its content, 32 px from the next, with a
+   hairline above the heading. Never a box. */
+.sec { padding: var(--mt-s5) var(--mt-gutter) 0; }
+.pane:not(.flush) > :last-child { padding-bottom: var(--mt-s5); }
+.sec + .sec {
+  margin-top: var(--mt-s2);
+  border-top: 1px solid var(--mt-line);
+}
+.sec > h2 {
+  margin: 0 0 var(--mt-s3);
+  font-size: var(--mt-t-section);
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--mt-ink);
+}
+.sec > h2:focus-visible { outline-offset: 4px; }
+
+.kv {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 0;
+  margin: 0;
+  font-size: var(--mt-t-ui);
+  line-height: 1.4;
+}
+.kv dt, .kv dd {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--mt-line);
+}
+.kv dt { color: var(--mt-ink-2); min-width: 0; overflow-wrap: anywhere; }
+.kv dd {
+  margin: 0;
+  padding-left: var(--mt-s4);
+  color: var(--mt-ink);
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.kv dd .u { margin-left: 4px; color: var(--mt-ink-3); font-size: var(--mt-t-ui); }
+/* The selected track's first and last frame, as buttons that go there. */
+.kv dd .jump {
+  font: inherit;
+  padding: 0 2px;
+  background: none;
+  border: none;
+  color: var(--mt-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--mt-line-control);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.kv dd .jump:hover { text-decoration-color: var(--mt-ink); }
+/* The derived-value dagger. In the warning colour: it is the difference between
+   a measurement and a substitute for one. */
+.kv dd .dv { margin-left: 3px; color: var(--mt-warn); font-size: var(--mt-t-ui); }
+.kv dt.k-strong { color: var(--mt-ink); font-weight: 600; }
+.kv dd.v-strong { font-weight: 600; }
+/* A QC number past the document's own threshold, in the colour its flag uses;
+   the `>` suffix carries the limit, because "55.3%" is only alarming next to
+   "25%". */
+.kv dt.k-warn, .kv dd.v-warn { color: var(--mt-warn); }
+.kv dd .over { margin-left: 6px; color: var(--mt-ink-2); font-size: var(--mt-t-ui); }
+
+.seglist { display: grid; }
+.segrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  column-gap: var(--mt-s3);
+  padding: 7px 0;
+  border-bottom: 1px solid var(--mt-line);
+  font-size: var(--mt-t-ui);
+  font-variant-numeric: tabular-nums;
+}
+.segrow .seg-kind { display: flex; align-items: baseline; gap: var(--mt-s2); color: var(--mt-ink); min-width: 0; }
+.segrow .seg-kind .sw { flex: none; width: 10px; height: 10px; border-radius: 2px; transform: translateY(1px); }
+.segrow .seg-frames { color: var(--mt-ink-2); text-align: right; }
+.segrow .seg-rate { color: var(--mt-ink); text-align: right; }
+.segrow .seg-more { grid-column: 1 / -1; color: var(--mt-ink-3); font-size: var(--mt-t-ui); }
+.segrow .seg-more:empty { display: none; }
+
+/* Percent-time-in-state bar. The hatched remainder is "not measurable", which
+   is a different statement from zero; an empty gap would read as the latter. */
+.ptbar {
+  display: flex;
+  height: 12px;
+  margin: var(--mt-s3) 0 var(--mt-s2);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--mt-surface);
+}
+.ptbar-rest, .ptkey-rest {
+  background-color: var(--mt-surface);
+  background-image: repeating-linear-gradient(-45deg, var(--mt-line-control) 0 1.5px, transparent 1.5px 5px);
+}
+.ptkey-rest {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+.pt-key { display: flex; flex-wrap: wrap; gap: var(--mt-s1) var(--mt-s4); }
+.pt-key .pt-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.pt-key .sw { width: 10px; height: 10px; border-radius: 2px; }
+
+.xtab { margin-top: var(--mt-s4); }
+.xtab-ttl { margin-bottom: var(--mt-s2); font-size: var(--mt-t-ui); font-weight: 600; color: var(--mt-ink-2); }
+.xtab-grid {
+  display: grid;
+  grid-template-columns: auto repeat(3, minmax(48px, 1fr));
+  gap: 2px;
+  max-width: 280px;
+  font-size: var(--mt-t-ui);
+  font-variant-numeric: tabular-nums;
+}
+.xtab-h {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 2px 6px;
+  font-size: var(--mt-t-ui);
+  font-weight: 600;
+  color: var(--mt-ink-2);
+}
+.xtab-h .sw { flex: none; width: 10px; height: 10px; border-radius: 2px; }
+.xtab-v {
+  padding: 4px 6px;
+  text-align: right;
+  color: var(--mt-ink);
+  background: var(--mt-surface);
+  border-radius: 4px;
+}
+.xtab-diag { color: var(--mt-ink-3); background: transparent; }
+
+/* QC flags as status lines. Prominence follows severity, and only two
+   severities have a producer: `warn` sits on the warning fill, `info` is a
+   plain line. An unrecognised level falls through to the plain line, which is
+   a fallback rather than a claim. The comet caveat is `info` by level and
+   headline by role; it is ordered first and keeps ink-strength text. */
+.flags { display: grid; gap: var(--mt-s3); }
+.flag {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  column-gap: var(--mt-s3);
+  align-items: start;
+}
+.flag::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--mt-ink-3);
+}
+.flag-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--mt-s2); }
+.flag .lvl {
+  font-size: var(--mt-t-ui);
+  font-weight: 600;
+  color: var(--mt-ink-2);
+}
+.flag .lvl::first-letter { text-transform: uppercase; }
+.flag .code { font-family: var(--mt-mono); font-size: var(--mt-t-ui); color: var(--mt-ink-2); overflow-wrap: anywhere; }
+.flag .msg { margin-top: 2px; font-size: var(--mt-t-body); line-height: 1.5; color: var(--mt-ink-2); }
+.flag.warn, .flag.error {
+  padding: var(--mt-s3);
+  border-radius: var(--mt-r-control);
+}
+.flag.warn { background: var(--mt-warn-bg); }
+.flag.warn::before { background: var(--mt-warn); }
+.flag.warn .lvl { color: var(--mt-warn); }
+.flag.error { background: var(--mt-bad-bg); }
+.flag.error::before { background: var(--mt-bad); }
+.flag.error .lvl { color: var(--mt-bad); }
+.flag.warn .msg, .flag.error .msg, .flag.headline .msg { color: var(--mt-ink); }
+
+.page-foot {
+  margin: var(--mt-s6) var(--mt-gutter) 0;
+  padding: var(--mt-s4) 0 var(--mt-s5);
+  border-top: 1px solid var(--mt-line);
+  font-size: var(--mt-t-meta);
+  line-height: 1.5;
+  color: var(--mt-ink-3);
+  overflow-wrap: anywhere;
+}
+.hint {
+  margin: var(--mt-s3) 0 0;
+  font-size: var(--mt-t-body);
+  line-height: 1.5;
+  color: var(--mt-ink-2);
+}
+.hint:first-child { margin-top: 0; }
+/* A warning hint is a warning status line. */
+.hint.warn {
+  display: flex;
+  align-items: baseline;
+  gap: var(--mt-s2);
+  padding: var(--mt-s2) var(--mt-s3);
+  border-radius: var(--mt-r-control);
+  background: var(--mt-warn-bg);
+  color: var(--mt-ink);
+}
+.hint.warn::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mt-warn);
+  transform: translateY(1px);
+}
+.hint[hidden] { display: none; }
+
+/* ───────────────────────── result block ───────────────────────── */
+
+/* The answer first: the growth rate and whether it can be used, read from
+   `qc.trust`. It heads the side panel beside the movie and sits under the
+   header below 900 px. Prose at body size; the number is the largest type on
+   the page after the title. */
+.result-block {
+  display: grid;
+  gap: 6px;
+  padding: var(--mt-s3) var(--mt-gutter) var(--mt-s4);
+  border-bottom: 1px solid var(--mt-line);
+  background: var(--mt-bg);
+  min-width: 0;
+}
+.result-block > * { margin: 0; min-width: 0; }
+.rb-title {
+  font-size: var(--mt-t-ui);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--mt-ink-3);
+}
+.rb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--mt-s3);
+}
+.rb-label { font-size: var(--mt-t-sub); font-weight: 600; color: var(--mt-ink); }
+.rb-body { display: grid; gap: 6px; min-width: 0; }
+.rb-body > * { margin: 0; min-width: 0; }
+.rb-body[hidden] { display: none; }
+/* Quiet, at the right end of the headline. */
+.rb-fold {
+  margin-left: auto;
+  min-height: 24px;
+  padding: 0 2px;
+  background: none;
+  border: none;
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-ui);
+  text-decoration: underline;
+  text-decoration-color: var(--mt-line-control);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  align-self: center;
+}
+.rb-fold:hover { color: var(--mt-ink); }
+.rb-value {
+  font-size: 26px;
+  font-weight: 650;
+  line-height: 1.15;
+  color: var(--mt-ink);
+  font-variant-numeric: tabular-nums;
+}
+.rb-unit { margin-left: 5px; font-size: var(--mt-t-body); font-weight: 500; color: var(--mt-ink-2); }
+.rb-status { font-size: 22px; }
+.rb-status.bad { color: var(--mt-bad); }
+.rb-status.warn { color: var(--mt-warn); }
+.rb-pill { font-size: var(--mt-t-ui); font-weight: 600; min-height: 24px; align-self: center; }
+.rb-detail, .rb-why { font-size: var(--mt-t-body); line-height: 1.45; color: var(--mt-ink); }
+.rb-line, .rb-sub { font-size: var(--mt-t-ui); line-height: 1.45; color: var(--mt-ink-2); }
+.rb-reasons {
+  padding-left: 1.2em;
+  font-size: var(--mt-t-ui);
+  line-height: 1.45;
+  color: var(--mt-ink);
+}
+.rb-reasons li + li { margin-top: 2px; }
+/* Opened on request, so each caveat wraps and reads whole. */
+.rb-notes { padding-left: 1.2em; }
+.flag-more summary {
+  cursor: pointer;
+  font-size: var(--mt-t-ui);
+  color: var(--mt-ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--mt-line-control);
+  text-underline-offset: 3px;
+}
+.flag-more summary:hover { color: var(--mt-ink); }
+/* Line 2 and line 3: short facts joined by "·", as on the gallery tiles. */
+.rb-l2 { font-size: var(--mt-t-body); color: var(--mt-ink); font-variant-numeric: tabular-nums; }
+.rb-l1, .rb-l3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
+.rb-l1 { font-size: var(--mt-t-body); color: var(--mt-ink); }
+.rb-dot { color: var(--mt-ink-3); }
+.rb-ev { color: var(--mt-ink); }
+/* A link in look: 24 px tall, the target floor. */
+.rb-link {
+  min-height: 24px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--mt-ink);
+  font: inherit;
+  font-size: var(--mt-t-ui);
+  text-decoration: underline;
+  text-decoration-color: var(--mt-line-control);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.rb-link:hover { text-decoration-color: var(--mt-ink); }
+.rb-l1 .rb-link { font-size: var(--mt-t-body); }
+/* A withheld reason: two lines, then "more". */
+.rb-clamp:not(.open) {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.result-block .rb-curated { font-size: var(--mt-t-ui); }
+/* "More" only where the block folds: below 900 px, and while Curate folds it. */
+.rb-fold { display: none; }
+.result-block.folded .rb-fold { display: inline-block; }
+@media (max-width: 900px) { .rb-fold { display: inline-block; } }
+/* ── Stats tab ─────────────────────────────────────────────────────── */
+.stats-tools {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--mt-s2);
+  padding: var(--mt-s3) var(--mt-gutter) 0;
+}
+.copy-box { margin: var(--mt-s2) var(--mt-gutter) 0; display: grid; gap: 4px; }
+.copy-box[hidden] { display: none; }
+.copy-ttl { font-size: var(--mt-t-ui); color: var(--mt-ink-2); }
+.copy-box textarea {
+  width: 100%;
+  font: 13px/1.4 var(--mt-mono);
+  color: var(--mt-ink);
+  background: var(--mt-surface-2);
+  border: 1px solid var(--mt-line-control);
+  border-radius: 6px;
+  padding: 6px 8px;
+  resize: vertical;
+}
+.sec-desc { padding-top: var(--mt-s3); }
+.st-scroll { overflow-x: auto; }
+.dstat, .evtab, .kvt {
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--mt-ink);
+}
+.dstat { width: 100%; }
+.dstat th, .dstat td, .evtab th, .evtab td, .kvt th, .kvt td {
+  padding: 4px 5px;
+  border-bottom: 1px solid var(--mt-line);
+  vertical-align: baseline;
+}
+.dstat thead th {
+  text-align: right;
+  font-weight: 600;
+  line-height: 1.25;
+  vertical-align: bottom;
+  border-bottom: 1px solid var(--mt-line-control);
+}
+.dstat thead th .st-chip { display: table; margin: 3px 0 0 auto; }
+.dstat thead td { border-bottom: 1px solid var(--mt-line-control); }
+.dstat tbody th, .evtab tbody th, .kvt th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--mt-ink-2);
+  white-space: nowrap;
+}
+.dstat td { text-align: right; white-space: nowrap; }
+.dstat tr[data-stat="n"] td { white-space: normal; line-height: 1.25; }
+.dstat th:first-child, .dstat td:first-child { padding-left: 0; }
+.dstat th:last-child, .dstat td:last-child { padding-right: 0; }
+.dstat tr[data-stat="median"] td { font-weight: 650; }
+.dstat .st-unit td, .dstat .st-unit th { color: var(--mt-ink-3); }
+.dstat th[title], .evtab th[title], .kvt th[title] { cursor: help; }
+.st-chip { font-size: var(--mt-t-ui); font-weight: 600; white-space: nowrap; }
+@media (max-height: 559px) and (min-width: 523px) {
+  .dstat th, .dstat td, .evtab th, .evtab td { padding-inline: 3px; }
+  .evtab th:first-child, .evtab td:first-child { padding-left: 0; }
+  .evtab th:last-child, .evtab td:last-child { padding-right: 0; }
+  .dstat thead th, .dstat tbody th, .dstat .st-chip,
+  .dstat tr[data-stat="n"] td { white-space: normal; overflow-wrap: anywhere; }
+}
+.st-foot { margin: var(--mt-s2) 0 0; font-size: var(--mt-t-ui); color: var(--mt-ink-2); }
+.sec-events > h2 { display: flex; align-items: center; gap: var(--mt-s2); }
+.evtab { min-width: 260px; }
+.evtab thead th { text-align: right; font-weight: 600; color: var(--mt-ink-2); border-bottom: 1px solid var(--mt-line-control); }
+.evtab td.num, .evtab td.ev-status { text-align: right; white-space: nowrap; }
+.sec-events .pt-bar, .sec-events .plot-wrap { margin-top: var(--mt-s3); }
+.kvt { width: 100%; }
+.kvt td { text-align: right; overflow-wrap: anywhere; }
+details.sec-verdict { padding: var(--mt-s4) var(--mt-gutter) 0; }
+details.sec-verdict > summary {
+  cursor: pointer;
+  font-size: var(--mt-t-ui);
+  font-weight: 600;
+  color: var(--mt-ink-2);
+}
+details.sec-verdict > summary:hover { color: var(--mt-ink); }
+details.sec-verdict .verdict { margin: var(--mt-s2) 0 0; font-size: var(--mt-t-ui); line-height: 1.5; }
+/* Expanded panel: the descriptive table on the left, Events and Run stacked
+   on the right; the flags and the verdict stay full width below. */
+@media (min-width: 901px) {
+  .body.mt-expanded #pane-summary .stats-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .body.mt-expanded #pane-summary .stats-grid > .sec-desc { grid-column: 1; grid-row: 1 / span 4; }
+  .body.mt-expanded #pane-summary .stats-grid > :not(.sec-desc) { grid-column: 2; }
+  .body.mt-expanded #pane-summary .stats-grid > .sec-desc + .sec { margin-top: 0; border-top: none; }
+}
+
+/* Beside the movie the block shares the panel's height with the tabs, so a
+   long withheld reason scrolls inside it rather than squeezing the table out. */
+.side > .result-block { max-height: 46vh; overflow-y: auto; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.result-block.old .rb-line { color: var(--mt-ink); font-size: var(--mt-t-body); }
+
+/* A plain gloss under a Summary row: a second `<dd>` that takes the row's
+   full width. The row above it drops its rule so the two read as one. */
+.kv dd.gloss {
+  grid-column: 1 / -1;
+  padding: 0 0 7px;
+  text-align: left;
+  white-space: normal;
+  color: var(--mt-ink-3);
+  font-size: var(--mt-t-ui);
+  line-height: 1.4;
+  font-variant-numeric: normal;
+}
+.kv dt:has(+ dd + dd.gloss), .kv dd:has(+ dd.gloss) { border-bottom: none; padding-bottom: 2px; }
+.kv dd.v-bad { color: var(--mt-bad); }
+.kv dd.v-warn { color: var(--mt-warn); }
+
+.verdict { margin: 0; font-size: var(--mt-t-body); line-height: 1.55; color: var(--mt-ink); }
+
+/* Flags grouped as the command line groups them. What withholds a number
+   sits on the bad fill and says so in words. */
+.flag-group {
+  margin: var(--mt-s2) 0 0;
+  font-size: var(--mt-t-sub);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--mt-ink);
+}
+.flag-group:first-child { margin-top: 0; }
+.flag.blocking, .flag.check {
+  padding: var(--mt-s3);
+  border-radius: var(--mt-r-control);
+}
+.flag.blocking { background: var(--mt-bad-bg); }
+.flag.blocking::before { background: var(--mt-bad); }
+.flag.blocking .lvl { color: var(--mt-bad); }
+.flag.blocking .msg { color: var(--mt-ink); }
+.flag.check { background: var(--mt-surface); }
+.flag-tag { font-size: var(--mt-t-ui); font-weight: 600; color: var(--mt-bad); }
+.flag-more { margin-top: var(--mt-s1); }
+.flag-more .msg { margin-top: var(--mt-s1); }
+.pane > .hint.warn { margin: var(--mt-s4) var(--mt-gutter) 0; }
+/* Only where curation is available: app.js puts `curating` on the root. */
+.curate-only { display: none; }
+#mtrack-app.curating .curate-only { display: block; }
+#mtrack-app.curating .hint.warn.curate-only { display: flex; }
+.empty {
+  padding: var(--mt-s5) var(--mt-gutter);
+  text-align: center;
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-body);
+}
+
+/* ───────────────────────── track table ───────────────────────── */
+
+.tbl-head {
+  display: flex;
+  background: var(--mt-surface);
+  border-bottom: 1px solid var(--mt-line);
+  overflow: hidden;
+}
+.tbl-scroll { overflow: auto; position: relative; min-height: 0; }
+.tbl-sizer { position: relative; width: 100%; }
+.tbl-rows { position: absolute; left: 0; right: 0; top: 0; }
+
+/* The table scrolls sideways by design and the scrollbar is one of the things
+   that says so. `scrollbar-gutter` reserves the space; `scrollbar-color` makes
+   the thumb visible against the panel. */
+.tbl-scroll { scrollbar-color: var(--mt-ink-3) var(--mt-surface); scrollbar-gutter: stable; }
+
+.th, .td {
+  flex: none;
+  padding: 0 var(--mt-s2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+}
+/* Two lines: quantity, then unit. Widths come from `table.js fitColumns`,
+   which measures this exact text and the widest value in each column. */
+.th {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 1px;
+  height: 68px;
+  padding-bottom: 8px;
+  font-size: var(--mt-t-ui);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--mt-ink-2);
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  transition: background-color 120ms ease-out;
+}
+.th:hover { color: var(--mt-ink); background: var(--mt-surface-2); }
+.th[aria-sort="ascending"], .th[aria-sort="descending"] { color: var(--mt-ink); }
+.th .u { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A long name ("path length", "displacement") wraps onto a second line above
+   its unit rather than widening the column. */
+.th .th-l {
+  white-space: normal;
+  overflow-wrap: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.th:focus-visible { outline-offset: -2px; }
+/* Units are never uppercased and never abbreviated: `µm/min` shortened is not a
+   unit, and `text-transform: uppercase` would make it `ΜM/MIN`. */
+.th .u {
+  min-height: 17px;
+  color: var(--mt-ink-3);
+  font-weight: 400;
+}
+.th .arw { margin-left: 3px; font-size: var(--mt-t-meta); }
+/* This column mixes measured values with ones computed from track points. */
+.th .dv-col { margin-left: 3px; color: var(--mt-warn); }
+.th.id-head { text-align: left; }
+
+/* Identity columns (verdict and track id) hold their place while the
+   measurements scroll under them. A sticky cell paints over what passes behind
+   it, so each one carries its row's fill. The fill has to cover the whole row
+   height: an unreviewed verdict cell is empty, and an empty flex item centred
+   in the row is 0 px tall, so without the stretch the scrolled cells show
+   through it. */
+.th.pin, .tr .td.pin { position: sticky; z-index: 2; }
+.tr .td.pin { align-self: stretch; }
+.th.pin { background: var(--mt-surface); }
+.th.pin:hover { background: var(--mt-surface-2); }
+.tr .td.pin { background: var(--mt-bg); }
+.tr:hover .td.pin { background: var(--mt-surface); }
+.tr.sel .td.pin { background: var(--mt-surface-2); }
+.th.pin-edge, .tr .td.pin-edge { box-shadow: 1px 0 0 var(--mt-line); }
+/* Stands in for the rows' vertical-scrollbar gutter; width set in `table.js`. */
+.tbl-gutter { flex: none; align-self: stretch; }
+
+/* ── the sideways-scroll affordance ──
+   A solid edge over the cut column, so a value clipped to "2." does not read as
+   a finished number, and a button carrying the count of columns past the edge.
+   Both are hidden when nothing is hidden. */
+.tbl-veil {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  pointer-events: none;
+  z-index: 2;
+  background: var(--mt-bg);
+}
+.tbl-veil.right { right: 0; box-shadow: -1px 0 0 var(--mt-line); }
+.tbl-veil.left { left: 0; box-shadow: 1px 0 0 var(--mt-line); }
+.tbl-veil[hidden] { display: none; }
+
+
+.tr {
+  display: flex;
+  align-items: center;
+  /* Must equal `ROW_H` in table.js; see the note there. */
+  height: 36px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--mt-line);
+  transition: background-color 120ms ease-out;
+}
+.tr:hover { background: var(--mt-surface); }
+.tr.sel { background: var(--mt-surface-2); }
+/* Track rows are actions as well as grid rows: Enter and Space select them.
+   The focus ring is inset so the virtualised scroller does not clip it. */
+/* A focused row shows fill only, as a picked one does. */
+.tr:focus-visible {
+  outline: none;
+  background: var(--mt-surface-2);
+}
+/* Forced-colours mode suppresses author box shadows, including the inset focus
+   ring above, so the row draws a system-colour outline inward instead. */
+@media (forced-colors: active) {
+  .tr:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+}
+.tr .td {
+  position: relative;
+  line-height: 35px;
+  font-size: var(--mt-t-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--mt-ink);
+}
+.tr.sel .td.id { font-weight: 650; }
+/* Track identity: a 10 px dot in the track's colour before its id. */
+.tr .td.id { text-align: left; }
+.tr .td.id .dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: var(--mt-s2);
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+/* A marked track: its dot gets an ink ring and its id is bold. */
+.tr.marked .td.id { font-weight: 650; }
+.tr.marked .td.id .dot { box-shadow: 0 0 0 2px var(--mt-bg), 0 0 0 3.5px var(--mt-ink); }
+/* The dagger for a value the viewer worked out from a track's own points. Out
+   of flow, in the cell's right padding, so the number keeps its alignment. */
+.tr .td .dv {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: var(--mt-t-meta);
+  color: var(--mt-warn);
+  pointer-events: none;
+}
+/* Single unlinked points: present, countable, but not trajectories. */
+.tr.stub .td { color: var(--mt-ink-3); font-style: italic; }
+.tr.stub .td.id .dot { opacity: 0.45; }
+
+/* Curation verdicts. The glyph carries the verdict and the cell has an
+   accessible name; the colour repeats it. A rejected row is struck through and
+   dimmed by colour, not removed: a rejection is reversible and the evidence for
+   it stays on screen. */
+.tr .td.status { text-align: center; font-weight: 600; }
+.tr .td.status.ok { color: var(--mt-ok); }
+.tr .td.status.bad { color: var(--mt-bad); }
+.tr .td.status.pending { color: var(--mt-warn); }
+.tr.rejected .td { color: var(--mt-ink-3); text-decoration: line-through; }
+.tr.rejected .td.status { text-decoration: none; color: var(--mt-bad); }
+.tr.rejected .td.id .dot { opacity: 0.35; }
+
+/* ──────────────────────── handoff ──────────────────────── */
+
+/* The way out when a download cannot be delivered or confirmed; see
+   util.js `downloadSupport`. It opens where the save was asked for: under the
+   Export tab's row, or as the last line of the curation bar (app.js
+   `placeHandoff`); otherwise at the bottom of the shell. Hidden, it takes no
+   room anywhere. */
+.handoff {
+  padding: var(--mt-s3) var(--mt-gutter);
+  background: var(--mt-bg);
+  border-top: 1px solid var(--mt-line);
+}
+.handoff[hidden] { display: none; }
+.stage-box > .handoff {
+  position: absolute;
+  inset: 8px 8px auto;
+  z-index: 8;
+  max-height: calc(100% - 16px);
+  overflow: auto;
+  border-radius: var(--mt-r-card);
+  box-shadow: var(--mt-shadow-pop);
+}
+.pane > .handoff { margin-top: var(--mt-s2); }
+.handoff + .sec { margin-top: var(--mt-s2); border-top: 1px solid var(--mt-line); }
+.handoff-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-s2);
+  padding-bottom: var(--mt-s2);
+}
+.handoff-title { flex: 1 1 auto; min-width: 0; }
+.handoff-title.status-line { overflow-wrap: anywhere; }
+.handoff-text {
+  display: block;
+  width: 100%;
+  height: 9em;
+  resize: vertical;
+  padding: var(--mt-s2) var(--mt-s3);
+  font-family: var(--mt-mono);
+  font-size: var(--mt-t-meta);
+  line-height: 1.4;
+  color: var(--mt-ink);
+  background: var(--mt-surface);
+  border: 1px solid var(--mt-line-control);
+  border-radius: var(--mt-r-control);
+  white-space: pre;
+}
+
+/* ─────────────────── the status line's sentence ──────────────── */
+
+/* The sentence takes whatever room it has and wraps to two lines:
+   these messages carry the merge warnings and the snap distances, and a
+   truncated warning is a warning nobody read. */
+.curate-say {
+  order: 10;
+  flex: 1 1 100%;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--mt-s2);
+  font-size: var(--mt-t-ui);
+  line-height: 1.4;
+  color: var(--mt-ink);
+}
+.curate-say .say-text {
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.curate-say:has(.say-text:empty) { display: none; }
+.curate-say.warn, .curate-say.err {
+  padding: 6px var(--mt-s3);
+  border-radius: var(--mt-r-control);
+}
+.curate-say.warn { background: var(--mt-warn-bg); }
+.curate-say.err { background: var(--mt-bad-bg); }
+
+/* ─────────────────────── assistant review ───────────────── */
+
+/* Shown whenever an assistant wrote operations, in or out of Curate mode, on
+   the warning fill while any decision waits for a person. */
+.review-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mt-s2) var(--mt-s4);
+  margin: var(--mt-s2) var(--mt-gutter) 0;
+  padding: var(--mt-s2) var(--mt-s3);
+  border-radius: var(--mt-r-control);
+  background: var(--mt-warn-bg);
+  font-size: var(--mt-t-ui);
+  color: var(--mt-ink);
+}
+.review-strip[hidden] { display: none; }
+.review-strip.settled { background: transparent; padding-left: 0; padding-right: 0; }
+.review-strip .rv-text {
+  position: relative;
+  flex: 1 1 20rem;
+  min-width: 0;
+  padding-left: 18px;
+  line-height: 1.45;
+}
+.review-strip .rv-text::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.42em;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mt-warn);
+}
+.review-strip .rv-current { color: var(--mt-ink-2); }
+.review-strip .rv-actions[hidden] { display: none; }
+.review-strip .rv-actions { display: flex; flex-wrap: wrap; gap: var(--mt-s2); }
+
+/* ───────────────────────── plots ───────────────────────── */
+
+.plot { width: 100%; display: block; }
+.plot-wrap { margin-top: var(--mt-s1); }
+.plot-cap {
+  margin-top: var(--mt-s2);
+  font-size: var(--mt-t-ui);
+  line-height: 1.45;
+  color: var(--mt-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Series key for an overlaid plot. The swatch is the mark as drawn, solid for a
+   filled series and hollow for an outlined one, so the growth/shrink reading
+   never rests on telling green from vermillion. */
+.plot-key { margin-top: var(--mt-s2); display: grid; gap: var(--mt-s1); }
+.plot-key-row { display: flex; align-items: baseline; gap: var(--mt-s2); font-size: var(--mt-t-ui); }
+.plot-key .sw {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  align-self: center;
+}
+.plot-key .sw.hollow { background: none; border: 1.5px solid currentColor; }
+.plot-key-name { min-width: 7.5rem; color: var(--mt-ink); }
+.plot-key-val { color: var(--mt-ink-2); font-variant-numeric: tabular-nums; }
+
+/* ───────────────────────── errors ───────────────────────── */
+
+.fatal {
+  max-width: 36rem;
+  margin: var(--mt-s5) auto;
+  padding: var(--mt-s4) var(--mt-s5);
+  background: var(--mt-bad-bg);
+  border-radius: var(--mt-r-card);
+}
+.fatal:focus { outline: none; }
+.fatal h2 { margin: 0 0 var(--mt-s2); font-size: var(--mt-t-section); font-weight: 650; color: var(--mt-ink); }
+.fatal p { margin: 0 0 var(--mt-s3); color: var(--mt-ink); font-size: var(--mt-t-body); }
+.fatal pre {
+  margin: 0;
+  padding: var(--mt-s2) var(--mt-s3);
+  background: var(--mt-bg);
+  border-radius: var(--mt-r-control);
+  font-family: var(--mt-mono);
+  font-size: var(--mt-t-meta);
+  color: var(--mt-ink-2);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--mt-line-control); border-radius: 5px; border: 2px solid var(--mt-bg); }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .tab, .tr, .th, .scope-opt, .xdetails summary::before { transition: none; }
+}
+
+/* Resting state of the host-driven MCP App page, before a tracking result
+   arrives. Visually quiet on purpose: this is not a failure. */
+.idle {
+  max-width: 34rem;
+  margin: 12vh auto 0;
+  padding: var(--mt-s5);
+  text-align: center;
+  color: var(--mt-ink-2);
+}
+.idle h2 {
+  margin: 0 0 var(--mt-s2);
+  font-size: var(--mt-t-section);
+  font-weight: 650;
+  color: var(--mt-ink);
+}
+.idle p { margin: 0; font-size: var(--mt-t-body); line-height: 1.5; }
+
+/* Host bridge status (chunked transfer, integrity checks). Lives outside the
+   mounted tree so a bundle swap does not erase it mid-transfer. */
+.host-status {
+  position: fixed;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 20;
+  max-width: min(90vw, 34rem);
+  padding: 6px var(--mt-s3);
+  border-radius: var(--mt-r-pill);
+  background: var(--mt-surface);
+  color: var(--mt-ink);
+  font-size: var(--mt-t-meta);
+  text-align: center;
+  pointer-events: none;
+}
+
+
+/* ───────────────────────── export tab ───────────────────────── */
+
+.export-head .hint { margin: 0 0 var(--mt-s4); }
+.export-head > .hint:not(.warn) { font-size: var(--mt-t-body); }
+/* Tracks to include: one of three, as a segmented control. The radios stay in
+   the page (keyboard and assistive tech use them) and the label is the segment. */
+.scope { margin: 0; padding: 0; border: none; min-width: 0; }
+.scope legend {
+  margin: 0 0 var(--mt-s2);
+  padding: 0;
+  font-size: var(--mt-t-ui);
+  font-weight: 600;
+  color: var(--mt-ink-2);
+}
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  max-width: 100%;
+  padding: 2px;
+  border-radius: var(--mt-r-control);
+  background: var(--mt-surface);
+}
+.scope-opt {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--mt-s3);
+  border-radius: 6px;
+  font-size: var(--mt-t-ui);
+  color: var(--mt-ink-2);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease-out;
+}
+.scope-opt input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.scope-opt:has(input:checked) {
+  background: var(--mt-bg);
+  box-shadow: var(--mt-shadow-thumb);
+  color: var(--mt-ink);
+  font-weight: 600;
+}
+.scope-opt:has(input:focus-visible) { outline: 2px solid var(--mt-focus); outline-offset: 2px; }
+.scope-opt b { font-weight: inherit; color: inherit; font-variant-numeric: tabular-nums; }
+.export-say {
+  display: flex;
+  align-items: baseline;
+  gap: var(--mt-s2);
+  margin-top: var(--mt-s3);
+  font-size: var(--mt-t-ui);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.export-say::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mt-ink-3);
+  transform: translateY(1px);
+}
+.export-say.warn, .export-say.err { padding: var(--mt-s2) var(--mt-s3); border-radius: var(--mt-r-control); }
+.export-say.warn { background: var(--mt-warn-bg); }
+.export-say.err { background: var(--mt-bad-bg); }
+/* One line is held open before the first save, so the message that appears
+   does not push the card just clicked down under the pointer. */
+.export-say { min-height: calc(1.45em + 2 * var(--mt-s2)); align-items: center; }
+.export-say:empty { visibility: hidden; }
+.xrow h3 {
+  margin: 0;
+  font-size: var(--mt-t-sub);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--mt-ink);
+}
+.xhead { display: flex; align-items: center; gap: var(--mt-s2); }
+.xfmt {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 var(--mt-s2);
+  border-radius: var(--mt-r-pill);
+  background: var(--mt-surface);
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-meta);
+}
+.xhead .btn { margin-left: auto; min-width: 72px; }
+.xwhat {
+  margin: var(--mt-s2) 0 var(--mt-s2);
+  font-size: var(--mt-t-body);
+  line-height: 1.5;
+  color: var(--mt-ink-2);
+}
+.xmeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--mt-s3);
+  font-size: var(--mt-t-ui);
+  color: var(--mt-ink-2);
+}
+.xname { color: var(--mt-ink); overflow-wrap: anywhere; }
+.xnote { margin-top: var(--mt-s2); }
+.xnote[hidden] { display: none; }
+/* Disclosure: a 14 px heading line with a chevron, no box. */
+.xdetails { margin-top: var(--mt-s3); }
+.xdetails summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  font-size: var(--mt-t-ui);
+  font-weight: 600;
+  color: var(--mt-ink);
+  cursor: pointer;
+}
+.xdetails summary::-webkit-details-marker { display: none; }
+.xdetails summary::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 4px 0 1px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 120ms ease-out;
+}
+.xdetails[open] summary::before { transform: rotate(45deg); margin: 0 3px 3px 2px; }
+.xcols {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--mt-s1) var(--mt-s3);
+  margin: var(--mt-s2) 0 0;
+  font-size: var(--mt-t-ui);
+}
+.xcols dt { color: var(--mt-ink); }
+.xcols dd { margin: 0; color: var(--mt-ink-2); }
+.xunit { color: var(--mt-ink); }
+.xunit.blank { color: var(--mt-warn); }
+.xunit.blank::after { content: ' (blank here)'; }
+
+/* ───────────────────────── status glyphs ───────────────────────── */
+
+/* ✓ ok, ▲ warn, ✕ bad; a 10 px dot only for neutral information. One rule set
+   for every place a status leads a sentence, so the glyphs cannot drift. */
+.status-line.ok::before, .status-line.warn::before, .status-line.bad::before,
+.hint.warn::before,
+.flag.warn::before, .flag.error::before,
+.review-strip .rv-text::before,
+.curate-say.warn::before, .curate-say.err::before,
+.export-say.warn::before, .export-say.err::before {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  font-size: var(--mt-t-meta);
+  font-weight: 700;
+  line-height: inherit;
+  transform: none;
+}
+.status-line.ok::before,
+.review-strip.settled .rv-text::before { content: '✓'; color: var(--mt-ok); }
+.status-line.warn::before,
+.hint.warn::before,
+.flag.warn::before,
+.review-strip .rv-text::before,
+.curate-say.warn::before,
+.export-say.warn::before { content: '▲'; color: var(--mt-warn); }
+.status-line.bad::before,
+.flag.error::before,
+.curate-say.err::before,
+.export-say.err::before { content: '✕'; color: var(--mt-bad); }
+.flag.warn::before, .flag.error::before { margin-top: 1px; }
+.review-strip .rv-text::before { top: 0; }
+
+/* plots and expand */
+
+/* The plots share the pane in a grid: one column at the side panel's usual
+   width, two once Expand gives them room. Every section keeps the hairline
+   above its heading; the first row's is pulled under the tab bar's own rule. */
+.plots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  margin-top: -1px;
+}
+.plots-grid > .sec {
+  min-width: 0;
+  margin-top: 0;
+  border-top: 1px solid var(--mt-line);
+}
+.plots-grid .plot-wrap { min-width: 0; }
+/* The series names are short and the axis repeats them, so the numbers
+   follow the name instead of waiting at a fixed column. */
+.plots-grid .plot-key-name { min-width: 0; }
+.plots-grid .plot-key-row { flex-wrap: wrap; column-gap: var(--mt-s2); }
+.plot-inline-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--mt-s2);
+}
+.plot-inline-key .sw {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.plot-inline-key .sw.hollow { background: none; border: 1.5px solid currentColor; }
+.plot-inline-key .sw + span { margin-right: var(--mt-s1); }
+
+/* Expand sits at the right end of the tab bar, on the row's rule. At 1280 px
+   it shares the second row with the table's column buttons, where the word
+   fits beside the arrow. */
+.tabbar > .expand-btn {
+  appearance: none;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 0 auto;
+  padding: 0 10px;
+  min-width: 36px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--mt-line);
+  border-radius: 0;
+  color: var(--mt-ink-2);
+  font: inherit;
+  font-size: var(--mt-t-meta);
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tabbar > .expand-btn .ico { flex: none; font-size: 16px; line-height: 1; }
+.tabbar > .expand-btn:hover { color: var(--mt-ink); }
+.tabbar > .expand-btn[aria-pressed="true"] { color: var(--mt-ink); font-weight: 600; }
+.tabbar > .expand-btn:focus-visible { outline: 2px solid var(--mt-focus); outline-offset: -3px; }
+
+/* Expanded: the panel takes three fifths of the window and the movie the
+   rest. `:not(.collapsed)` so hiding the panel still hides it. */
+@media (min-width: 901px) {
+  .body.mt-expanded:not(.collapsed) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+/* Below 900 px the panel is already full width under the movie. */
+@media (max-width: 900px) {
+  .tabbar > .expand-btn { display: none; }
+}
+
+/* ══════════ Drawing tools, marks, the note box, the Fiji menu
+   (tools.js, marks.js). The tools sit in the shell's strip (`data-mt-tools`),
+   or its rail in a short panel; the Fiji items in its Fiji popover. ══ */
+
+.stage canvas.marks { pointer-events: none; }
+.stage.tool-point, .stage.tool-line, .stage.tool-area { cursor: crosshair; }
+.stage.space-pan { cursor: grab; }
+.stage.space-pan.dragging { cursor: grabbing; }
+
+/* The tools: icons, one pressed. Pressed is a fill and a heavier line. They
+   are the strip's height; in the rail they stack. */
+.mt-toolset { display: flex; align-items: center; gap: 2px; }
+@media (max-height: 559px) {
+  .mt-toolset { flex-direction: column; }
+}
+.mt-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.btn.mt-tool {
+  width: 34px;
+  min-height: 32px;
+  height: 32px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--mt-ink-2);
+}
+.btn.mt-tool:hover { background: var(--mt-surface); color: var(--mt-ink); }
+#mtrack-app .btn.mt-tool[aria-pressed="true"],
+#mtrack-app .btn.mt-tool[aria-pressed="true"]:hover {
+  background: var(--mt-surface-2);
+  border-color: var(--mt-surface-2);
+  color: var(--mt-ink);
+}
+.btn.mt-tool[aria-pressed="true"] .mt-icon { stroke-width: 2.3; }
+.btn.mt-tool:disabled, .btn.mt-tool:disabled:hover { border-color: transparent; }
+.mt-hint {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 var(--mt-s2);
+  font-size: var(--mt-t-meta);
+  line-height: 1.3;
+  color: var(--mt-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.btn.mt-copy-chat .mt-icon { stroke-width: 1.8; }
+.btn.mt-fiji { gap: 4px; padding: 0 10px; }
+.mt-caret { font-size: 12px; line-height: 1; color: var(--mt-ink-2); }
+/* Narrow panels: the copy button keeps its icon and its tooltip. */
+@media (max-width: 619px) {
+  .btn.mt-copy-chat { width: 36px; padding: 0; }
+  .btn.mt-copy-chat .mt-label { display: none; }
+  .mt-hint { display: none; }
+}
+
+/* The Fiji menu. */
+.mt-menu-wrap { position: relative; }
+.mt-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 40;
+  width: min(340px, calc(100vw - 32px));
+  padding: 6px;
+  background: var(--mt-bg);
+  border: 1px solid var(--mt-line);
+  border-radius: var(--mt-r-card);
+  box-shadow: var(--mt-shadow-pop);
+}
+.mt-menu[hidden] { display: none; }
+.mt-menu-item {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--mt-r-control);
+  background: transparent;
+  color: var(--mt-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mt-menu-item:hover, .mt-menu-item:focus-visible { background: var(--mt-surface); }
+.mt-menu-main { font-size: var(--mt-t-ui); font-weight: 600; }
+.mt-menu-sub { font-size: var(--mt-t-meta); color: var(--mt-ink-2); line-height: 1.35; }
+.mt-menu-foot {
+  margin: 4px 0 0;
+  padding: 8px 10px 4px;
+  border-top: 1px solid var(--mt-line);
+  font-size: var(--mt-t-meta);
+  color: var(--mt-ink-3);
+}
+
+/* The note box beside the picked mark, on the image. */
+.mt-card {
+  position: absolute;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: 316px;
+  max-width: calc(100% - 16px);
+  padding: 8px 10px 10px;
+  box-sizing: border-box;
+  background: var(--mt-bg);
+  color: var(--mt-ink);
+  border-radius: var(--mt-r-card);
+  box-shadow: var(--mt-shadow-pop);
+  cursor: default;
+  overflow: auto;
+}
+.mt-card[hidden] { display: none; }
+.mt-card-head { display: flex; align-items: center; gap: 6px; }
+.mt-card-ttl {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--mt-t-ui);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.mt-note {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--mt-line-control);
+  border-radius: var(--mt-r-control);
+  background: var(--mt-bg);
+  color: var(--mt-ink);
+  font: inherit;
+  font-size: var(--mt-t-ui);
+}
+.mt-card-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; }
+.mt-card-row[hidden], .mt-card-facts[hidden] { display: none; }
+.mt-card-gap { flex: 1 1 auto; }
+.mt-card-facts { margin: 0; font-size: var(--mt-t-ui); line-height: 1.35; color: var(--mt-ink-2); }
+.mt-card-growth { display: block; }
+.mt-card-rate { color: var(--mt-ink); }
+.mt-card .btn { min-height: 32px; padding: 0 10px; flex: 0 0 auto; }
+.mt-card .btn.mt-card-x { width: 32px; padding: 0; font-size: 18px; }
+/* A fixed width, so its tick does not move the buttons beside it. */
+.mt-card .btn.tog { width: 122px; padding: 0 8px; }
+.mt-card .btn[hidden] { display: none; }
+.mt-card[data-narrow="true"] { padding-inline: 6px; }
+.mt-card[data-narrow="true"] .mt-card-row { gap: 4px; flex-wrap: wrap; justify-content: space-between; }
+.mt-card[data-narrow="true"] .mt-card-gap { display: none; }
+.mt-card[data-narrow="true"] .btn { padding-inline: 4px; }
+.mt-card[data-narrow="true"] .mt-card-copy { margin-left: auto; }
+.mt-card[data-narrow="true"] .mt-card-scope .btn { width: 100%; }
+@media (max-height: 559px) {
+  .mt-card { width: 246px; gap: 6px; }
+}
+
+/* The text to copy by hand, where the clipboard is refused. */
+.mt-copybox {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  z-index: 8;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  background: var(--mt-bg);
+  color: var(--mt-ink);
+  border-radius: var(--mt-r-card);
+  box-shadow: var(--mt-shadow-pop);
+  cursor: default;
+}
+.mt-copybox[hidden] { display: none; }
+.mt-copybox-ttl { margin: 0; font-size: var(--mt-t-ui); font-weight: 600; }
+.mt-copybox-text, .mt-paste-text {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 96px;
+  padding: 8px;
+  border: 1px solid var(--mt-line-control);
+  border-radius: var(--mt-r-control);
+  background: var(--mt-bg);
+  color: var(--mt-ink);
+  font: 13px/1.45 var(--mt-mono);
+  resize: vertical;
+}
+.mt-copybox-row, .mt-paste-row { display: flex; gap: 6px; }
+.mt-copy-scratch { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; }
+
+/* The Marks panel. */
+.mt-marks-panel { display: grid; gap: 10px; padding: var(--mt-s3) var(--mt-gutter); }
+.mt-marks-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.mt-paste { display: grid; gap: 6px; }
+.mt-paste[hidden], .mt-marks-panel [hidden] { display: none; }
+.mt-paste-msg, .mt-marks-msg { margin: 0; font-size: var(--mt-t-meta); color: var(--mt-ink-2); }
+.mt-paste-msg.bad { color: var(--mt-bad); }
+.mt-marks-empty { margin: 0; font-size: var(--mt-t-ui); color: var(--mt-ink-2); }
+.mt-marks-head, .mt-mark-row {
+  display: grid;
+  grid-template-columns: 2.8em 5.6em 3.2em minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+}
+.mt-marks-head {
+  padding: 0 8px;
+  font-size: var(--mt-t-meta);
+  font-weight: 600;
+  color: var(--mt-ink-3);
+}
+.mt-mark-list { margin: -6px 0 0; padding: 0; list-style: none; }
+.mt-mark-row {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-bottom: 1px solid var(--mt-line);
+  background: transparent;
+  color: var(--mt-ink);
+  font: inherit;
+  font-size: var(--mt-t-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.mt-mark-row:hover { background: var(--mt-surface); }
+.mt-mark-row[aria-pressed="true"] { background: var(--mt-surface-2); font-weight: 600; }
+.mt-c-frame { text-align: right; font-variant-numeric: tabular-nums; }
+.mt-c-note { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--mt-ink-2); }
+.mt-mark-row[aria-pressed="true"] .mt-c-note { color: var(--mt-ink); }
+/* ══════════ end of lane marks ══════════ */
+
+/* A rail shorter than its nine buttons (a warning line and the assistant's
+   review above a short image): the buttons shrink rather than run off the
+   panel. */
+@container rail (max-height: 329px) {
+  .toolstrip .tgroup .btn, .toolstrip .tool-mount .btn { height: 26px; min-height: 26px; }
+  .toolstrip .tgroup, .toolstrip .tool-mount { gap: 2px; }
+}

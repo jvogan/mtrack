@@ -1,0 +1,1379 @@
+{
+ "schema": "mtrack.result.v1",
+ "mtrack_version": "0.1.1",
+ "generated_at": "2026-08-02T00:00:00Z",
+ "source": {
+  "filename": null,
+  "path": null,
+  "sha256": null,
+  "n_frames": 12,
+  "height_px": 160,
+  "width_px": 160,
+  "dtype": "uint16",
+  "channel": 0,
+  "z_reduction": null,
+  "axes_override": null,
+  "raw_axes": null,
+  "effective_axes": null,
+  "axis_interpretation_source": null,
+  "pixel_size_um": 0.107,
+  "frame_interval_s": 2.0,
+  "calibration_source": "metadata",
+  "pixel_size_calibration_source": "metadata",
+  "frame_interval_calibration_source": "metadata"
+ },
+ "params": {
+  "measurement_contract": {
+   "marker_mode": "comet",
+   "detector_method": "dog",
+   "coordinate_source": "centroid",
+   "coordinate_source_used": "centroid",
+   "projection": "pca",
+   "orientation_source": "net_displacement",
+   "growth_direction_yx": null,
+   "dynamics_status": "measured"
+  },
+  "load": {
+   "source": "in-memory Movie",
+   "channel": 0,
+   "frame_range": null,
+   "source_n_frames": 12,
+   "source_frame_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "z_reduction": null,
+   "axes_override": null,
+   "pixel_size_um": 0.107,
+   "frame_interval_s": 2.0,
+   "calibration_source": "metadata",
+   "frame_interval_verification": null
+  },
+  "preprocess": {
+   "drift_report": {
+    "estimable": true,
+    "confidence": 1.0,
+    "n_pairs": 11,
+    "n_rejected_phasediff": 0,
+    "n_rejected_magnitude": 0,
+    "median_phasediff_rad": 1e-06,
+    "rejected_pair_indices": [],
+    "cumulative_shift_yx_px": [
+     [
+      -0.0,
+      -0.0
+     ],
+     [
+      0.08,
+      -0.22
+     ],
+     [
+      0.08,
+      -0.44
+     ],
+     [
+      0.2,
+      -0.36
+     ],
+     [
+      0.31,
+      -0.34
+     ],
+     [
+      0.36,
+      -0.27
+     ],
+     [
+      0.37,
+      -0.3
+     ],
+     [
+      0.49,
+      -0.23
+     ],
+     [
+      0.67,
+      -0.3
+     ],
+     [
+      0.67,
+      -0.2
+     ],
+     [
+      0.94,
+      -0.15
+     ],
+     [
+      1.09,
+      -0.11
+     ]
+    ],
+    "reference": "previous",
+    "source": "movie",
+    "max_drift_px_per_frame": 2.0,
+    "max_phasediff_rad": 0.5,
+    "reason": "",
+    "n_rejected_featureless": 0
+   },
+   "drift_estimable": true,
+   "drift_confidence": 1.0,
+   "drift_px_per_frame": [
+    0.099091,
+    -0.01
+   ],
+   "drift_total_px": [
+    1.09,
+    -0.11
+   ],
+   "drift": {
+    "applied": false,
+    "estimable": true
+   },
+   "bleach": {
+    "method": "none",
+    "reference": "first"
+   },
+   "background": {
+    "method": "gaussian",
+    "radius_px": 15.0,
+    "clip_negative": false
+   },
+   "denoise": {
+    "method": "none",
+    "sigma_px": 1.0
+   }
+  },
+  "detect_suggestion": {
+   "method": "dog",
+   "sigma_px": 1.262,
+   "threshold_snr": 4.6,
+   "min_separation_px": 2.5,
+   "edge_margin_px": 2.5,
+   "noise_response": 1.104471,
+   "noise_response_measurable": true,
+   "noise_raw": 9.313647,
+   "null_peak_snr": 4.004,
+   "threshold_source": "null_floor",
+   "threshold_knee": null,
+   "threshold_floor": 4.6,
+   "knee_found": true,
+   "plausible_range": [
+    4.6,
+    6.9
+   ],
+   "knee_sweep": {},
+   "n_peaks_measured": 39,
+   "sigma_px_per_frame": [
+    1.328,
+    1.272,
+    1.159,
+    1.283,
+    1.181,
+    1.252,
+    1.163,
+    1.393,
+    1.231,
+    1.34
+   ],
+   "detections_per_frame_by_snr": {
+    "3": 23.5,
+    "3.1": 18.0,
+    "4": 5.0,
+    "4.6": 4.0,
+    "5": 4.0,
+    "6": 4.0,
+    "6.9": 4.0,
+    "8": 4.0,
+    "10": 4.0
+   },
+   "detections_per_frame_at_threshold": 4.0,
+   "detection_count_log_slope": 1.88,
+   "detection_count_log_slope_bracket_snr": [
+    3.1,
+    6.9
+   ],
+   "detection_count_log_slope_bracket_detections_per_frame": [
+    18.0,
+    4.0
+   ],
+   "n_frames_sampled": 10,
+   "note": "Spot size measured at 39 peaks across 10 frames: sigma ~= 1.26 px (~0.318 um FWHM at the current pixel size of 0.107 um). A noise-only peak for method='dog' reaches 4.0 response-sigmas at this frame size, giving a floor of 4.6; the detection-count curve was not used to choose, because on real movies its sparse tail ties and reads as a plateau; the floor keeps noise-only detections to about one per frame or fewer if the noise is white. threshold_snr=4.6 was chosen (from the null_floor); it gives ~4 detections/frame. Moving the threshold from 3.1 to 6.9 takes the count from ~18 to ~4 detections/frame, a log-log slope of 1.88: every factor of 1.5 in threshold changes the detection count by 2.1x. A count that moves faster than the threshold does is set by the threshold rather than by the data, so check the overlay against what you can see. Raise it if the overlay shows detections in empty background, lower it if dim comets are being missed."
+  },
+  "detect": {
+   "method": "dog",
+   "elongation": 3.0,
+   "n_orientations": 12,
+   "sigma_px": 1.262,
+   "threshold_snr": 4.6,
+   "min_separation_px": 2.5,
+   "edge_margin_px": 2.5,
+   "threshold_snr_source": "suggested",
+   "n_detections": 47,
+   "threshold_provenance": {
+    "method": "dog",
+    "threshold_snr": 4.6,
+    "threshold_abs": null,
+    "noise_estimator": "mad",
+    "n_frames": 12,
+    "n_frames_without_measurable_noise": 0,
+    "frames_without_measurable_noise": [],
+    "tied_response_fraction": null,
+    "threshold_snr_applied_to_all_frames": true,
+    "measurement_provenance": {
+     "detection_image_stage": "analysis_preprocessed",
+     "photometry_image_stage": "analysis_preprocessed",
+     "profile_measurement_image_stage": null,
+     "localisation_support_radius_px": 3,
+     "photometry_support_radius_px": 5,
+     "tip_profile_reach_px": null,
+     "detections_with_incomplete_localisation_support": [],
+     "detections_with_incomplete_photometry_support": [
+      25,
+      35
+     ],
+     "detections_with_incomplete_tip_profile_support": [],
+     "photometry_support_complete_for_all_detections": false,
+     "detections_with_unmeasurable_background_noise": [],
+     "tip_profile_support_complete_for_all_detections": null,
+     "incomplete_support_policy": "measurement_null_detection_retained"
+    }
+   },
+   "noise_by_brightness": {
+    "method": "persistence_against_time_shuffled_pairs",
+    "radius_px": 10.7,
+    "strata": {
+     "dark": {
+      "area_fraction": 0.9527,
+      "marks_per_frame": 1.64,
+      "n_marks": 18,
+      "persist_share": 0.6667,
+      "persist_share_shuffled": 0.0,
+      "noise_share_at_most": 0.3333
+     },
+     "dim": {
+      "area_fraction": 0.0237,
+      "marks_per_frame": 0.82,
+      "n_marks": 9,
+      "persist_share": 0.8889,
+      "persist_share_shuffled": 0.0,
+      "noise_share_at_most": 0.1111
+     },
+     "bright": {
+      "area_fraction": 0.0236,
+      "marks_per_frame": 1.55,
+      "n_marks": 17,
+      "persist_share": 0.9412,
+      "persist_share_shuffled": 0.1176,
+      "noise_share_at_most": 0.0667
+     }
+    }
+   }
+  },
+  "link": {
+   "method": "lap_motion",
+   "max_gap_frames": 2,
+   "velocity_alpha": 0.5,
+   "angle_penalty": 1.0,
+   "alt_cost_factor": 0.6,
+   "gate_source": "nearest_neighbour_percentile",
+   "gate_diagnostics": {
+    "source": "nearest_neighbour_percentile",
+    "percentile": 50.0,
+    "safety": 2.5,
+    "nn_displacement_p50_px": 4.279886,
+    "nn_displacement_p95_px": 44.623592,
+    "median_within_frame_spacing_px": 47.22817,
+    "unclamped_px": 10.699714,
+    "physical_limit_px": 18.691589,
+    "max_speed_um_min": 60.0,
+    "physical_calibration_available": true,
+    "value_px": 10.699714,
+    "n_samples": 44,
+    "implied_max_speed_um_min": 34.346083
+   },
+   "max_distance_px": 10.699714,
+   "linking_distance_px": 10.699714,
+   "physical_calibration_available": true,
+   "max_distance_um": 1.144869,
+   "linking_distance_um": 1.144869,
+   "implied_max_speed_um_min": 34.346083,
+   "n_segments_before_gap_closing": 11,
+   "gap_max_speed_um_min": 60.0,
+   "gap_max_speed_px_per_frame": 18.691589,
+   "gap_speed_cap_px_per_frame": 18.691589,
+   "gap_speed_cap_um_min": 60.0,
+   "gap_speed_cap_source": "gap_max_speed_um_min",
+   "gap_max_angle_rad": 0.523599,
+   "gap_cost_power": 1.5,
+   "n_gaps_closed": 1,
+   "n_tracks": 10,
+   "n_gap_points": 1,
+   "min_track_length_frames": 5,
+   "min_displacement_px": 0.0,
+   "n_tracks_before_filter": 10,
+   "settled_by_search": false
+  },
+  "dynamics": {
+   "method": "changepoint",
+   "comet_mode": true,
+   "coordinate_source": "centroid",
+   "coordinate_source_used": "centroid",
+   "n_points_without_tip": 0,
+   "projection": "pca",
+   "orient": "net",
+   "growth_direction_yx": null,
+   "pause_speed_um_min": 0.5,
+   "n_sigma_pause": 2.0,
+   "min_displacement_um": 0.5,
+   "min_segment_frames": 3,
+   "min_phase_intervals": 2,
+   "min_track_frames": 4,
+   "max_internal_gap_frames": 2,
+   "penalty_scale": 2.0,
+   "max_segments": null,
+   "smooth_window_frames": 5,
+   "merge_slope_tol_um_min": null,
+   "exclude_gap_points": true,
+   "refine_breakpoints": true,
+   "noise_sigma_source": "estimated_from_trajectory",
+   "noise_sigma_um": 0.027047,
+   "n_backward_segments": 0,
+   "n_tracks_segmented": 4,
+   "n_tracks_excluded_internal_gap": 0,
+   "n_tracks_excluded_below_min_segment_frames": 0,
+   "n_backward_gaps": 0,
+   "n_forward_gaps": 0,
+   "pause_threshold_median_um_min": 0.5,
+   "pause_threshold_from_significance_fraction": 0.0,
+   "frame_to_frame_floor_um_min": 3.21,
+   "orientation_source": "net_displacement"
+  },
+  "stages_skipped": [],
+  "stages_skipped_detail": [],
+  "execution": {
+   "semantic_version": "0.1.1",
+   "source_revision": null,
+   "source_dirty": null,
+   "source_tree_sha256": "de28ded5d12ffab600008c361314382ba6f0d80618fc69b85ef51554ea135bcc",
+   "python_version": "3.12.13",
+   "platform": "macOS-27.2.1-arm64-arm-64bit",
+   "implementation": "cpython",
+   "dependencies": {
+    "numpy": "2.4.6",
+    "scipy": "1.18.0",
+    "pandas": "3.0.5",
+    "scikit-image": "0.26.0",
+    "tifffile": "2026.11.16",
+    "imageio": "2.37.0",
+    "pillow": "12.3.0"
+   },
+   "parameter_profile_sha256": "83edc363bbccb7b5089c9e52a12c8aa04f5a1e24de3a8c9f6db1206d2f0fb32e"
+  },
+  "curation": {
+   "schema": "mtrack.curation.v1",
+   "curator": null,
+   "created_at": "2026-08-02T00:00:00Z",
+   "n_operations": 0,
+   "source_result": {
+    "filename": null,
+    "sha256": null,
+    "result_id": "sha256:082dd4bba8ddc41ba96a081a412d77da4a90a5091bed18e36964d32dbcaa3109",
+    "generated_at": "2026-08-02T00:00:00Z",
+    "n_tracks": 4
+   },
+   "n_tracks_before": 4,
+   "n_tracks_after": 4,
+   "rejected_dropped": false,
+   "scientific_summary_scope": "non_rejected",
+   "qc_scope": "non_rejected",
+   "statistics_provenance": {
+    "preserved_source_track_ids": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "recomputed_track_ids": []
+   }
+  }
+ },
+ "detections": null,
+ "tracks": [
+  {
+   "id": 0,
+   "start_frame": 0,
+   "end_frame": 11,
+   "n_points": 12,
+   "n_gaps": 0,
+   "points": [
+    {
+     "frame": 0,
+     "y_px": 47.8137,
+     "x_px": 129.9988,
+     "det_id": 0,
+     "gap": false
+    },
+    {
+     "frame": 1,
+     "y_px": 49.8991,
+     "x_px": 128.0856,
+     "det_id": 5,
+     "gap": false
+    },
+    {
+     "frame": 2,
+     "y_px": 52.0221,
+     "x_px": 126.1029,
+     "det_id": 9,
+     "gap": false
+    },
+    {
+     "frame": 3,
+     "y_px": 54.1219,
+     "x_px": 124.1755,
+     "det_id": 15,
+     "gap": false
+    },
+    {
+     "frame": 4,
+     "y_px": 56.8799,
+     "x_px": 122.012,
+     "det_id": 19,
+     "gap": false
+    },
+    {
+     "frame": 5,
+     "y_px": 58.9297,
+     "x_px": 120.1026,
+     "det_id": 24,
+     "gap": false
+    },
+    {
+     "frame": 6,
+     "y_px": 61.0538,
+     "x_px": 118.141,
+     "det_id": 28,
+     "gap": false
+    },
+    {
+     "frame": 7,
+     "y_px": 63.7051,
+     "x_px": 116.0112,
+     "det_id": 33,
+     "gap": false
+    },
+    {
+     "frame": 8,
+     "y_px": 65.83,
+     "x_px": 114.0302,
+     "det_id": 36,
+     "gap": false
+    },
+    {
+     "frame": 9,
+     "y_px": 67.9687,
+     "x_px": 112.1429,
+     "det_id": 39,
+     "gap": false
+    },
+    {
+     "frame": 10,
+     "y_px": 70.086,
+     "x_px": 110.1132,
+     "det_id": 42,
+     "gap": false
+    },
+    {
+     "frame": 11,
+     "y_px": 72.7673,
+     "x_px": 107.9959,
+     "det_id": 45,
+     "gap": false
+    }
+   ],
+   "duration_s": 22.0,
+   "displacement_um": 3.559754,
+   "path_length_um": 3.562125,
+   "straightness": 0.999334,
+   "mean_speed_um_min": 9.714888,
+   "speed_sd_um_min": 0.866383,
+   "direction_rad": 2.293439,
+   "msd_alpha": 1.988422,
+   "status": "unreviewed",
+   "segments": [
+    {
+     "kind": "growth",
+     "start_frame": 0,
+     "end_frame": 11,
+     "speed_um_min": 9.710526,
+     "length_um": 3.560526,
+     "duration_s": 22.0,
+     "r2": 0.999746,
+     "backward": false,
+     "counts_for_growth_rate": true
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "start_frame": 0,
+   "end_frame": 5,
+   "n_points": 6,
+   "n_gaps": 0,
+   "points": [
+    {
+     "frame": 0,
+     "y_px": 102.9401,
+     "x_px": 18.0385,
+     "det_id": 3,
+     "gap": false
+    },
+    {
+     "frame": 1,
+     "y_px": 99.9771,
+     "x_px": 15.0436,
+     "det_id": 7,
+     "gap": false
+    },
+    {
+     "frame": 2,
+     "y_px": 96.9871,
+     "x_px": 12.0421,
+     "det_id": 11,
+     "gap": false
+    },
+    {
+     "frame": 3,
+     "y_px": 94.04,
+     "x_px": 9.0038,
+     "det_id": 16,
+     "gap": false
+    },
+    {
+     "frame": 4,
+     "y_px": 91.1158,
+     "x_px": 6.0135,
+     "det_id": 20,
+     "gap": false
+    },
+    {
+     "frame": 5,
+     "y_px": 88.1773,
+     "x_px": 3.0265,
+     "det_id": 25,
+     "gap": false
+    }
+   ],
+   "duration_s": 10.0,
+   "displacement_um": 2.252847,
+   "path_length_um": 2.252871,
+   "straightness": 0.999989,
+   "mean_speed_um_min": 13.517229,
+   "speed_sd_um_min": 0.078444,
+   "direction_rad": -2.364566,
+   "msd_alpha": 2.001883,
+   "status": "unreviewed",
+   "segments": [
+    {
+     "kind": "growth",
+     "start_frame": 0,
+     "end_frame": 5,
+     "speed_um_min": 13.524287,
+     "length_um": 2.254048,
+     "duration_s": 10.0,
+     "r2": 0.999994,
+     "backward": false,
+     "counts_for_growth_rate": true
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "start_frame": 0,
+   "end_frame": 7,
+   "n_points": 8,
+   "n_gaps": 0,
+   "points": [
+    {
+     "frame": 0,
+     "y_px": 121.123,
+     "x_px": 81.0202,
+     "det_id": 4,
+     "gap": false
+    },
+    {
+     "frame": 1,
+     "y_px": 126.7773,
+     "x_px": 85.8861,
+     "det_id": 8,
+     "gap": false
+    },
+    {
+     "frame": 2,
+     "y_px": 131.0889,
+     "x_px": 89.889,
+     "det_id": 14,
+     "gap": false
+    },
+    {
+     "frame": 3,
+     "y_px": 136.0267,
+     "x_px": 94.06,
+     "det_id": 18,
+     "gap": false
+    },
+    {
+     "frame": 4,
+     "y_px": 141.6944,
+     "x_px": 98.9497,
+     "det_id": 23,
+     "gap": false
+    },
+    {
+     "frame": 5,
+     "y_px": 146.0036,
+     "x_px": 102.9146,
+     "det_id": 27,
+     "gap": false
+    },
+    {
+     "frame": 6,
+     "y_px": 150.9516,
+     "x_px": 107.1396,
+     "det_id": 31,
+     "gap": false
+    },
+    {
+     "frame": 7,
+     "y_px": 156.0228,
+     "x_px": 111.8486,
+     "det_id": 35,
+     "gap": false
+    }
+   ],
+   "duration_s": 14.0,
+   "displacement_um": 4.982548,
+   "path_length_um": 4.983487,
+   "straightness": 0.999812,
+   "mean_speed_um_min": 21.357801,
+   "speed_sd_um_min": 2.153476,
+   "direction_rad": 0.847262,
+   "msd_alpha": 1.967367,
+   "status": "unreviewed",
+   "segments": [
+    {
+     "kind": "growth",
+     "start_frame": 0,
+     "end_frame": 7,
+     "speed_um_min": 21.162858,
+     "length_um": 4.938,
+     "duration_s": 14.0,
+     "r2": 0.999479,
+     "backward": false,
+     "counts_for_growth_rate": true
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "start_frame": 2,
+   "end_frame": 11,
+   "n_points": 10,
+   "n_gaps": 0,
+   "points": [
+    {
+     "frame": 2,
+     "y_px": 97.1334,
+     "x_px": 51.1581,
+     "det_id": 12,
+     "gap": false
+    },
+    {
+     "frame": 3,
+     "y_px": 98.106,
+     "x_px": 54.9179,
+     "det_id": 17,
+     "gap": false
+    },
+    {
+     "frame": 4,
+     "y_px": 99.1339,
+     "x_px": 59.0536,
+     "det_id": 21,
+     "gap": false
+    },
+    {
+     "frame": 5,
+     "y_px": 100.2873,
+     "x_px": 63.924,
+     "det_id": 26,
+     "gap": false
+    },
+    {
+     "frame": 6,
+     "y_px": 101.8474,
+     "x_px": 68.8746,
+     "det_id": 29,
+     "gap": false
+    },
+    {
+     "frame": 7,
+     "y_px": 102.9352,
+     "x_px": 73.032,
+     "det_id": 34,
+     "gap": false
+    },
+    {
+     "frame": 8,
+     "y_px": 104.0897,
+     "x_px": 77.8767,
+     "det_id": 37,
+     "gap": false
+    },
+    {
+     "frame": 9,
+     "y_px": 105.1631,
+     "x_px": 82.0017,
+     "det_id": 40,
+     "gap": false
+    },
+    {
+     "frame": 10,
+     "y_px": 106.7245,
+     "x_px": 86.9866,
+     "det_id": 43,
+     "gap": false
+    },
+    {
+     "frame": 11,
+     "y_px": 107.908,
+     "x_px": 91.8562,
+     "det_id": 46,
+     "gap": false
+    }
+   ],
+   "duration_s": 18.0,
+   "displacement_um": 4.504724,
+   "path_length_um": 4.506408,
+   "straightness": 0.999626,
+   "mean_speed_um_min": 15.021361,
+   "speed_sd_um_min": 1.601895,
+   "direction_rad": 0.258806,
+   "msd_alpha": 2.006481,
+   "status": "unreviewed",
+   "segments": [
+    {
+     "kind": "growth",
+     "start_frame": 2,
+     "end_frame": 11,
+     "speed_um_min": 15.129081,
+     "length_um": 4.538724,
+     "duration_s": 18.0,
+     "r2": 0.999269,
+     "backward": false,
+     "counts_for_growth_rate": true
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "n_tracks": 4,
+  "n_tracks_analysed": 4,
+  "min_track_length_frames": 5,
+  "median_path_speed_um_min": 14.269295,
+  "median_speed_um_min": 14.269295,
+  "mean_track_duration_s": 16.0,
+  "growth_rate_um_min": {
+   "median": 14.326684,
+   "iqr": [
+    12.570847,
+    16.637525
+   ],
+   "mad": 4.016775,
+   "mean": 14.881688,
+   "sd": 4.764373,
+   "n": 4,
+   "n_tracks_contributing": 4
+  },
+  "shrink_rate_um_min": null,
+  "transition_counts": null,
+  "catastrophe_freq_per_min": {
+   "upper": 4.62452,
+   "lower": 0.0,
+   "unexplained_termination_rate": 4.62452,
+   "backgap_linked_reappearance_rate": 0.0,
+   "point": null,
+   "excluding_border_terminations": 0.0,
+   "calibration_ratio": null,
+   "convention": "per minute of growth"
+  },
+  "catastrophe_freq_per_um": {
+   "upper": 0.324617,
+   "lower": 0.0,
+   "unexplained_termination_rate": 0.324617,
+   "backgap_linked_reappearance_rate": 0.0
+  },
+  "rescue_freq_per_min": null,
+  "percent_time": {
+   "growth": 100.0,
+   "pause": 0.0,
+   "shrink": null,
+   "basis": "observed_comet_lifetime",
+   "note": "The denominator is observed comet-lifetime time. EB comets are visible during growth, so pauses and shrinkage without a detectable comet are absent from the denominator. Report these values only as the growth/slow-or-ambiguous-state split within tracked comet lifetimes. The v1 key remains `pause` for compatibility; it does not prove a paused microtubule. They do not measure the fraction of each microtubule's lifetime spent in each state. Fitted backward comet intervals (likely mislinks) are left out of both; see dynamics.time_backward_comet_min."
+  },
+  "dynamicity_um_min": null,
+  "dynamics": {
+   "comet_mode": true,
+   "coordinate_source_used": "centroid",
+   "method": "changepoint",
+   "pause_speed_um_min": 0.5,
+   "n_sigma_pause": 2.0,
+   "min_displacement_um": 0.5,
+   "noise_sigma_um": 0.027047,
+   "noise_sigma_source": "estimated_from_trajectory",
+   "pause_threshold_median_um_min": 0.5,
+   "pause_threshold_from_significance_fraction": 0.0,
+   "n_backward_segments": 0,
+   "n_tracks_segmented": 4,
+   "min_phase_intervals": 2,
+   "n_segments": 4,
+   "n_segments_censored": 4,
+   "n_segments_complete": 0,
+   "growth_rate": {
+    "basis": "per_growth_episode",
+    "headline": "median over growth segments with at least min_observations real detections",
+    "segment_speed": "linear_fit_along_axis",
+    "min_observations": 5,
+    "min_observations_source": "linker_min_track_length_frames",
+    "n_segments_counted": 4,
+    "n_short_segments_excluded": 0,
+    "short_segments_median_um_min": null,
+    "all_segments_median_um_min": 14.326684,
+    "time_weighted_median_um_min": 14.326684,
+    "pooled_um_min": 14.335592
+   },
+   "phase_observability": {
+    "status": "directional_phase_resolved",
+    "reason": "at_least_one_growth_or_shrink_phase",
+    "quantities_observable": true,
+    "note": "Percent time is the operational segmentation partition; it does not prove the absence of sub-threshold motion inside segments classified as pause."
+   },
+   "time_growth_min": 1.066667,
+   "time_pause_min": 0.0,
+   "time_shrink_min": null,
+   "time_total_min": 1.066667,
+   "length_grown_um": 15.291298,
+   "length_shrunk_um": null,
+   "transition_pairs": null,
+   "transition_matrix": null,
+   "transition_matrix_bridged": null,
+   "comet_motion_class_transitions": {
+    "forward": {
+     "forward": 0,
+     "slow": 0,
+     "backward": 0
+    },
+    "slow": {
+     "forward": 0,
+     "slow": 0,
+     "backward": 0
+    },
+    "backward": {
+     "forward": 0,
+     "slow": 0,
+     "backward": 0
+    }
+   },
+   "strict_transitions": true,
+   "bridge_pauses": true,
+   "transition_convention": "not observable from comets: transition_counts is null; comet_motion_class_transitions counts changes between forward, slow and backward comet motion, which are not biological phases",
+   "time_bridged_pause_min": 0.0,
+   "time_backward_comet_min": 0.0,
+   "n_tracks_ending_backward_comet": 0,
+   "time_growth_for_fcat_min": 0.933333,
+   "min_track_intervals": 4,
+   "f_cat_acquisition_ceiling_per_min": 30.0,
+   "f_cat_phase_ceiling_per_min": 15.0,
+   "f_cat_max_observable_per_min": 7.5,
+   "f_cat_max_observable_basis": "comet_track_minimum",
+   "phase_sampling_resolution": {
+    "status": "raw_and_segmented_direction_changes_consistent",
+    "sampling_collapse_suspected": false,
+    "raw_axis_reversals_above_floor": 0,
+    "raw_axis_reversals_above_phase_floor": 0,
+    "raw_axis_reversals_above_noise_floor": 0,
+    "resolved_direction_reversals": 0,
+    "unresolved_direction_reversals": 0,
+    "growth_rate_contains_unresolved_reversals": false,
+    "n_growth_segments_with_unresolved_reversals": 0,
+    "growth_segments_with_unresolved_reversals": [],
+    "n_growth_segments": 4,
+    "raw_step_displacement_floor_um": 0.25,
+    "raw_step_phase_displacement_floor_um": 0.25,
+    "raw_step_noise_floor_um": 0.0765,
+    "reversal_floor_basis": "phase_and_noise_floor",
+    "noise_sigma_source": "estimated_from_trajectory",
+    "n_tracks_evaluated": 4
+   },
+   "time_growth_movie_end_window_min": 0.133333,
+   "length_grown_movie_end_window_um": 1.655974,
+   "catastrophe": {
+    "basis": "comet_track_termination",
+    "n_events": 0,
+    "n_events_upper": 2,
+    "n_events_lower": 0,
+    "n_unexplained_terminations": 2,
+    "n_backgap_linked_reappearances": 0,
+    "n_events_incl_border": 2,
+    "n_backward_gaps": 0,
+    "n_forward_gaps": 0,
+    "n_tracks_ending_in_growth": 4,
+    "n_tracks_ending_in_backward_comet_motion": 0,
+    "n_censored": 4,
+    "movie_end_censoring_known": true,
+    "movie_end_window_frames": 2,
+    "movie_end_window_source": "argument",
+    "terminations": {
+     "movie_end": 2,
+     "border": 2,
+     "interior_cause_unknown": 0
+    },
+    "growth_time_min": 0.933333,
+    "growth_length_um": 13.635324,
+    "growth_time_lower_min": 1.066667,
+    "growth_length_lower_um": 15.291298,
+    "note": "Apparent comet-disappearance rate, not a bound on catastrophe frequency. A track can end at catastrophe or pause, on focal-plane loss, photobleaching, threshold loss, a comet crossing, or tracking failure. Tracks alive at the last frame contribute growth time but no event. A track last seen within movie_end_window_frames of the last frame is censored too, because a reappearance after the end could still have been linked, and growth after that point leaves the termination denominators. Terminal shortening without a later comet is not observed. A track ending in a fitted backward comet interval is diagnosed as likely mislinked and excluded rather than relabelled as a growth termination. The upper and lower names are retained by the v1 contract for two operational estimates; neither guarantees coverage. Inspect n_events_upper, n_events_lower and terminations here. Use bracket_covers_truth and bracket_width_ratio from validate.score on matching synthetic data, and use calibration_ratio only when it was measured with matching acquisition and tracker settings. If movie_end_censoring_known is false, termination-based estimates are null because n_frames was not supplied.",
+    "events_over_all_growth_time": {
+     "upper_per_min": 2.142857,
+     "excluding_border_per_min": 0.0,
+     "growth_time_min": 0.933333,
+     "note": "Counts the intervals before a track reached the track minimum as exposure, in which no counted ending was possible; low by about 12% at 2 s frames and 41% at 10 s under a constant hazard. Not the reported rate."
+    },
+    "risk_set": {
+     "estimator": "left_truncated_discrete_constant_hazard",
+     "qualifying_detections": 5,
+     "n_tracks_qualified": 4,
+     "n_events_upper": 2,
+     "n_events_excluding_border": 0,
+     "n_events_before_qualifying": 0,
+     "intervals_at_risk_upper": 14,
+     "intervals_at_risk_excluding_border": 12,
+     "exposure_at_risk_min": 0.466667,
+     "exposure_at_risk_excluding_border_min": 0.4,
+     "length_at_risk_um": 5.698424,
+     "length_at_risk_excluding_border_um": 5.698424,
+     "hazard_per_interval_upper": 0.142857,
+     "hazard_per_interval_excluding_border": 0.0,
+     "note": "Exposure is the growth intervals after each track's qualifying_detections-th detection, outside the movie-end window and region band, plus one interval per counted ending; the field-edge band also leaves the estimate that censors field-edge endings. Rate = -ln(1 - endings / intervals) / frame interval. Consistent for a constant hazard; a hazard that rises with comet age reads high, one that falls reads low."
+    },
+    "freq_per_min": {
+     "upper": 4.62452,
+     "lower": 0.0,
+     "unexplained_termination_rate": 4.62452,
+     "backgap_linked_reappearance_rate": 0.0,
+     "point": null,
+     "excluding_border_terminations": 0.0,
+     "calibration_ratio": null,
+     "convention": "per minute of growth"
+    },
+    "freq_per_um": {
+     "upper": 0.324617,
+     "lower": 0.0,
+     "unexplained_termination_rate": 0.324617,
+     "backgap_linked_reappearance_rate": 0.0
+    },
+    "n_tracks": 4,
+    "bracket_inverted": false,
+    "bracket_inverted_per_min": false,
+    "bracket_inverted_per_um": false,
+    "growth_rate_median_um_min": 14.326684,
+    "near_ceiling_fraction": 0.1,
+    "near_ceiling_threshold_per_min": 0.75,
+    "expected_loss_at_near_ceiling_fraction": 0.095163,
+    "expected_loss_at_upper": 0.460225,
+    "near_observable_ceiling": true,
+    "exceeds_observable_ceiling": false
+   },
+   "rescue": {
+    "basis": "not_observable_from_comets",
+    "n_events": null,
+    "shrink_time_min": null,
+    "freq_per_min": null
+   },
+   "dynamicity": {
+    "value": null,
+    "n_tracks": 4,
+    "note": "Dynamicity is total tubulin exchange (gained + lost) per unit time. The lost term is unobservable from EB comets, so it is not reported."
+   }
+  },
+  "n_detections": null,
+  "curation_scopes": {
+   "default_scientific_scope": "non_rejected",
+   "default_qc_scope": "non_rejected",
+   "all_proposals": {
+    "n_tracks": 4,
+    "n_tracks_analysed": 4,
+    "n_points": 36,
+    "n_segments": 4
+   },
+   "non_rejected": {
+    "n_tracks": 4,
+    "n_tracks_analysed": 4,
+    "n_points": 36,
+    "n_segments": 4
+   },
+   "verified_only": {
+    "n_tracks": 0,
+    "n_tracks_analysed": 0,
+    "n_points": 0,
+    "n_segments": 0
+   }
+  }
+ },
+ "qc": {
+  "linking_distance_px": 10.699714,
+  "linking_distance_um": 1.144869,
+  "linking_method": "lap_motion",
+  "linking_gate_type": "displacement_and_prediction_residual",
+  "effective_linking_distance_px": 10.699714,
+  "effective_linking_gate": "fixed 10.7 px raw-displacement limit plus a prediction-residual cost gate of the same nominal radius; the angular cost can tighten the residual allowance",
+  "gap_closing_max_speed_px_per_frame": 18.691589,
+  "gap_closing_max_speed_um_min": 60.000001,
+  "expected_step_px_at_20um_min": 6.23053,
+  "track_length_histogram": {
+   "bins": [
+    1,
+    2,
+    3,
+    5,
+    8,
+    13,
+    21
+   ],
+   "counts": [
+    0,
+    0,
+    0,
+    1,
+    3,
+    0,
+    0
+   ]
+  },
+  "track_length_histogram_population": "post_filter_survivors",
+  "fraction_tracks_lt_5_frames": 0.6,
+  "drift_estimable": true,
+  "drift_attempted": true,
+  "drift_cumulative_px": 1.095536,
+  "drift_cumulative_fraction_of_fov": 0.006847,
+  "drift_px_per_frame": [
+   0.099091,
+   -0.01
+  ],
+  "drift_reject_reason": null,
+  "path_length_inflation": 1.000282,
+  "confinement_ratio_median": 0.999719,
+  "mean_snr": null,
+  "detection_threshold_snr": 4.6,
+  "detections_per_frame_at_threshold": 4.0,
+  "detection_count_log_slope": 1.88,
+  "detection_count_log_slope_bracket_snr": [
+   3.1,
+   6.9
+  ],
+  "detection_count_log_slope_bracket_detections_per_frame": [
+   18.0,
+   4.0
+  ],
+  "detection_threshold_source": "null_floor",
+  "n_detections": null,
+  "n_tracks": 10,
+  "n_tracks_in_points": 4,
+  "n_tracks_linked": 10,
+  "n_tracks_before_filter": 10,
+  "tracks_before_filter_known": true,
+  "track_filter_count_source": "params.link.n_tracks_before_filter",
+  "track_filter_count_note": null,
+  "n_tracks_analysed": 4,
+  "n_track_points": 36,
+  "n_gap_points": 0,
+  "n_tracks_with_gaps": 0,
+  "fraction_gap_points": 0.0,
+  "n_tracks_below_filter": 6,
+  "n_tracks_removed_by_filter": 6,
+  "n_tracks_removed_by_length_filter": 6,
+  "min_track_length_frames": 5,
+  "min_displacement_px": 0.0,
+  "fraction_tracks_below_filter": 0.6,
+  "fraction_tracks_removed_by_filter": 0.6,
+  "median_speed_um_min": 14.269295,
+  "path_speed_report": {
+   "raw_median_um_min": 14.269295,
+   "reportable_median_um_min": 14.269295,
+   "n_tracks_considered": 4,
+   "n_tracks_eligible": 4,
+   "n_tracks_excluded": 0,
+   "n_tracks_unavailable": 0,
+   "exclusion_reason": "path_speed_unreliable",
+   "population_scope": "non_rejected"
+  },
+  "n_tracks_high_path_inflation": 0,
+  "high_path_inflation_track_ids": [],
+  "n_tracks_path_speed_unreliable": 0,
+  "fraction_tracks_path_speed_unreliable": 0.0,
+  "path_speed_unreliable_track_ids": [],
+  "assay": "unknown",
+  "plausible_growth_um_min": [
+   0.2,
+   40.0
+  ],
+  "assay_label": "unspecified assay",
+  "frequency_reference_available": false,
+  "border_terminations": 2,
+  "catastrophe_n_events_upper": 2,
+  "catastrophe_n_events_lower": 0,
+  "catastrophe_bracket_inverted": false,
+  "dynamics_phase_quantities_observable": true,
+  "dynamics_phase_observability_status": "directional_phase_resolved",
+  "dynamics_phase_observability_reason": "at_least_one_growth_or_shrink_phase",
+  "dynamics_min_phase_intervals": 2,
+  "dynamics_min_track_intervals": 4,
+  "catastrophe_sampling_ceiling_per_min": 7.5,
+  "catastrophe_sampling_ceiling_basis": "comet_track_minimum",
+  "catastrophe_near_sampling_ceiling": true,
+  "catastrophe_exceeds_sampling_ceiling": false,
+  "catastrophe_sampling_collapse_suspected": false,
+  "dynamics_raw_axis_reversals_above_floor": 0,
+  "dynamics_resolved_direction_reversals": 0,
+  "dynamics_unresolved_direction_reversals": 0,
+  "dynamics_raw_step_displacement_floor_um": 0.25,
+  "dynamics_raw_step_noise_floor_um": 0.0765,
+  "dynamics_reversal_floor_basis": "phase_and_noise_floor",
+  "catastrophe_freq_upper_per_min": 4.62452,
+  "border_px": 5.0,
+  "fraction_tracks_suspect_merge": 0.0,
+  "fraction_tracks_with_reversal": 0.0,
+  "median_max_step_ratio": 1.099668,
+  "median_step_px": 4.234723,
+  "p95_step_px": 7.163107,
+  "p99_step_px": 7.477489,
+  "max_step_px": 7.485452,
+  "n_steps": 32,
+  "linking_gate_vs_p95_step": 1.493725,
+  "linking_gate_vs_expected_step": 1.717304,
+  "linking_distance_um_min": 34.346082,
+  "fraction_steps_over_gate": 0.0,
+  "within_frame_nn_spacing_px": {
+   "n": 0,
+   "min": null,
+   "p05": null,
+   "q1": null,
+   "median": null,
+   "q3": null,
+   "p95": null,
+   "max": null
+  },
+  "within_frame_nn_spacing_by_frame": [],
+  "within_frame_nn_median_px": null,
+  "linking_gate_vs_within_frame_nn_median": null,
+  "n_detections_evaluated_for_within_frame_nn": 0,
+  "n_detections_with_same_frame_neighbour_inside_gate": 0,
+  "fraction_detections_with_same_frame_neighbour_inside_gate": null,
+  "in_gate_competitor_fraction_by_frame": {
+   "n": 0,
+   "min": null,
+   "p05": null,
+   "q1": null,
+   "median": null,
+   "q3": null,
+   "p95": null,
+   "max": null
+  },
+  "crowding_radius_px": 2.197392,
+  "crowding_radius_source": "prediction_residual",
+  "prediction_residual_p95_px": 1.098696,
+  "n_detections_with_competitor_inside_crowding_radius": 0,
+  "fraction_detections_with_competitor_inside_crowding_radius": null,
+  "observed_p95_speed_um_min": 22.993573,
+  "reference_speed_um_min": 20.0,
+  "drift_magnitude_px_per_frame": 0.099594,
+  "drift_corrected": false,
+  "fraction_tracks_moving_with_drift": null,
+  "common_track_motion_fraction": 0.379975,
+  "direction_speed_drift_fraction": 0.282008,
+  "calibration_source": "metadata",
+  "pixel_size_calibration": "metadata",
+  "frame_interval_calibration": "metadata",
+  "physical_rate_calibrated": true,
+  "comet_mode": true,
+  "thresholds": {
+   "short_track_fraction": 0.25,
+   "linking_permissive_factor": 2.0,
+   "min_mean_snr": 3.0,
+   "max_detection_count_log_slope": 2.5,
+   "max_drift_px_per_frame": 0.5,
+   "min_analysed_tracks": 20,
+   "max_gate_speed_factor": 3.0,
+   "max_path_length_inflation": 1.35,
+   "min_reliable_path_speed_straightness": 0.5,
+   "max_gap_fraction": 0.25,
+   "suspect_merge_fraction": 0.15,
+   "max_in_gate_competitor_fraction": 0.292893
+  },
+  "growth_without_flagged_tracks": null,
+  "growth_without_reversal_fits": null,
+  "flags": [
+   {
+    "level": "warn",
+    "code": "many_short_tracks",
+    "message": "Many tracks are too short; raise the detection threshold or check the linking distance. 6 of 10 linked tracks (60.0%) were removed by the 5-frame minimum; 4 remain; warning above 25%. Compare gate against the 7.2 px 95th-percentile step."
+   },
+   {
+    "level": "warn",
+    "code": "few_tracks",
+    "message": "Only 4 growth segments, under 12; pool more cells or fields of view first. The growth rate is withheld. On the median real EB movie a median of 11 segments missed the whole movie's median by more than 25% in 1 draw of 20. 4 tracks analysed."
+   },
+   {
+    "level": "warn",
+    "code": "catastrophe_near_sampling_ceiling",
+    "message": "The comet disappearance rate leaves out about 46% of lifetimes, those under 8 s. The upper estimate, from unexplained track endings, is 4.62 per min, which is 62% of the 7.5 per min ceiling; report that limit beside it. Tracks under 4 intervals (8 s) are not counted; at that rate, about 46% of exponential lifetimes are shorter."
+   },
+   {
+    "level": "info",
+    "code": "border_censoring_informative",
+    "message": "The disappearance rate is given with and without tracks ending at the image edge. 2 tracks end within 5 px of the imaging boundary. The upper estimate counts these endings; the edge-excluded rate leaves out those tracks' growth time as well as their endings. Censoring may depend on cortex location or catastrophe risk."
+   },
+   {
+    "level": "info",
+    "code": "segments_from_comets",
+    "message": "EB comets mark growing ends only; a vanished comet is not necessarily a catastrophe. Measured 4 segments. Shrinkage, rescue and dynamicity are not measured. Apparent comet disappearance rates include catastrophe, pause, focal-plane loss, photobleaching, threshold loss or tracking failure, so they cannot bound catastrophe frequency."
+   },
+   {
+    "level": "info",
+    "code": "human_curated",
+    "message": "This result was curated after tracking; cite the curation log with its numbers. 0 manual curation operation(s) were replayed onto this result (0 track(s) verified, 0 rejected). Per-track statistics are the source result's for every track in this table; the scientific summary and QC exclude rejected tracks while retaining them in the audit tables. These are not unmodified tracker output; cite the curation log alongside them."
+   }
+  ],
+  "trust": {
+   "growth_rate": {
+    "status": "withheld",
+    "blocking": [
+     {
+      "code": "few_tracks",
+      "source": "flag",
+      "reason": "Only 4 growth segments, under 12; pool more cells or fields of view first."
+     }
+    ],
+    "caveats": [
+     {
+      "code": "human_curated",
+      "source": "flag",
+      "reason": "This result was curated after tracking; cite the curation log with its numbers."
+     }
+    ],
+    "line": "Growth rate withheld: only 4 growth segments, under 12; pool more cells or fields of view first.",
+    "next_step": "pool more cells or fields of view first."
+   },
+   "event_rates": {
+    "status": "usable_with_caveats",
+    "blocking": [],
+    "caveats": [
+     {
+      "code": "few_tracks",
+      "source": "flag",
+      "reason": "Only 4 growth segments, under 12; pool more cells or fields of view first."
+     },
+     {
+      "code": "human_curated",
+      "source": "flag",
+      "reason": "This result was curated after tracking; cite the curation log with its numbers."
+     },
+     {
+      "code": "segments_from_comets",
+      "source": "flag",
+      "reason": "EB comets mark growing ends only; a vanished comet is not necessarily a catastrophe."
+     },
+     {
+      "code": "catastrophe_near_sampling_ceiling",
+      "source": "flag",
+      "reason": "The comet disappearance rate leaves out about 46% of lifetimes, those under 8 s."
+     },
+     {
+      "code": "border_censoring_informative",
+      "source": "flag",
+      "reason": "The disappearance rate is given with and without tracks ending at the image edge."
+     }
+    ],
+    "line": "Comet disappearance rate usable with caveats: 4.62 comets stop being tracked per minute of growth after a comet's fifth detection (2 endings), 0 without edge endings, 0 back-gap reappearances per minute of tracked growth, and this movie resolves up to 7.50 per minute; only 4 growth segments, under 12; pool more cells or fields of view first (+4 more caveats).",
+    "next_step": "compare cells and experiments with mtrack table."
+   },
+   "routine_notes": [
+    "many_short_tracks"
+   ]
+  },
+  "trust_rules_revision": 16,
+  "verdict": "Growth rate withheld: only 4 growth segments, under 12; pool more cells or fields of view first. Comet disappearance rate usable with caveats: 4.62 comets stop being tracked per minute of growth after a comet's fifth detection (2 endings), 0 without edge endings, 0 back-gap reappearances per minute of tracked growth, and this movie resolves up to 7.50 per minute; only 4 growth segments, under 12; pool more cells or fields of view first (+4 more caveats). 4 of 10 linked tracks survived the 5-frame filter, with a median frame-to-frame step of 4.2 px. Calibration came from metadata: a 20 \u00b5m/min comet moves 6.2 px per frame at this scale, and the observed 95th-percentile step of 7.2 px corresponds to 23.0 \u00b5m/min. The 10.7 px linking gate is 1.5x the observed 95th-percentile step, which is a well-conditioned assignment problem. The result reports operational comet-disappearance estimates, not a measured catastrophe frequency: unexplained growth terminations 4.62 and back-gap-linked reappearances 0 per minute of growth. They count different events and are not bounds on the catastrophe frequency; how close either comes depends on this acquisition's detector, linker and comet density. The 4.62 per-minute upper catastrophe/disappearance estimate is 62% of the 7.5 per-minute track-length ceiling: no comet track shorter than 8 s is counted, and if comet lifetimes are exponential, about 46% of them at this rate are that short and go uncounted. Routine notes, which change no reported number: many_short_tracks. A usable number is one that no implemented check withholds; that is not a validation against ground truth. This is EB-comet data: growth is measured directly; shrinkage and rescue are not observed. The catastrophe-frequency fields report apparent comet disappearance rates and are not bounds on catastrophe frequency.",
+  "curation": {
+   "n_operations": 0,
+   "n_operations_undone": 0,
+   "n_points_added": 0,
+   "n_points_added_snapped": 0,
+   "n_points_added_raw": 0,
+   "n_points_moved": 0,
+   "n_points_deleted": 0,
+   "n_splits": 0,
+   "n_merges": 0,
+   "n_tracks_created": 0,
+   "n_operations_human": 0,
+   "n_operations_assistant": 0,
+   "point_move_px_median": null,
+   "point_move_px_max": null,
+   "n_verified": 0,
+   "n_rejected": 0,
+   "source_resolution_groundtruth_eligible": true,
+   "curator": null,
+   "created_at": "2026-08-02T00:00:00Z",
+   "n_tracks_before": 4,
+   "n_tracks_after": 4,
+   "n_unreviewed": 4,
+   "rejected_dropped": false,
+   "n_assistant_proposed": 0,
+   "n_rejected_by_assistant_unconfirmed": 0,
+   "n_assistant_changed_unreviewed": 0,
+   "n_needs_human_review": 0
+  },
+  "curation_scopes": {
+   "default_scientific_scope": "non_rejected",
+   "default_qc_scope": "non_rejected",
+   "all_proposals": {
+    "n_tracks": 4,
+    "n_tracks_analysed": 4,
+    "n_points": 36,
+    "n_segments": 4
+   },
+   "non_rejected": {
+    "n_tracks": 4,
+    "n_tracks_analysed": 4,
+    "n_points": 36,
+    "n_segments": 4
+   },
+   "verified_only": {
+    "n_tracks": 0,
+    "n_tracks_analysed": 0,
+    "n_points": 0,
+    "n_segments": 0
+   }
+  }
+ },
+ "result_id": "sha256:774713ad581c98f5245bacf7bf546d95f4acaf222307322648d510d1c36c4775"
+}

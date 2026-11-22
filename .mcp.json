@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "mtrack": {
+      "command": "/bin/bash",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/connector/scripts/run-mtrack-mcp.sh"
+      ],
+      "env": {
+        "MTRACK_DATA_HOME": "${CLAUDE_PLUGIN_DATA}",
+        "MTRACK_DATA_DIR": "${CLAUDE_PLUGIN_DATA}/datasets",
+        "MTRACK_DEMO_CACHE": "${CLAUDE_PLUGIN_DATA}/demo",
+        "MTRACK_PYTHON": "${user_config.python_path}"
+      }
+    }
+  }
+}

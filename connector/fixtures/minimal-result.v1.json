@@ -1,0 +1,499 @@
+{
+ "schema": "mtrack.result.v1",
+ "mtrack_version": "0.1.0-fixture",
+ "generated_at": "2026-07-24T00:00:00Z",
+ "source": {
+  "filename": "eb3_tirf_demo.tif",
+  "path": "/nonexistent/eb3_tirf_demo.tif",
+  "sha256": null,
+  "n_frames": 8,
+  "height_px": 64,
+  "width_px": 64,
+  "dtype": "uint16",
+  "channel": 0,
+  "pixel_size_um": 0.107,
+  "frame_interval_s": 2.0,
+  "calibration_source": "user",
+  "pixel_size_calibration_source": "user",
+  "frame_interval_calibration_source": "user"
+ },
+ "params": {
+  "preprocess": {
+   "background": "rolling_ball",
+   "radius_px": 12,
+   "bleach_correction": "ratio",
+   "drift_correction": false
+  },
+  "detect": {
+   "method": "dog",
+   "sigma_px": [
+    1.2,
+    2.4
+   ],
+   "threshold_snr": 3.0,
+   "subpixel": "centroid"
+  },
+  "link": {
+   "method": "lap_motion",
+   "max_distance_px": 7.0,
+   "max_gap_frames": 2,
+   "motion_prior": "directed"
+  },
+  "dynamics": {
+   "segmenter": "l1_trend",
+   "min_segment_frames": 3,
+   "pause_speed_um_min": 1.0
+  }
+ },
+ "detections": [
+  {
+   "frame": 0,
+   "id": 0,
+   "y_px": 20.0,
+   "x_px": 10.0,
+   "intensity": 1180.0,
+   "snr": 6.1,
+   "sigma_px": 1.7,
+   "angle_rad": 0.0,
+   "elongation": 2.2
+  },
+  {
+   "frame": 1,
+   "id": 1,
+   "y_px": 20.0,
+   "x_px": 14.7,
+   "intensity": 1204.0,
+   "snr": 6.3,
+   "sigma_px": 1.7,
+   "angle_rad": 0.0,
+   "elongation": 2.3
+  },
+  {
+   "frame": 2,
+   "id": 2,
+   "y_px": 20.0,
+   "x_px": 19.4,
+   "intensity": 1150.0,
+   "snr": 5.9,
+   "sigma_px": 1.8,
+   "angle_rad": 0.0,
+   "elongation": 2.1
+  },
+  {
+   "frame": 3,
+   "id": 3,
+   "y_px": 20.0,
+   "x_px": 24.1,
+   "intensity": 1130.0,
+   "snr": 5.7,
+   "sigma_px": 1.8,
+   "angle_rad": 0.0,
+   "elongation": 2.0
+  },
+  {
+   "frame": 4,
+   "id": 4,
+   "y_px": 20.0,
+   "x_px": 28.8,
+   "intensity": 1099.0,
+   "snr": 5.5,
+   "sigma_px": 1.9,
+   "angle_rad": 0.0,
+   "elongation": 2.0
+  },
+  {
+   "frame": 5,
+   "id": 5,
+   "y_px": 20.0,
+   "x_px": 33.5,
+   "intensity": 1050.0,
+   "snr": 5.2,
+   "sigma_px": 1.9,
+   "angle_rad": 0.0,
+   "elongation": 1.9
+  },
+  {
+   "frame": 1,
+   "id": 6,
+   "y_px": 12.0,
+   "x_px": 12.0,
+   "intensity": 1310.0,
+   "snr": 6.8,
+   "sigma_px": 1.6,
+   "angle_rad": 0.785,
+   "elongation": 2.5
+  },
+  {
+   "frame": 2,
+   "id": 7,
+   "y_px": 15.3,
+   "x_px": 15.3,
+   "intensity": 1288.0,
+   "snr": 6.6,
+   "sigma_px": 1.6,
+   "angle_rad": 0.785,
+   "elongation": 2.4
+  },
+  {
+   "frame": 3,
+   "id": 8,
+   "y_px": 18.6,
+   "x_px": 18.6,
+   "intensity": 1250.0,
+   "snr": 6.4,
+   "sigma_px": 1.7,
+   "angle_rad": 0.785,
+   "elongation": 2.4
+  },
+  {
+   "frame": 4,
+   "id": 9,
+   "y_px": 21.9,
+   "x_px": 21.9,
+   "intensity": 1222.0,
+   "snr": 6.2,
+   "sigma_px": 1.7,
+   "angle_rad": 0.785,
+   "elongation": 2.3
+  },
+  {
+   "frame": 5,
+   "id": 10,
+   "y_px": 25.2,
+   "x_px": 25.2,
+   "intensity": 1190.0,
+   "snr": 6.0,
+   "sigma_px": 1.7,
+   "angle_rad": 0.785,
+   "elongation": 2.2
+  },
+  {
+   "frame": 6,
+   "id": 11,
+   "y_px": 25.4,
+   "x_px": 25.4,
+   "intensity": 1120.0,
+   "snr": 5.6,
+   "sigma_px": 1.8,
+   "angle_rad": 0.785,
+   "elongation": 1.7
+  },
+  {
+   "frame": 7,
+   "id": 12,
+   "y_px": 25.6,
+   "x_px": 25.6,
+   "intensity": 1075.0,
+   "snr": 5.3,
+   "sigma_px": 1.8,
+   "angle_rad": 0.785,
+   "elongation": 1.6
+  },
+  {
+   "frame": 3,
+   "id": 13,
+   "y_px": 40.0,
+   "x_px": 50.0,
+   "intensity": 890.0,
+   "snr": 3.9,
+   "sigma_px": 2.0,
+   "angle_rad": null,
+   "elongation": null
+  },
+  {
+   "frame": 4,
+   "id": 14,
+   "y_px": 40.0,
+   "x_px": 52.0,
+   "intensity": 870.0,
+   "snr": 3.7,
+   "sigma_px": 2.0,
+   "angle_rad": null,
+   "elongation": null
+  },
+  {
+   "frame": 5,
+   "id": 15,
+   "y_px": 40.0,
+   "x_px": 54.0,
+   "intensity": 845.0,
+   "snr": 3.6,
+   "sigma_px": 2.1,
+   "angle_rad": null,
+   "elongation": null
+  }
+ ],
+ "tracks": [
+  {
+   "id": 0,
+   "start_frame": 0,
+   "end_frame": 5,
+   "n_points": 6,
+   "n_gaps": 0,
+   "points": [
+    {
+     "frame": 0,
+     "y_px": 20.0,
+     "x_px": 10.0,
+     "det_id": 0,
+     "gap": false
+    },
+    {
+     "frame": 1,
+     "y_px": 20.0,
+     "x_px": 14.7,
+     "det_id": 1,
+     "gap": false
+    },
+    {
+     "frame": 2,
+     "y_px": 20.0,
+     "x_px": 19.4,
+     "det_id": 2,
+     "gap": false
+    },
+    {
+     "frame": 3,
+     "y_px": 20.0,
+     "x_px": 24.1,
+     "det_id": 3,
+     "gap": false
+    },
+    {
+     "frame": 4,
+     "y_px": 20.0,
+     "x_px": 28.8,
+     "det_id": 4,
+     "gap": false
+    },
+    {
+     "frame": 5,
+     "y_px": 20.0,
+     "x_px": 33.5,
+     "det_id": 5,
+     "gap": false
+    }
+   ],
+   "duration_s": 10.0,
+   "displacement_um": 2.5145,
+   "path_length_um": 2.5145,
+   "straightness": 1.0,
+   "mean_speed_um_min": 15.087,
+   "speed_sd_um_min": 0.0,
+   "direction_rad": 0.0,
+   "msd_alpha": 1.96,
+   "segments": [
+    {
+     "kind": "growth",
+     "start_frame": 0,
+     "end_frame": 5,
+     "speed_um_min": 15.087,
+     "length_um": 2.5145,
+     "duration_s": 10.0,
+     "r2": 0.999
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "start_frame": 1,
+   "end_frame": 7,
+   "n_points": 7,
+   "n_gaps": 0,
+   "points": [
+    {
+     "frame": 1,
+     "y_px": 12.0,
+     "x_px": 12.0,
+     "det_id": 6,
+     "gap": false
+    },
+    {
+     "frame": 2,
+     "y_px": 15.3,
+     "x_px": 15.3,
+     "det_id": 7,
+     "gap": false
+    },
+    {
+     "frame": 3,
+     "y_px": 18.6,
+     "x_px": 18.6,
+     "det_id": 8,
+     "gap": false
+    },
+    {
+     "frame": 4,
+     "y_px": 21.9,
+     "x_px": 21.9,
+     "det_id": 9,
+     "gap": false
+    },
+    {
+     "frame": 5,
+     "y_px": 25.2,
+     "x_px": 25.2,
+     "det_id": 10,
+     "gap": false
+    },
+    {
+     "frame": 6,
+     "y_px": 25.4,
+     "x_px": 25.4,
+     "det_id": 11,
+     "gap": false
+    },
+    {
+     "frame": 7,
+     "y_px": 25.6,
+     "x_px": 25.6,
+     "det_id": 12,
+     "gap": false
+    }
+   ],
+   "duration_s": 12.0,
+   "displacement_um": 2.0603,
+   "path_length_um": 2.0603,
+   "straightness": 1.0,
+   "mean_speed_um_min": 10.302,
+   "speed_sd_um_min": 3.9,
+   "direction_rad": 0.7854,
+   "msd_alpha": 1.71,
+   "segments": [
+    {
+     "kind": "growth",
+     "start_frame": 1,
+     "end_frame": 5,
+     "speed_um_min": 14.983,
+     "length_um": 1.9985,
+     "duration_s": 8.0,
+     "r2": 0.998
+    },
+    {
+     "kind": "pause",
+     "start_frame": 5,
+     "end_frame": 7,
+     "speed_um_min": 0.454,
+     "length_um": 0.0303,
+     "duration_s": 4.0,
+     "r2": 0.21
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "start_frame": 3,
+   "end_frame": 5,
+   "n_points": 3,
+   "n_gaps": 0,
+   "points": [
+    {
+     "frame": 3,
+     "y_px": 40.0,
+     "x_px": 50.0,
+     "det_id": 13,
+     "gap": false
+    },
+    {
+     "frame": 4,
+     "y_px": 40.0,
+     "x_px": 52.0,
+     "det_id": 14,
+     "gap": false
+    },
+    {
+     "frame": 5,
+     "y_px": 40.0,
+     "x_px": 54.0,
+     "det_id": 15,
+     "gap": false
+    }
+   ],
+   "duration_s": 4.0,
+   "displacement_um": 0.428,
+   "path_length_um": 0.428,
+   "straightness": 1.0,
+   "mean_speed_um_min": 6.42,
+   "speed_sd_um_min": 0.0,
+   "direction_rad": 0.0,
+   "msd_alpha": null
+  }
+ ],
+ "summary": {
+  "n_detections": 16,
+  "n_tracks": 3,
+  "n_tracks_analysed": 2,
+  "min_track_length_frames": 5,
+  "median_speed_um_min": 10.302,
+  "mean_track_duration_s": 8.667,
+  "growth_rate_um_min": {
+   "mean": 15.035,
+   "sd": 0.074,
+   "median": 15.035,
+   "n": 2
+  },
+  "catastrophe_freq_per_min": {
+   "upper": 6.667,
+   "lower": 2.222,
+   "point": null,
+   "excluding_border_terminations": 6.667,
+   "calibration_ratio": null,
+   "convention": "per minute of growth"
+  },
+  "catastrophe_freq_per_um": {
+   "upper": 0.444,
+   "lower": 0.148
+  },
+  "percent_time": {
+   "growth": 81.8,
+   "pause": 18.2,
+   "shrink": 0.0
+  },
+  "dynamicity_um_min": null,
+  "shrink_rate_um_min": null,
+  "rescue_freq_per_min": null
+ },
+ "qc": {
+  "linking_distance_px": 7.0,
+  "linking_distance_um": 0.749,
+  "expected_step_px_at_20um_min": 6.23,
+  "track_length_histogram": {
+   "bins": [
+    1,
+    2,
+    3,
+    5,
+    8,
+    13,
+    21
+   ],
+   "counts": [
+    0,
+    0,
+    1,
+    2,
+    0,
+    0,
+    0
+   ]
+  },
+  "fraction_tracks_lt_5_frames": 0.3333,
+  "drift_px_per_frame": [
+   0.01,
+   -0.02
+  ],
+  "mean_snr": 5.8,
+  "flags": [
+   {
+    "level": "warn",
+    "code": "many_short_tracks",
+    "message": "33% of tracks are <5 frames; consider raising the detection threshold or lowering the linking distance."
+   },
+   {
+    "level": "info",
+    "code": "segments_from_comets",
+    "message": "Shrinkage and rescue cannot be measured from EB comets alone; the catastrophe frequency reported here is a comet-disappearance rate over observed growth time. See docs/SCIENCE.md."
+   }
+  ]
+ }
+}

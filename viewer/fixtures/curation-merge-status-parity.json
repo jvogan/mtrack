@@ -1,0 +1,11 @@
+{
+  "schema": "mtrack.curation.merge-status-parity.v1",
+  "cases": [
+    { "into": "unreviewed", "from": "unreviewed", "merged": "unreviewed" },
+    { "into": "verified",   "from": "unreviewed", "merged": "unreviewed" },
+    { "into": "rejected",   "from": "unreviewed", "merged": "rejected" },
+    { "into": "unreviewed", "from": "rejected",   "merged": "rejected" },
+    { "into": "rejected",   "from": "verified",   "merged": "rejected" },
+    { "into": "rejected",   "from": "rejected",   "merged": "rejected" }
+  ]
+}

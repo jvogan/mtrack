@@ -1,0 +1,132 @@
+{
+  "manifest_version": 1,
+  "dataset": {
+    "id": "HTW-KI-Werkstatt/IRM-in-vitro-microtubules",
+    "repository_url": "https://huggingface.co/datasets/HTW-KI-Werkstatt/IRM-in-vitro-microtubules",
+    "revision": "e369c376628b0157420a4f6e120bb69b302296a0",
+    "revision_observed_on": "2026-07-29",
+    "split": "train",
+    "rows": 66,
+    "shape_yx": [
+      512,
+      512
+    ],
+    "columns": [
+      "id",
+      "image",
+      "mask"
+    ],
+    "ordered_ids_sha256": "53505c86569ac4c4e430f59da9b75b06b3b53cb5c8104ccb1554e65c186e9e92"
+  },
+  "artifact": {
+    "repository_path": "data/train-00000-of-00001.parquet",
+    "local_path": "data/synthmt_real_irm/train-00000-of-00001.parquet",
+    "url": "https://huggingface.co/datasets/HTW-KI-Werkstatt/IRM-in-vitro-microtubules/resolve/e369c376628b0157420a4f6e120bb69b302296a0/data/train-00000-of-00001.parquet",
+    "bytes": 29211448,
+    "sha256": "e92fc52ff04bfe29e7d0849d7bb341b2a96a5e78f717ea2c878268203dbae766",
+    "magic": "PAR1"
+  },
+  "dataset_card": {
+    "url": "https://huggingface.co/datasets/HTW-KI-Werkstatt/IRM-in-vitro-microtubules/raw/e369c376628b0157420a4f6e120bb69b302296a0/README.md",
+    "bytes": 5848,
+    "sha256": "2a4b9ac87f6a7c03527b3d05c4a933a882e7bdea67fd83fb567697e207870acb"
+  },
+  "licence": {
+    "declared": "CC-BY-4.0",
+    "basis": [
+      "The pinned dataset card YAML declares license: cc-by-4.0.",
+      "The Hugging Face dataset API tags the pinned repository license:cc-by-4.0.",
+      "The pinned dataset card License section states CC-BY-4.0."
+    ],
+    "licence_file_present_at_revision": false,
+    "licence_file_probes": {
+      "LICENSE": 404,
+      "LICENSE.md": 404,
+      "LICENSE.txt": 404,
+      "COPYING": 404
+    },
+    "handling": "Download to the gitignored data directory and publish only aggregate measurements and gitignored visual checks. Do not vendor the dataset in this repository.",
+    "attribution": "Koddenbrock M, Westerhoff J, Fachet D, Reber S, Gers FA, Rodner E (2026), Synthetic data enables human-grade microtubule analysis with foundation models for segmentation, PLOS Computational Biology 22(5):e1013901, https://doi.org/10.1371/journal.pcbi.1013901. Real IRM dataset: HTW-KI-Werkstatt/IRM-in-vitro-microtubules, CC BY 4.0."
+  },
+  "paper": {
+    "doi": "10.1371/journal.pcbi.1013901",
+    "url": "https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1013901",
+    "published_on": "2026-05-05",
+    "peer_reviewed": true
+  },
+  "upstream_code": {
+    "repository_url": "https://github.com/ml-lab-htw/SynthMT",
+    "revision": "17c73cf1ae0c5d9b60692270a725b469f43e452f",
+    "licence": "MIT",
+    "licence_sha256": "70625a76078ebb8044c5a8bdb15122329a72e2c06ba036d2e6eab495a960f5b6",
+    "used_by_mtrack_benchmark": false
+  },
+  "fixed_evaluation": {
+    "seed": 0,
+    "method": "mtrack.filaments.detect_filaments",
+    "method_parameters": {
+      "method": "sato",
+      "sigmas": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "black_ridges": true,
+      "threshold": null,
+      "min_length_px": 10.0,
+      "min_size_px": 12,
+      "max_component_px": 200000,
+      "simplify_eps_px": 1.0,
+      "noise_floor_sd": 5.0
+    },
+    "input_channel_index": 1,
+    "input_channel_name": "green",
+    "input_channel_reason": "The provider's RGB construction places the IRM intensity in all channels and adds the seed fluorescence only to red. Green therefore evaluates dark IRM filaments without the red seed overlay.",
+    "skiou_match_threshold": 0.5,
+    "centerline_tolerance_px": 2.0,
+    "label_derived_parameters": false,
+    "learned_models": [],
+    "gate": false
+  },
+  "fixed_visual_sample": {
+    "selection": "The six lexicographically smallest SHA-256 digests of '<dataset revision>:<row id>'. This uses identifiers only, before labels or scores are read.",
+    "ids": [
+      "irm_in_vitro_microtubules_62",
+      "irm_in_vitro_microtubules_9",
+      "irm_in_vitro_microtubules_55",
+      "irm_in_vitro_microtubules_16",
+      "irm_in_vitro_microtubules_41",
+      "irm_in_vitro_microtubules_11"
+    ]
+  },
+  "scientific_scope": {
+    "included": [
+      "single-frame whole-filament IRM ridge/component detection",
+      "static semantic foreground overlap",
+      "approximate component-to-instance SKIoU matching",
+      "automatic line-ROI proposal geometry"
+    ],
+    "excluded": [
+      "EB-comet detection",
+      "temporal linking or tracking",
+      "growth, shrinkage, pause, catastrophe, or rescue",
+      "kymograph time-axis or rate validation",
+      "physical length or speed because calibration is not released",
+      "SAM, SAM2, SAM3, or any other learned-model inference"
+    ]
+  },
+  "study_design_limits": {
+    "released_split_is_named_train": true,
+    "strict_external_holdout": false,
+    "transductive_for_upstream_synthmt_claims": true,
+    "transductive_reason": "The paper states that one of the ten real reference frames sampled from each of 66 crops was annotated for evaluation. Those same ten-frame crop-level reference sets were used, without labels, to tune the SynthMT generator with DINOv2. The annotated evaluation pixels therefore participated in appearance matching even though their masks did not.",
+    "mtrack_labels_used_for_parameter_selection": false,
+    "mtrack_pixels_used_for_parameter_selection": false,
+    "source_video_mapping_released": false,
+    "biological_replicate_ids_released": false,
+    "upstream_source_summary": "The paper reports 66 crops derived from 44 IRM videos supplied by two wet labs, but the released rows do not identify the source video, lab, microscope, experiment, or condition.",
+    "independent_images_claimed": false,
+    "annotation_summary": "The paper reports two independent annotators for every released image. The pinned Hugging Face artifact exposes one instance-mask stack per image and does not identify or expose the second annotator in its schema.",
+    "interpretation": "A descriptive same-domain static-filament check. The 66 rows are not 66 independent biological replicates and must not be used for inferential p-values."
+  }
+}

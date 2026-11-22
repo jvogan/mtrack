@@ -1,0 +1,19 @@
+{
+ "about": "Tracking reply and biology table for DMSO_220412_cell0004_after.ome.tif.",
+ "stdout": "Growth rate: 19.8 µm/min ±4%, usable (1224 segments, 1147 tracks).\nTracked growth lifetime: 8.0 s.\nTracked growth length: 2.8 µm; both read short of true growth.\nComet density: 33.5 per 100 µm², usable with caveats: up to 41% of marks in bright regions are noise.\nNew comets: 137.8 per 100 µm²/min.\nComet disappearance rate: 7.2 per min of tracked growth, usable with caveats: a vanished comet is not necessarily a catastrophe.\n86.0% of growth segments in processes head away from the cell body.\nGrowth direction: R 0.07 (0 none, 1 one way).\nSpeed in cell body vs processes: 19.8 vs 19.9 µm/min.\nMarker: EB comets (judged from the image: spots move between frames).\nNext: Quote the median with its expected error and track count. Flags: --verbose.\nwrote result.json\nwrote biology.json\n",
+ "biology_table": [
+  "Biology: DMSO_220412_cell0004_after.ome.tif, 61 frames at 1.00 s, 0.147 µm/px, one field.",
+  "Measurement                      Value                        Spread / 95% CI                 n",
+  "Growth speed                     19.8 µm/min                  IQR 16.3-23.3; CI 19.4-20.2     1224 segments in 1147 tracks",
+  "Tracked growth lifetime          8.0 s                        IQR 6.0-12                      948 complete segments",
+  "Tracked growth length            2.8 µm                       IQR 1.8-4.2                     948 complete segments",
+  "Comet density                    34 per 100 µm²               IQR 33-34 over frames           61 frames, 901 µm² of cell",
+  "New comets                       138 per 100 µm²/min          CI 130-146                      1158 new tracks",
+  "Comet disappearance              7.16 per min tracked growth  CI 6.71-7.63                    1062 endings / 157 min",
+  "Growing away from cell body      86%                          CI 83-88%                       776 segments in processes",
+  "Growth direction                 R = 0.071                    mean 107.3°, Rayleigh p 0.0029  1147 tracks",
+  "Speed in cell body vs processes  19.8 vs 19.9 µm/min          body vs processes               371 / 820 segments",
+  "Comet density usable with caveats: up to 41% of marks in bright regions are noise.",
+  "Tracked lifetime and length end when a comet crosses, blurs, fades or leaves focus: 30% short in one simulation of neuron-like density."
+ ]
+}

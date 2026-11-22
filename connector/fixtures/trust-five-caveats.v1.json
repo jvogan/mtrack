@@ -1,0 +1,47 @@
+{
+ "growth_rate": {
+  "status": "usable_with_caveats",
+  "blocking": [],
+  "caveats": [
+   {
+    "code": "drift_not_estimable",
+    "source": "flag",
+    "reason": "Drift could not be checked: no fixed features."
+   },
+   {
+    "code": "growth_rate_linking_unmeasured",
+    "source": "measurement",
+    "reason": "The rate was not confirmed at other linking distances."
+   }
+  ],
+  "line": "Growth rate usable with caveats: median 15.8 µm/min (IQR 12.8–19.9), 464 segments in 440 of 567 tracks; error not estimated; 15.8 to 15.9 µm/min across settings; drift could not be checked: no fixed features (+1 more caveat).",
+  "next_step": "compare cells and experiments with mtrack table; the median's expected error is unknown."
+ },
+ "event_rates": {
+  "status": "usable_with_caveats",
+  "blocking": [],
+  "caveats": [
+   {
+    "code": "segments_from_comets",
+    "source": "flag",
+    "reason": "EB comets mark growing ends only; a vanished comet is not necessarily a catastrophe."
+   },
+   {
+    "code": "catastrophe_near_sampling_ceiling",
+    "source": "flag",
+    "reason": "Direction changes were lost; zero or missing comet disappearance rate is not evidence of rarity."
+   },
+   {
+    "code": "border_censoring_informative",
+    "source": "flag",
+    "reason": "The disappearance rate is given with and without tracks ending at the image edge."
+   }
+  ],
+  "line": "Comet disappearance rate usable with caveats: 8.66 comets stop being tracked per minute of growth after a comet's fifth detection (430 endings), 8.59 without edge endings, 1.16 back-gap reappearances per minute of tracked growth, and this movie resolves up to 15.0 per minute; EB comets mark growing ends only; a vanished comet is not necessarily a catastrophe (+2 more caveats).",
+  "next_step": "compare cells and experiments with mtrack table."
+ },
+ "routine_notes": [
+  "many_short_tracks",
+  "noise_dominated_tracking"
+ ]
+}

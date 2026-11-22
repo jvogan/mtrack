@@ -1,0 +1,523 @@
+{
+  "schema": "mtrack.viewer.v1",
+  "result": {
+    "schema": "mtrack.result.v1",
+    "mtrack_version": "0.1.0-fixture",
+    "generated_at": "2026-07-24T00:00:00Z",
+    "result_id": "sha256:f7c04db5180ae881659c8ebd6bf6d87b5ee27b975fba5b4161cd6330078ffef2",
+    "source": {
+      "filename": "eb3_tirf_demo.tif",
+      "path": "/nonexistent/eb3_tirf_demo.tif",
+      "sha256": null,
+      "n_frames": 8,
+      "height_px": 64,
+      "width_px": 64,
+      "dtype": "uint16",
+      "channel": 0,
+      "pixel_size_um": 0.107,
+      "frame_interval_s": 2,
+      "calibration_source": "user",
+      "pixel_size_calibration_source": "user",
+      "frame_interval_calibration_source": "user"
+    },
+    "params": {
+      "preprocess": {
+        "background": "rolling_ball",
+        "radius_px": 12,
+        "bleach_correction": "ratio",
+        "drift_correction": false
+      },
+      "detect": {
+        "method": "dog",
+        "sigma_px": [
+          1.2,
+          2.4
+        ],
+        "threshold_snr": 3,
+        "subpixel": "centroid"
+      },
+      "link": {
+        "method": "lap_motion",
+        "max_distance_px": 7,
+        "max_gap_frames": 2,
+        "motion_prior": "directed"
+      },
+      "dynamics": {
+        "segmenter": "l1_trend",
+        "min_segment_frames": 3,
+        "pause_speed_um_min": 1
+      }
+    },
+    "detections": [
+      {
+        "frame": 0,
+        "id": 0,
+        "y_px": 20,
+        "x_px": 10,
+        "intensity": 1180,
+        "snr": 6.1,
+        "sigma_px": 1.7,
+        "angle_rad": 0,
+        "elongation": 2.2
+      },
+      {
+        "frame": 1,
+        "id": 1,
+        "y_px": 20,
+        "x_px": 14.7,
+        "intensity": 1204,
+        "snr": 6.3,
+        "sigma_px": 1.7,
+        "angle_rad": 0,
+        "elongation": 2.3
+      },
+      {
+        "frame": 2,
+        "id": 2,
+        "y_px": 20,
+        "x_px": 19.4,
+        "intensity": 1150,
+        "snr": 5.9,
+        "sigma_px": 1.8,
+        "angle_rad": 0,
+        "elongation": 2.1
+      },
+      {
+        "frame": 3,
+        "id": 3,
+        "y_px": 20,
+        "x_px": 24.1,
+        "intensity": 1130,
+        "snr": 5.7,
+        "sigma_px": 1.8,
+        "angle_rad": 0,
+        "elongation": 2
+      },
+      {
+        "frame": 4,
+        "id": 4,
+        "y_px": 20,
+        "x_px": 28.8,
+        "intensity": 1099,
+        "snr": 5.5,
+        "sigma_px": 1.9,
+        "angle_rad": 0,
+        "elongation": 2
+      },
+      {
+        "frame": 5,
+        "id": 5,
+        "y_px": 20,
+        "x_px": 33.5,
+        "intensity": 1050,
+        "snr": 5.2,
+        "sigma_px": 1.9,
+        "angle_rad": 0,
+        "elongation": 1.9
+      },
+      {
+        "frame": 1,
+        "id": 6,
+        "y_px": 12,
+        "x_px": 12,
+        "intensity": 1310,
+        "snr": 6.8,
+        "sigma_px": 1.6,
+        "angle_rad": 0.785,
+        "elongation": 2.5
+      },
+      {
+        "frame": 2,
+        "id": 7,
+        "y_px": 15.3,
+        "x_px": 15.3,
+        "intensity": 1288,
+        "snr": 6.6,
+        "sigma_px": 1.6,
+        "angle_rad": 0.785,
+        "elongation": 2.4
+      },
+      {
+        "frame": 3,
+        "id": 8,
+        "y_px": 18.6,
+        "x_px": 18.6,
+        "intensity": 1250,
+        "snr": 6.4,
+        "sigma_px": 1.7,
+        "angle_rad": 0.785,
+        "elongation": 2.4
+      },
+      {
+        "frame": 4,
+        "id": 9,
+        "y_px": 21.9,
+        "x_px": 21.9,
+        "intensity": 1222,
+        "snr": 6.2,
+        "sigma_px": 1.7,
+        "angle_rad": 0.785,
+        "elongation": 2.3
+      },
+      {
+        "frame": 5,
+        "id": 10,
+        "y_px": 25.2,
+        "x_px": 25.2,
+        "intensity": 1190,
+        "snr": 6,
+        "sigma_px": 1.7,
+        "angle_rad": 0.785,
+        "elongation": 2.2
+      },
+      {
+        "frame": 6,
+        "id": 11,
+        "y_px": 25.4,
+        "x_px": 25.4,
+        "intensity": 1120,
+        "snr": 5.6,
+        "sigma_px": 1.8,
+        "angle_rad": 0.785,
+        "elongation": 1.7
+      },
+      {
+        "frame": 7,
+        "id": 12,
+        "y_px": 25.6,
+        "x_px": 25.6,
+        "intensity": 1075,
+        "snr": 5.3,
+        "sigma_px": 1.8,
+        "angle_rad": 0.785,
+        "elongation": 1.6
+      },
+      {
+        "frame": 3,
+        "id": 13,
+        "y_px": 40,
+        "x_px": 50,
+        "intensity": 890,
+        "snr": 3.9,
+        "sigma_px": 2,
+        "angle_rad": null,
+        "elongation": null
+      },
+      {
+        "frame": 4,
+        "id": 14,
+        "y_px": 40,
+        "x_px": 52,
+        "intensity": 870,
+        "snr": 3.7,
+        "sigma_px": 2,
+        "angle_rad": null,
+        "elongation": null
+      },
+      {
+        "frame": 5,
+        "id": 15,
+        "y_px": 40,
+        "x_px": 54,
+        "intensity": 845,
+        "snr": 3.6,
+        "sigma_px": 2.1,
+        "angle_rad": null,
+        "elongation": null
+      }
+    ],
+    "tracks": [
+      {
+        "id": 0,
+        "start_frame": 0,
+        "end_frame": 5,
+        "n_points": 6,
+        "n_gaps": 0,
+        "points": [
+          {
+            "frame": 0,
+            "y_px": 20,
+            "x_px": 10,
+            "det_id": 0,
+            "gap": false
+          },
+          {
+            "frame": 1,
+            "y_px": 20,
+            "x_px": 14.7,
+            "det_id": 1,
+            "gap": false
+          },
+          {
+            "frame": 2,
+            "y_px": 20,
+            "x_px": 19.4,
+            "det_id": 2,
+            "gap": false
+          },
+          {
+            "frame": 3,
+            "y_px": 20,
+            "x_px": 24.1,
+            "det_id": 3,
+            "gap": false
+          },
+          {
+            "frame": 4,
+            "y_px": 20,
+            "x_px": 28.8,
+            "det_id": 4,
+            "gap": false
+          },
+          {
+            "frame": 5,
+            "y_px": 20,
+            "x_px": 33.5,
+            "det_id": 5,
+            "gap": false
+          }
+        ],
+        "duration_s": 10,
+        "displacement_um": 2.5145,
+        "path_length_um": 2.5145,
+        "straightness": 1,
+        "mean_speed_um_min": 15.087,
+        "speed_sd_um_min": 0,
+        "direction_rad": 0,
+        "msd_alpha": 1.96,
+        "segments": [
+          {
+            "kind": "growth",
+            "start_frame": 0,
+            "end_frame": 5,
+            "speed_um_min": 15.087,
+            "length_um": 2.5145,
+            "duration_s": 10,
+            "r2": 0.999
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "start_frame": 1,
+        "end_frame": 7,
+        "n_points": 7,
+        "n_gaps": 0,
+        "points": [
+          {
+            "frame": 1,
+            "y_px": 12,
+            "x_px": 12,
+            "det_id": 6,
+            "gap": false
+          },
+          {
+            "frame": 2,
+            "y_px": 15.3,
+            "x_px": 15.3,
+            "det_id": 7,
+            "gap": false
+          },
+          {
+            "frame": 3,
+            "y_px": 18.6,
+            "x_px": 18.6,
+            "det_id": 8,
+            "gap": false
+          },
+          {
+            "frame": 4,
+            "y_px": 21.9,
+            "x_px": 21.9,
+            "det_id": 9,
+            "gap": false
+          },
+          {
+            "frame": 5,
+            "y_px": 25.2,
+            "x_px": 25.2,
+            "det_id": 10,
+            "gap": false
+          },
+          {
+            "frame": 6,
+            "y_px": 25.4,
+            "x_px": 25.4,
+            "det_id": 11,
+            "gap": false
+          },
+          {
+            "frame": 7,
+            "y_px": 25.6,
+            "x_px": 25.6,
+            "det_id": 12,
+            "gap": false
+          }
+        ],
+        "duration_s": 12,
+        "displacement_um": 2.0603,
+        "path_length_um": 2.0603,
+        "straightness": 1,
+        "mean_speed_um_min": 10.302,
+        "speed_sd_um_min": 3.9,
+        "direction_rad": 0.7854,
+        "msd_alpha": 1.71,
+        "segments": [
+          {
+            "kind": "growth",
+            "start_frame": 1,
+            "end_frame": 5,
+            "speed_um_min": 14.983,
+            "length_um": 1.9985,
+            "duration_s": 8,
+            "r2": 0.998
+          },
+          {
+            "kind": "pause",
+            "start_frame": 5,
+            "end_frame": 7,
+            "speed_um_min": 0.454,
+            "length_um": 0.0303,
+            "duration_s": 4,
+            "r2": 0.21
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "start_frame": 3,
+        "end_frame": 5,
+        "n_points": 3,
+        "n_gaps": 0,
+        "points": [
+          {
+            "frame": 3,
+            "y_px": 40,
+            "x_px": 50,
+            "det_id": 13,
+            "gap": false
+          },
+          {
+            "frame": 4,
+            "y_px": 40,
+            "x_px": 52,
+            "det_id": 14,
+            "gap": false
+          },
+          {
+            "frame": 5,
+            "y_px": 40,
+            "x_px": 54,
+            "det_id": 15,
+            "gap": false
+          }
+        ],
+        "duration_s": 4,
+        "displacement_um": 0.428,
+        "path_length_um": 0.428,
+        "straightness": 1,
+        "mean_speed_um_min": 6.42,
+        "speed_sd_um_min": 0,
+        "direction_rad": 0,
+        "msd_alpha": null
+      }
+    ],
+    "summary": {
+      "n_detections": 16,
+      "n_tracks": 3,
+      "n_tracks_analysed": 2,
+      "min_track_length_frames": 5,
+      "median_speed_um_min": 10.302,
+      "mean_track_duration_s": 8.667,
+      "growth_rate_um_min": {
+        "mean": 15.035,
+        "sd": 0.074,
+        "median": 15.035,
+        "n": 2
+      },
+      "catastrophe_freq_per_min": {
+        "upper": 6.667,
+        "lower": 2.222,
+        "point": null,
+        "excluding_border_terminations": 6.667,
+        "calibration_ratio": null,
+        "convention": "per minute of growth"
+      },
+      "catastrophe_freq_per_um": {
+        "upper": 0.444,
+        "lower": 0.148
+      },
+      "percent_time": {
+        "growth": 81.8,
+        "pause": 18.2,
+        "shrink": 0
+      },
+      "dynamicity_um_min": null,
+      "shrink_rate_um_min": null,
+      "rescue_freq_per_min": null
+    },
+    "qc": {
+      "linking_distance_px": 7,
+      "linking_distance_um": 0.749,
+      "expected_step_px_at_20um_min": 6.23,
+      "track_length_histogram": {
+        "bins": [
+          1,
+          2,
+          3,
+          5,
+          8,
+          13,
+          21
+        ],
+        "counts": [
+          0,
+          0,
+          1,
+          2,
+          0,
+          0,
+          0
+        ]
+      },
+      "fraction_tracks_lt_5_frames": 0.3333,
+      "drift_px_per_frame": [
+        0.01,
+        -0.02
+      ],
+      "mean_snr": 5.8,
+      "flags": [
+        {
+          "level": "warn",
+          "code": "many_short_tracks",
+          "message": "33% of tracks are <5 frames; consider raising the detection threshold or lowering the linking distance."
+        },
+        {
+          "level": "info",
+          "code": "segments_from_comets",
+          "message": "Shrinkage and rescue cannot be measured from EB comets alone; the catastrophe frequency reported here is a comet-disappearance rate over observed growth time. See docs/SCIENCE.md."
+        }
+      ]
+    }
+  },
+  "movie": {
+    "encoding": "png",
+    "n_frames": 8,
+    "tile_w_px": 32,
+    "tile_h_px": 32,
+    "display_scale": 0.5,
+    "cols": 4,
+    "rows": 2,
+    "frames_per_sheet": 8,
+    "sheets": [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABACAAAAAD3vSCjAAAgS0lEQVR4AQFAIL/fABweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gAB8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweAB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cACAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHR4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fAB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiEmMCUfIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdABweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHCdZh1glHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiEdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gAB8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdIC2I5YcwHR4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0gJS4pHh8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHSAcHiAdHxweIB0fHB4gHR8cHiAdHxweAB0fHB4gHh8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHShViFomHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAmV4RWKh0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxwfKS0oHR8gHR8cHiAdHxweIB0fHB4gHR8cACAdHx0mLyUgHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB4pNTYpHh8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB8wheGMPSkeHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8lVYVVMComIR0fHB4gHR8cHiAdHxweIB0fAB4gHSdQfVQlHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAlVX5TKB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxwnWI2JglAoHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB4vgdqNXnxNJiAdHxweIB0fHB4gHR8cHiAdABweISx+zX0vHh8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB8vf9R+LSEdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8dKD+DzXktIR0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAmVoJjhcd7Kh8gHR8cHiAdHxweIB0fHB4gAB8cHihRflAmIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxwmVX9UJB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHCdSelEkHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4hJi8tUHxOJxweIB0fHB4gHR8cHiAdHxweAB0fHB8oLCcdHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8dJi8lIBweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHx0mLyUgHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB4gJCwoHh8cHiAdHxweIB0fHB4gHR8cACAdHxweIR0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB8gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHyAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHx0eIB0fHB4gHR8cHiAdHxweIB0fAB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdABweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gAB8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweAB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB4gHR4gHR8cACAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cICsvKh4eIB0fAB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0gJ09xTiodHiAdABweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAeMW2kcS8gHB4gAB8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4hKFBtTyseHxweAB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIigxJyAgHR8cACAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiEeIBweIB0fAB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdABweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gAB8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweAB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cACAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fAB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdABweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gAB8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweAB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cACAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fAB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdABweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gAB8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweAB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cACAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fAB4gHR8cHiAdHxweIB0gHR8gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHSAdHyAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdABweIB0fHB4gHR8cHyInMSYgIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIicwJiAgHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gAB8cHiAdHxweIB4nLDBXfFUmHyAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8dKFR4UyYfIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweAB0fHB4gHR8cHihSg2OFxXwxHR4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB4gLXm+eDAdHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHR4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4hHR8cHiAdHxweIB0fHB4gHR8cACAdHxweIB0fHS2D1YxhflYnIBweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8dJi8mKlB5VCcgHB4gHR8cHiAdHxweIB0fHB4gHR8cHiElLSQfIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdICMsJx4fHB4gHR8cHiAdHxweIB0fAB4gHR8cHiAdHyRTg1QxLigiHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0nUH9UJyktKCIdHxweIB0fHB4gHR8cHiAdHxweIB0fHCZReFAkHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gJE5zTScdHxweIB0fHB4gHR8cHiAdABweIB0fHB4gHSAkLSgfIB0eIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiEsgM9/Lx8gHR4gHR8cHiAdHxweIB0fHB4gHR8cHiAdICp5yHgtHR4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxwfLnTAcywhHR8cHiAdHxweIB0fHB4gAB8cHiAdHxweIB0fHR4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4oUYBQJiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHSdNeVElHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cJU90TiMeIB0fHB4gHR8cHiAdHxweAB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxwfKCwnHR4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB4nKiYhHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHSUuJCAcHiAdHxweIB0fHB4gHR8cACAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiEdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdIBweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxwfIB0fHB4gHR8cHiAdHxweIB0fAB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxwfIR4fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0gHh8gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdABweIB0fHB4gHR8cHiAdHxweIB0fHB4gHSEnMCsfHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiMqNCkhIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gAB8cHiAdHxweIB0fHB4gHR8cHiAdHxweIShPa04rHh8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHStTblIpHyAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweAB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHzJsomswIR0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdITFvn240Hh4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cACAdHxweIB0fHB4gHR8cHiAdHxweIB0fHSlQbE8nHyAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHixPb1MqIBweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fAB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHx4pMighHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweICAsMSsjHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdABweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8dHyEdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAeIR0eIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gAB8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweAB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cACAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fAB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdABweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gAB8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweAB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cACAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fHB4gHR8cHiAdHxweIB0fcZP4Mt5EhT0AAAAASUVORK5CYII="
+    ],
+    "contrast": {
+      "mode": "percentile",
+      "lo": 20,
+      "hi": 1400,
+      "invert": false
+    },
+    "bytes": 8324
+  }
+}

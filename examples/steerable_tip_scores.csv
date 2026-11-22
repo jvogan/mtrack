@@ -1,0 +1,4 @@
+preset,n_frames,n_ground_truth_points,n_predicted_points,method,threshold_snr,truth_position,predicted_position,recall,precision,rmse_px,along_axis_median_px,across_axis_median_px
+realistic_tirf,120,1506,1428,steerable,8.0,as_recorded,centroid,0.551792828685,0.581932773109,2.169465,-2.230182,0.008800
+realistic_tirf,120,1506,1428,steerable,8.0,tip,centroid,0.164010624170,0.172969187675,2.284272,-2.387504,0.016288
+realistic_tirf,120,1506,1428,steerable,8.0,tip,tip,0.565737051793,0.596638655462,0.666495,0.085806,-0.009730

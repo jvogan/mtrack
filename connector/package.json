@@ -1,0 +1,42 @@
+{
+  "name": "mtrack-connector",
+  "version": "0.1.1",
+  "private": true,
+  "description": "Measure microtubule growth and dynamics in time-lapse movies with your AI agent: growth rates with a verdict, tracks to check on the movie, kymographs, regions and comparisons.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "npm run typecheck && npm run build:server && npm run build:artifact && npm run build:app && npm run notices",
+    "build:server": "node scripts/build-server.mjs",
+    "build:app": "node scripts/build-app.mjs",
+    "build:artifact": "node scripts/build-artifact-template.mjs",
+    "notices": "node scripts/generate-third-party-notices.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "doctor": "node scripts/doctor.mjs",
+    "smoke:app": "node app-smoke.mjs",
+    "smoke:identity": "node scripts/identity-seam.mjs",
+    "smoke:python-compat": "node scripts/python-compat-smoke.mjs",
+    "doctor:unregistered": "node scripts/doctor.mjs --skip-config --strict",
+    "test:regressions": "node scripts/regression-tests.mjs",
+    "install-local": "node scripts/install-local.mjs",
+    "check-local": "node scripts/install-local.mjs --check",
+    "remove-local": "node scripts/install-local.mjs --remove",
+    "setup": "node ../scripts/setup_claude_science.mjs",
+    "setup:check": "node ../scripts/setup_claude_science.mjs --check",
+    "test:onboarding": "node ../scripts/setup_claude_science.test.mjs && node ../scripts/setup_codex.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "1.7.4",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^25.2.1",
+    "esbuild": "^0.28.0",
+    "playwright": "1.62.0",
+    "typescript": "~5.9.3"
+  }
+}

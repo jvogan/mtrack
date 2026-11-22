@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mtrack-title" content="dev harness">
+<title>mtrack viewer — dev harness</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./src/style.css">
+<style>
+  /* Harness chrome only — never shipped. */
+  .harness {
+    position: fixed; inset: 0; display: grid; place-items: center;
+    background: var(--mt-bg); z-index: 10; padding: 24px;
+  }
+  .harness .card {
+    max-width: 560px; padding: 20px 24px; background: var(--mt-bg);
+    border: 1px solid var(--mt-line); border-radius: var(--mt-r-card);
+  }
+  .harness h1 { margin: 0 0 8px; font-size: var(--mt-t-section); font-weight: 650; }
+  .harness p { color: var(--mt-ink-2); font-size: var(--mt-t-ui); margin: 0 0 12px; }
+  .harness code {
+    font-family: var(--mt-mono); font-size: var(--mt-t-meta); background: var(--mt-surface);
+    padding: 1px 5px; border-radius: 4px;
+  }
+  .harness input[type="file"] { font-size: var(--mt-t-ui); margin-top: 6px; }
+  .harness .err { color: var(--mt-bad); font-size: var(--mt-t-ui); margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="mtrack-root"></div>
+
+<div class="harness" id="harness">
+  <div class="card">
+    <h1>mtrack viewer — dev harness</h1>
+    <p>
+      This page loads <code>src/*.js</code> as real ES modules, so edits show up on
+      reload without running <code>build.mjs</code>. ES modules need a server:
+      <code>python3 -m http.server 8000</code> from the repository root, then open
+      <code>/viewer/</code>.
+    </p>
+    <p>
+      It looks for <code>viewer/dev-bundle.json</code> (gitignored). Create one with:
+      <code>python viewer/make_demo.py --no-movie --json-out viewer/dev-bundle.json --out /tmp/x.html</code>
+      — or pick any <code>mtrack.viewer.v1</code> JSON file here:
+    </p>
+    <input type="file" id="picker" accept="application/json,.json">
+    <div class="err" id="harness-error"></div>
+  </div>
+</div>
+
+<script type="module">
+import { mount, showFatal } from './src/app.js';
+
+const harness = document.getElementById('harness');
+const host = document.getElementById('mtrack-root');
+const errorBox = document.getElementById('harness-error');
+
+function start(bundle, title) {
+  harness.remove();
+  try {
+    mount(bundle, host, title);
+  } catch (err) {
+    showFatal(err, host);
+  }
+}
+
+document.getElementById('picker').addEventListener('change', (ev) => {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      start(JSON.parse(String(reader.result)), file.name);
+    } catch (err) {
+      errorBox.textContent = 'Could not parse that file: ' + err.message;
+    }
+  };
+  reader.readAsText(file);
+});
+
+fetch('./dev-bundle.json')
+  .then((r) => (r.ok ? r.json() : Promise.reject(new Error('no dev-bundle.json'))))
+  .then((bundle) => start(bundle, 'dev-bundle.json'))
+  .catch(() => { /* fall through to the file picker */ });
+</script>
+</body>
+</html>

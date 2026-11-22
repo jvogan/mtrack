@@ -1,0 +1,244 @@
+{
+  "note": "Agreement of mtrack with published TrackMate output on a real live-cell EB1-GFP movie, as numbers only. The reference is TrackMate v7.12.2 OUTPUT at its authors' settings, not a hand annotation. Recall says how much of that output mtrack recovers. Unmatched mtrack detections cannot be classified as errors from this reference.",
+  "what_it_shows": "Raw mtrack detections and filtered/gap-closed mtrack tracks scored against TrackMate detections and tracks on all 34 frames. This is tracker agreement, not correctness.",
+  "measured": {
+    "detector_agreement": {
+      "reference_detections": 1477,
+      "mtrack_raw_detections": 2319,
+      "matched": 1367,
+      "reference_detections_unmatched": 110,
+      "unmatched_mtrack_detections": 952,
+      "recall": 0.925525,
+      "localisation_rmse_px": 0.434004,
+      "caveat": "The unmatched count is disagreement with TrackMate, not an error count: this tool-derived reference cannot adjudicate the extra detections."
+    },
+    "track_level_agreement": {
+      "metric": "IDF1",
+      "idf1": 0.317043,
+      "reference_tracks": 399,
+      "mtrack_tracks": 305,
+      "identity_switches": 390,
+      "track_purity": 0.264291,
+      "target_effectiveness": 0.61476,
+      "mtrack_scored_points": 2554,
+      "mtrack_measured_points_after_filter": 2306,
+      "mtrack_gap_interpolated_points": 248,
+      "mtrack_raw_detections_not_in_scored_tracks": 13,
+      "caveat": "IDF1 is identity similarity to TrackMate output, not accuracy against biological truth."
+    },
+    "speed_reporting": "No speed is reported. With unknown pixel size and frame interval, only px/frame would be defensible."
+  },
+  "source": {
+    "dataset_id": "zenodo-14043236-eb1-test",
+    "name": "EB1-GFP comets (Mimori-Kiyosue et al. 2000), test split, with TrackMate reference tracks",
+    "doi": "10.5281/zenodo.14043236",
+    "licence": "CC-BY-4.0 (Zenodo) / Elsevier user licence (Curr Biol upstream)",
+    "licence_tier": "noncommercial",
+    "creators": [
+      "Mimori-Kiyosue, Yuko",
+      "Shiina, Nobuyuki",
+      "Tsukita, Shoichiro",
+      "Zhang, Zixian"
+    ],
+    "source_record": "https://doi.org/10.5281/zenodo.14043236",
+    "attribution": "EB1-GFP movie: Movie 2 of Y. Mimori-Kiyosue, N. Shiina and S. Tsukita, \"The dynamic behavior of the APC-binding protein EB1 on the distal ends of microtubules\", Curr Biol 10:865-868 (2000), doi:10.1016/S0960-9822(00)00600-X. Frames and TrackMate reference tracks: \"Subcellular behavior model enables highly precise temporal super-resolved live-cell imaging\" by Zixian Zhang, DOI 10.5281/zenodo.14043236, deposited under CC BY 4.0.",
+    "modifications": "None to the movie. mtrack tracked the frames and scored its detections and tracks against the supplied TrackMate output; this record holds the resulting numbers and no pixels. The source creators do not endorse it.",
+    "sha256": "1392e1bba3d81638fa98b70aaf7e067c682f98c6f795e9b86cf5a2ba9677c970",
+    "archive_bytes": 12137710,
+    "movie": {
+      "kind": "frame-directory",
+      "path": "real_unz/REAL/EB1/test",
+      "glob": "frame*.tif"
+    },
+    "frames": 34,
+    "shape_yx": [
+      352,
+      288
+    ],
+    "dtype": "uint8",
+    "reference": {
+      "format": "trackmate-xml",
+      "path": "real_unz/REAL/EB1/test/_Tracks.xml",
+      "tracks": 399,
+      "detections": 1477,
+      "kind": "tool-output",
+      "note": "TrackMate v7.12.2 OUTPUT at whatever settings its authors chose, not a hand annotation. Recall against it is interpretable; precision against it is NOT an error rate, because a detection TrackMate missed is indistinguishable here from a false positive. See research/DATA.md."
+    },
+    "calibration": {
+      "pixel_size_um": null,
+      "frame_interval_s": null,
+      "source": "none-in-file",
+      "runtime_source": "assumed",
+      "note": "ImageDescription is a bare tifffile JSON shape tag, {\"shape\": [352, 288]} — no ImageJ keys, no pixel size, no frame interval. XResolution is 1/1 with ResolutionUnit NONE. Nothing usable exists in the file or the deposit, so results carry calibration_source='assumed' and the no_calibration flag. Score in pixels, not nm."
+    }
+  },
+  "reproduce": "PYTHONPATH=python/src .venv/bin/python scripts/demo_eb1_reference.py",
+  "tool": "scripts/demo_eb1_reference.py",
+  "method": {
+    "seed": 0,
+    "match_radius_px": 3.0,
+    "matching": "mtrack.validate.score: per-frame Hungarian assignment on Euclidean distance, gated at 3 px",
+    "detector_surface": "raw Result.detections; no track filter or gap points",
+    "track_surface": "Result.points after linking, min-length filtering, and gap closing; IDF1 is reported as similarity to TrackMate identities",
+    "pipeline_defaults": "Detection threshold 5.0, the threshold the eb1-test row of examples/benchmark_real.csv records; spot size and link distance are auto-chosen.",
+    "non_default_parameters": {
+      "threshold_snr": {
+        "value": 5.0,
+        "package_default": "automatic",
+        "why": "The registered-reference benchmark row for this split records this threshold; this receipt measures the same run."
+      },
+      "min_track_length_frames": {
+        "value": 2,
+        "package_default": 5,
+        "why": "Same registered-reference method as benchmark_real.py. The TrackMate reference has median length 3 frames, so the package default would make this mostly a test of the length cutoff."
+      },
+      "run_dynamics": {
+        "value": false,
+        "package_default": true,
+        "why": "Pixel size and frame interval are unknown, so physical dynamics would be fabricated."
+      }
+    },
+    "actual_detector_parameters": {
+      "method": "dog",
+      "elongation": 3.0,
+      "n_orientations": 12,
+      "sigma_px": 1.7,
+      "threshold_snr": 5.0,
+      "min_separation_px": 3.4,
+      "edge_margin_px": 3.4,
+      "threshold_snr_source": "user",
+      "n_detections": 2319,
+      "threshold_provenance": {
+        "method": "dog",
+        "threshold_snr": 5.0,
+        "threshold_abs": null,
+        "noise_estimator": "mad",
+        "n_frames": 34,
+        "n_frames_without_measurable_noise": 0,
+        "frames_without_measurable_noise": [],
+        "tied_response_fraction": null,
+        "threshold_snr_applied_to_all_frames": true,
+        "measurement_provenance": {
+          "detection_image_stage": "analysis_preprocessed",
+          "photometry_image_stage": "analysis_preprocessed",
+          "profile_measurement_image_stage": null,
+          "localisation_support_radius_px": 4,
+          "photometry_support_radius_px": 6,
+          "tip_profile_reach_px": null,
+          "detections_with_incomplete_localisation_support": [
+            1317,
+            1667,
+            1668
+          ],
+          "detections_with_incomplete_photometry_support": [
+            140,
+            276,
+            338,
+            339,
+            406,
+            619,
+            692,
+            693,
+            836,
+            969,
+            1036,
+            1037,
+            1110,
+            1174,
+            1317,
+            1393,
+            1593,
+            1594,
+            1665,
+            1666,
+            1667,
+            1668,
+            1669,
+            1866,
+            1991,
+            1992,
+            1993,
+            2059,
+            2060,
+            2187,
+            2188,
+            2318
+          ],
+          "detections_with_incomplete_tip_profile_support": [],
+          "photometry_support_complete_for_all_detections": false,
+          "detections_with_unmeasurable_background_noise": [],
+          "tip_profile_support_complete_for_all_detections": null,
+          "incomplete_support_policy": "measurement_null_detection_retained"
+        }
+      },
+      "noise_by_brightness": {
+        "method": "persistence_against_time_shuffled_pairs",
+        "radius_px": 17.655,
+        "strata": {
+          "dark": {
+            "area_fraction": 0.8139,
+            "marks_per_frame": 24.03,
+            "n_marks": 793,
+            "persist_share": 0.9029,
+            "persist_share_shuffled": 0.7175,
+            "noise_share_at_most": 0.3438
+          },
+          "dim": {
+            "area_fraction": 0.093,
+            "marks_per_frame": 22.91,
+            "n_marks": 756,
+            "persist_share": 0.9921,
+            "persist_share_shuffled": 0.9325,
+            "noise_share_at_most": 0.1176
+          },
+          "bright": {
+            "area_fraction": 0.093,
+            "marks_per_frame": 21.36,
+            "n_marks": 705,
+            "persist_share": 0.9631,
+            "persist_share_shuffled": 0.9064,
+            "noise_share_at_most": 0.3939
+          }
+        }
+      }
+    },
+    "actual_link_parameters_px_only": {
+      "method": "lap_motion",
+      "max_gap_frames": 2,
+      "velocity_alpha": 0.5,
+      "angle_penalty": 1.0,
+      "alt_cost_factor": 0.6,
+      "gate_source": "nearest_neighbour_percentile",
+      "max_distance_px": 17.655191743921943,
+      "linking_distance_px": 17.655191743921943,
+      "n_segments_before_gap_closing": 479,
+      "gap_max_angle_rad": 0.5235987755982988,
+      "gap_cost_power": 1.5,
+      "n_gaps_closed": 161,
+      "n_tracks": 318,
+      "n_gap_points": 248,
+      "min_track_length_frames": 2,
+      "min_displacement_px": 0.0,
+      "n_tracks_before_filter": 318,
+      "gate_diagnostics_px": {
+        "source": "nearest_neighbour_percentile",
+        "percentile": 50.0,
+        "safety": 2.5,
+        "nn_displacement_p50_px": 7.062076697568777,
+        "nn_displacement_p95_px": 17.272111744910944,
+        "median_within_frame_spacing_px": 12.650086443566328,
+        "unclamped_px": 17.655191743921943,
+        "physical_limit_px": null,
+        "value_px": 17.655191743921943,
+        "n_samples": 2254
+      },
+      "calibration_note": "Unit-converted diagnostics are deliberately omitted because pixel size and frame interval are unknown. Pixel-space gates are authoritative."
+    }
+  },
+  "runtime": {
+    "network": "Dataset access is through mtrack.datasets. The archive is fetched only with the non-commercial opt-in and is hash-verified there; movie bytes are never written under examples/demo.",
+    "external_requests_during_cached_run": []
+  },
+  "files": {},
+  "file_sha256": {}
+}

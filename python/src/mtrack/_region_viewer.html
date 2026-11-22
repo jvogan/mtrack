@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="en" data-theme="__MTRACK_THEME__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="mtrack-payload-sha256" content="__MTRACK_PAYLOAD_SHA__">
+<meta name="mtrack-region-viewer-template-sha256" content="__MTRACK_TEMPLATE_SHA__">
+<title>__MTRACK_TITLE__ · mtrack</title>
+<style>
+:root, :root[data-theme="light"] {
+  color-scheme: light;
+  --mt-bg: #ffffff;            /* page */
+  --mt-surface: #f5f6f8;       /* toolbars, table head, wells */
+  --mt-surface-2: #eceef2;     /* hover and selected fill */
+  --mt-matte: #090a0c;         /* behind imagery, every theme */
+  --mt-ink: #14171c;           /* text and the one primary fill */
+  --mt-ink-2: #454b55;         /* secondary text */
+  --mt-ink-3: #626975;         /* tertiary text; 4.5:1 or better on all three surfaces */
+  --mt-on-ink: #ffffff;
+  --mt-line: #e2e5ea;          /* hairlines and card borders */
+  --mt-line-control: #8a92a0;  /* input, checkbox, radio boundaries; 3:1 on bg */
+  --mt-ok: #17754a;    --mt-ok-bg: #e7f4ec;
+  --mt-warn: #7d5200;  --mt-warn-bg: #fff3d1;
+  --mt-bad: #b3261e;   --mt-bad-bg: #fdecea;
+  --mt-focus: #1f6feb;
+  --mt-shadow-thumb: 0 1px 2px rgba(20, 23, 28, .14);
+  --mt-shadow-pop: 0 8px 28px rgba(20, 23, 28, .16);
+
+  --mt-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mt-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --mt-t-title: 22px;    /* page title, 650, line-height 1.25, letter-spacing -0.01em */
+  --mt-t-section: 18px;  /* section heading, 650, 1.3 */
+  --mt-t-sub: 16px;      /* sub-heading and card title, 600, 1.35 */
+  --mt-t-body: 15px;     /* prose, 400, 1.5 */
+  --mt-t-ui: 14px;       /* controls and table cells, 1.4 */
+  --mt-t-meta: 13px;     /* units, column heads, badges: the floor */
+
+  --mt-s1: 4px; --mt-s2: 8px; --mt-s3: 12px; --mt-s4: 16px; --mt-s5: 24px; --mt-s6: 32px;
+  --mt-r-control: 8px; --mt-r-card: 12px; --mt-r-stage: 10px; --mt-r-pill: 999px;
+  --mt-h-control: 36px;  /* 32px is allowed only in the on-stage toolbar */
+}
+/* Dark tokens apply on screen only, so a page printed from the dark theme
+   uses the light palette on white paper. */
+@media screen {
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --mt-bg: #17191d;
+  --mt-surface: #1f2227;
+  --mt-surface-2: #2b2f36;
+  --mt-ink: #eef0f3;
+  --mt-ink-2: #c3c8d0;
+  --mt-ink-3: #9aa1ad;
+  --mt-on-ink: #14171c;
+  --mt-line: #2f333a;
+  --mt-line-control: #737b88;
+  --mt-ok: #6bd29a;    --mt-ok-bg: #16301f;
+  --mt-warn: #f0c36a;  --mt-warn-bg: #3a2d10;
+  --mt-bad: #ff9a90;   --mt-bad-bg: #43201c;
+  --mt-focus: #6ea8ff;
+  --mt-shadow-thumb: 0 1px 2px rgba(0, 0, 0, .5);
+  --mt-shadow-pop: 0 8px 28px rgba(0, 0, 0, .55);
+}
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    color-scheme: dark;
+    --mt-bg: #17191d;
+    --mt-surface: #1f2227;
+    --mt-surface-2: #2b2f36;
+    --mt-ink: #eef0f3;
+    --mt-ink-2: #c3c8d0;
+    --mt-ink-3: #9aa1ad;
+    --mt-on-ink: #14171c;
+    --mt-line: #2f333a;
+    --mt-line-control: #737b88;
+    --mt-ok: #6bd29a;    --mt-ok-bg: #16301f;
+    --mt-warn: #f0c36a;  --mt-warn-bg: #3a2d10;
+    --mt-bad: #ff9a90;   --mt-bad-bg: #43201c;
+    --mt-focus: #6ea8ff;
+    --mt-shadow-thumb: 0 1px 2px rgba(0, 0, 0, .5);
+    --mt-shadow-pop: 0 8px 28px rgba(0, 0, 0, .55);
+  }
+}
+/* The light and dark themes use a black image matte. Saturated colours
+   encode data. Fonts come from the system stack. */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--mt-bg);color:var(--mt-ink);font:400 var(--mt-t-body)/1.5 var(--mt-font);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus{outline:none}
+:root:not([data-pointer-focus]) :focus-visible{outline:2px solid var(--mt-ink);outline-offset:2px}
+code{font:var(--mt-t-ui)/1.4 var(--mt-mono)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--mt-s2);height:var(--mt-h-control);padding:0 14px;border-radius:var(--mt-r-control);border:1px solid transparent;font-size:var(--mt-t-ui);font-weight:500;line-height:1;white-space:nowrap;cursor:pointer;transition:background-color 120ms ease-out,color 120ms ease-out}
+.btn.primary{background:var(--mt-ink);border-color:var(--mt-ink);color:var(--mt-on-ink);font-weight:600}
+.btn.primary:hover{background:var(--mt-ink-2);border-color:var(--mt-ink-2)}
+.btn.secondary{background:var(--mt-bg);border-color:var(--mt-line-control)}
+.btn.secondary:is(:hover,:focus){background:var(--mt-surface-2)}
+.btn.quiet{background:transparent;color:var(--mt-ink-2)}
+.btn.quiet:hover{background:var(--mt-surface);color:var(--mt-ink)}
+.btn.quiet:focus{background:var(--mt-surface-2);color:var(--mt-ink)}
+.btn.icon{width:var(--mt-h-control);padding:0;font-size:17px}
+.btn:disabled{background:transparent;border-color:var(--mt-line);color:var(--mt-ink-3);cursor:default}
+
+.page{position:relative;display:grid;grid-template-areas:"head" "tools" "workspace" "transport" "drawer";grid-template-rows:32px 40px minmax(0,1fr) 36px auto;height:100vh;height:100dvh;overflow:hidden}
+.page-head{grid-area:head;display:flex;align-items:center;gap:var(--mt-s2);min-width:0;padding:0 100px 0 var(--mt-s3);overflow:hidden}
+h1,.movie-name{min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h1{flex:none;font-size:var(--mt-t-body);font-weight:650;line-height:32px}
+.movie-name{color:var(--mt-ink-2);font-size:var(--mt-t-ui)}
+.toolbar{grid-area:tools;position:relative;display:flex;align-items:center;gap:var(--mt-s2);min-width:0;padding:0 var(--mt-s3);background:var(--mt-surface);border-block:1px solid var(--mt-line);z-index:2}
+.toolbar .btn{height:32px;padding:0 var(--mt-s2);font-weight:500}
+.toolbar .btn.primary{font-weight:600}
+.toolbar .btn[aria-expanded=true],.toolbar-menu[open]>summary{background:var(--mt-surface-2);color:var(--mt-ink);font-weight:600}
+.tool-icon{display:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#filters{width:clamp(100px,24vw,224px);min-width:0;height:32px;padding:0 var(--mt-s1);border:1px solid var(--mt-line-control);border-radius:var(--mt-r-control);background:var(--mt-bg);font-size:var(--mt-t-ui);text-overflow:ellipsis}
+.region-picker{position:relative;display:flex;min-width:0}
+.workspace{grid-area:workspace;display:grid;grid-template-columns:minmax(0,1fr) clamp(210px,28%,260px);grid-template-rows:minmax(0,1fr);gap:var(--mt-s4);min-height:0;padding:var(--mt-s2) var(--mt-s3)}
+.workspace[data-layout=below]{grid-template-columns:minmax(0,1fr);grid-template-rows:var(--map-height,0px) auto;align-content:start;row-gap:var(--mt-s2)}
+.stage{position:relative;align-self:start;justify-self:center;width:var(--map-width,0px);height:var(--map-height,0px);min-height:0;min-width:0;background:var(--mt-matte);border-radius:var(--mt-r-stage);overflow:hidden}
+#microscopy{display:block;width:100%;height:auto;cursor:crosshair}
+.load{position:absolute;top:var(--mt-s2);left:var(--mt-s2);right:var(--mt-s2);margin:0;color:#fff}
+.plate{position:absolute;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.6);color:#fff;font-size:var(--mt-t-ui);line-height:1.35;font-variant-numeric:tabular-nums;pointer-events:none}
+.scale{right:10px;bottom:10px;padding:6px 8px 3px;text-align:center}
+.scale i{display:block;height:3px;margin:0 auto 4px;background:#fff;border-radius:1px}
+
+.transport{grid-area:transport;position:relative;display:flex;align-items:center;gap:var(--mt-s2);min-width:0;padding:0 var(--mt-s3);border-block:1px solid var(--mt-line);background:var(--mt-surface);z-index:3}
+.play{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;border:0;background:var(--mt-ink);color:var(--mt-on-ink);font-size:14px;line-height:1;cursor:pointer;flex:none}
+.play:is(:hover,:focus,[aria-expanded=true]){background:var(--mt-ink-2)}
+.ic-fill{display:block;width:20px;height:20px;flex:none}
+.ic-fill path{fill:currentColor}
+.play .i-pause,.play[data-playing] .i-play{display:none}
+.play[data-playing] .i-pause{display:block}
+.play-control,.counter{position:relative;flex:none}
+.counter{display:grid}
+.counter>*{grid-area:1/1}
+.counter-size{visibility:hidden;padding:0 var(--mt-s2);border:1px solid transparent;font-size:var(--mt-t-ui);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.counter .btn{padding:0 var(--mt-s2);font-variant-numeric:tabular-nums}
+.counter-edit{width:100%;min-width:0;height:32px;padding:0 var(--mt-s2);border:1px solid var(--mt-line-control);border-radius:var(--mt-r-control);background:var(--mt-bg);font-size:var(--mt-t-ui);font-variant-numeric:tabular-nums}
+#filters:focus,.counter-edit:focus,.playback select:focus{background:var(--mt-surface-2)}
+.range{flex:1 1 0;min-width:28px;height:24px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;--fill:0%}
+.range::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--mt-ink) 0 var(--fill),var(--mt-surface-2) var(--fill) 100%)}
+.range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border:0;border-radius:50%;background:var(--mt-ink);box-shadow:var(--mt-shadow-thumb)}
+.range::-moz-range-track{height:6px;border-radius:3px;background:var(--mt-surface-2)}
+.range::-moz-range-progress{height:6px;border-radius:3px;background:var(--mt-ink)}
+.range::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--mt-ink);box-shadow:var(--mt-shadow-thumb)}
+.toolbar-menu{position:relative;flex:none}
+.toolbar-menu>summary{list-style:none}
+.toolbar-menu>summary::-webkit-details-marker{display:none}
+.toolbar-menu>summary::after{content:"▾";font-size:var(--mt-t-meta)}
+.popover{position:absolute;z-index:1;top:calc(100% + var(--mt-s2));right:0;display:grid;justify-items:start;gap:var(--mt-s1);width:max-content;padding:var(--mt-s2);border:1px solid var(--mt-line);border-radius:var(--mt-r-control);background:var(--mt-bg);box-shadow:var(--mt-shadow-pop)}
+.toolbar-menu:not([open]) .popover{display:none}
+.popover-actions{justify-items:stretch}
+.popover-actions .btn{justify-content:start}
+.layer-theme{border-top:1px solid var(--mt-line);width:100%;padding-top:var(--mt-s1)}
+.toolbar-message{position:absolute;top:100%;right:var(--mt-s3);padding:var(--mt-s2) var(--mt-s3);border-radius:var(--mt-r-control);background:var(--mt-bg);box-shadow:var(--mt-shadow-pop);font-size:var(--mt-t-ui);z-index:2;margin:var(--mt-s2) 0 0}
+.copy-scratch{position:fixed;opacity:0;pointer-events:none}
+.playback,.frame-message{top:auto;bottom:calc(100% + var(--mt-s2));left:0;right:auto;font-size:var(--mt-t-ui)}
+.playback label{display:grid;gap:var(--mt-s1);padding:var(--mt-s1)}
+.playback select{height:32px;border:1px solid var(--mt-line-control);border-radius:var(--mt-r-control);background:var(--mt-bg);padding:0 var(--mt-s2)}
+.chip{position:relative;display:inline-flex}
+.chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.chip-face{display:inline-flex;align-items:center;gap:6px;height:var(--mt-h-control);padding:0 14px;border:1px solid var(--mt-line);border-radius:var(--mt-r-pill);background:transparent;font-size:var(--mt-t-ui);color:var(--mt-ink-2);white-space:nowrap;transition:background-color 120ms ease-out,color 120ms ease-out}
+.chip:hover .chip-face{background:var(--mt-surface);color:var(--mt-ink)}
+.chip input:checked+.chip-face{background:var(--mt-surface-2);border-color:var(--mt-surface-2);color:var(--mt-ink);font-weight:600}
+.chip input:checked+.chip-face::before{content:"✓"}
+.chip input:focus+.chip-face{background:var(--mt-surface-2);color:var(--mt-ink)}
+:root:not([data-pointer-focus]) .chip input:focus-visible+.chip-face{outline:2px solid var(--mt-ink);outline-offset:2px}
+
+.legend{display:flex;flex-wrap:wrap;gap:var(--mt-s2) var(--mt-s5);margin:0 0 var(--mt-s3);padding:0;list-style:none;font-size:var(--mt-t-ui);line-height:1.4;color:var(--mt-ink-2)}
+.legend li{display:flex;align-items:center;gap:var(--mt-s2)}
+.sw{position:relative;display:inline-block;width:24px;height:14px;border-radius:3px;background:var(--mt-matte);flex:none}
+.sw:after{content:"";position:absolute;left:4px;right:4px;top:6px;height:2px}
+.sw-track:after{background:#cfd4db;opacity:.7}
+.sw-sel:after{background:#fff2c9}
+.sw-roi:after{background:repeating-linear-gradient(90deg,#e7bb73 0 5px,transparent 5px 8px)}
+.sw-dot:after{left:8px;right:auto;top:3px;width:8px;height:8px;border-radius:50%;background:#56b4e9}
+.sw-amb{background:repeating-linear-gradient(45deg,#8a8f94 0 1px,var(--mt-matte) 1px 4px)}
+.sw-amb:after{display:none}
+.hint{margin:0;color:var(--mt-ink-2)}
+
+h2{margin:0 0 var(--mt-s3);font-size:var(--mt-t-section);font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+h3{margin:0 0 var(--mt-s2);font-size:var(--mt-t-sub);font-weight:600;line-height:1.35}
+.block{margin-top:var(--mt-s6)}
+.status{display:flex;align-items:flex-start;gap:10px;margin:0 0 var(--mt-s3);line-height:1.5;color:var(--mt-ink)}
+.status.fill{padding:10px 12px;border-radius:var(--mt-r-control)}
+.status.warn.fill{background:var(--mt-warn-bg)}
+.status.bad.fill{background:var(--mt-bad-bg)}
+/* Status glyphs: ▲ warn, ✕ bad, ✓ ok; a plain dot only for neutral notes. */
+.sg{flex:none;width:14px;font-size:var(--mt-t-ui);line-height:22.5px;text-align:center}
+.warn>.sg{color:var(--mt-warn)}
+.bad>.sg{color:var(--mt-bad)}
+.ok>.sg{color:var(--mt-ok)}
+.sdot{display:inline-block;width:8px;height:8px;margin:8px 3px 0;border-radius:50%;background:var(--mt-ink-3);flex:none}
+.status-body{min-width:0;overflow-wrap:anywhere}
+.link{min-height:24px;padding:0;border:0;background:none;color:var(--mt-ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+.measurements{display:grid;grid-auto-rows:max-content;align-content:start;gap:var(--mt-s3);min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;padding:var(--mt-s1) 0}
+.measurements h2{margin:0;font-size:var(--mt-t-section);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.measurements dl{margin:0;min-width:0}
+.measurements dt{font-size:var(--mt-t-ui);font-weight:600;line-height:1.3;color:var(--mt-ink-2)}
+.measurements dd{margin:0}
+.measurements .val{margin-top:2px;font-size:20px;font-weight:650;line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.measurements .unit{font-size:var(--mt-t-meta);font-weight:500;color:var(--mt-ink-2);white-space:nowrap}
+.measurements .what{margin-top:var(--mt-s1);font-size:var(--mt-t-meta);line-height:1.35;color:var(--mt-ink-2);overflow-wrap:anywhere}
+.measurements .what:empty{display:none}
+#dis-endings{font-size:var(--mt-t-body)}
+.npair{display:inline-block;font-size:var(--mt-t-body);font-weight:400;color:var(--mt-ink-2)}
+.tags{display:flex;flex-wrap:wrap;gap:var(--mt-s1)}
+.tag{display:inline-flex;padding:2px var(--mt-s2);border-radius:var(--mt-r-pill);background:var(--mt-surface);color:var(--mt-ink-2);font-size:var(--mt-t-meta);font-weight:600;line-height:1.35}
+.tag.ok{background:var(--mt-ok-bg);color:var(--mt-ok)}
+.tag.warn{background:var(--mt-warn-bg);color:var(--mt-warn)}
+.tag.bad{background:var(--mt-bad-bg);color:var(--mt-bad)}
+.measurements .whole-growth{margin-top:var(--mt-s1);line-height:1.35}
+.whole-growth .tag{margin-left:var(--mt-s1);vertical-align:middle}
+.counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--mt-s2);padding-top:var(--mt-s2);border-top:1px solid var(--mt-line)}
+/* All regions: each region's median growth, its spread and its n, one row each. */
+.region-tables{display:grid;gap:var(--mt-s4)}
+.region-tables>section{min-width:0}
+.region-tables h3{margin:0}
+@media(min-width:640px) and (min-height:560px){
+  .region-tables:has(#disappearance:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.by-region{width:100%;margin:var(--mt-s1) 0 0;border-collapse:collapse;font-size:var(--mt-t-ui);font-variant-numeric:tabular-nums}
+.by-region th{padding:0 0 var(--mt-s1) var(--mt-s2);font-size:var(--mt-t-meta);font-weight:600;line-height:1.3;color:var(--mt-ink-2);text-align:right;vertical-align:bottom;overflow-wrap:anywhere}
+.by-region th:first-child{padding-left:0;text-align:left}
+.by-region th .unit{display:block;font-weight:500;color:var(--mt-ink-3)}
+.by-region td{padding:6px 0 6px var(--mt-s2);border-top:1px solid var(--mt-line);text-align:right;vertical-align:middle;overflow-wrap:anywhere}
+.by-region td.name{padding-left:var(--mt-s1);text-align:left;font-weight:600}
+.by-region td:last-child{padding-right:var(--mt-s1)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mt-ink) 22%,transparent)}
+.region-pick{display:flex;align-items:baseline;gap:var(--mt-s2);width:100%;padding:0;border:0;background:none;text-align:left;font-weight:inherit;cursor:pointer}
+.region-pick .dot{flex:none}
+.by-region td.rate{font-size:var(--mt-t-sub);font-weight:650}
+.by-region td.none{color:var(--mt-ink-2);font-weight:500}
+.by-region tr[data-region]{cursor:pointer}
+.by-region tr[data-region]:hover td{background:var(--mt-surface)}
+.by-region tr:is(.picked,:focus-within) td{background:var(--mt-surface-2)}
+:root:not([data-pointer-focus]) .region-pick:focus-visible{outline:none}
+.by-region td.st{font-size:var(--mt-t-meta);font-weight:600}
+.by-region td.st.ok{color:var(--mt-ok)}.by-region td.st.warn{color:var(--mt-warn)}.by-region td.st.bad{color:var(--mt-bad)}
+.lead{margin:0 0 var(--mt-s3)}
+.status-key{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:var(--mt-s2) var(--mt-s4);margin:0 0 var(--mt-s4)}
+.status-key dt{font-weight:600}
+.status-key dd{margin:0;color:var(--mt-ink-2)}
+.note{margin:0;color:var(--mt-ink-2);overflow-wrap:anywhere}
+
+#count-chart{display:block;width:100%;height:96px;cursor:pointer}
+.chart-label{display:flex;justify-content:space-between;margin-top:var(--mt-s1);font-size:var(--mt-t-ui);color:var(--mt-ink-3);font-variant-numeric:tabular-nums}
+
+.table-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--mt-s3);margin-bottom:var(--mt-s2)}
+.table-head h3{margin:0}
+.count{font-size:var(--mt-t-ui);color:var(--mt-ink-3);font-variant-numeric:tabular-nums}
+.track-cols,.track-row{display:grid;grid-template-columns:96px minmax(0,1fr) 64px;gap:var(--mt-s2);align-items:center;padding:0 var(--mt-s3)}
+.track-cols{min-height:32px;border-radius:var(--mt-r-control) var(--mt-r-control) 0 0;background:var(--mt-surface);font-size:var(--mt-t-meta);font-weight:600;color:var(--mt-ink-2)}
+.track-cols span:last-child,.track-n{text-align:right}
+.track-list{max-height:290px;overflow:auto;border-bottom:1px solid var(--mt-line)}
+.track-row{width:100%;min-height:36px;border:0;border-top:1px solid var(--mt-line);border-radius:0;background:transparent;font-size:var(--mt-t-ui);line-height:1.4;text-align:left;cursor:pointer;transition:background-color 120ms ease-out}
+.track-row:first-child{border-top:0}
+.track-row:hover{background:var(--mt-surface)}
+.track-row:is(:focus,[aria-pressed=true]){background:var(--mt-surface-2);font-weight:600}
+:root:not([data-pointer-focus]) .track-row:focus-visible{outline:none}
+.track-id{display:flex;align-items:center;gap:var(--mt-s2);font-variant-numeric:tabular-nums}
+.tdot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mt-ink) 22%,transparent)}
+.tdot.none{background:transparent;box-shadow:inset 0 0 0 1px var(--mt-line-control)}
+.track-status{color:var(--mt-ink-2)}
+.track-n{font-variant-numeric:tabular-nums}
+.empty{padding:var(--mt-s3);font-size:var(--mt-t-ui);color:var(--mt-ink-2)}
+
+.kymo-wrap{position:relative;padding-left:28px;border-radius:var(--mt-r-stage);background:var(--mt-matte);overflow:hidden}
+.kymo-image{display:block;width:100%;height:160px;image-rendering:pixelated;object-fit:fill}
+.kymo-time{position:absolute;left:0;top:0;bottom:0;width:28px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 0;color:#fff;font-size:var(--mt-t-ui);font-variant-numeric:tabular-nums}
+.kymo-time span{writing-mode:vertical-rl;transform:rotate(180deg)}
+.kymo-axis{display:flex;justify-content:space-between;margin:6px 0 0 28px;font-size:var(--mt-t-ui);color:var(--mt-ink-2);font-variant-numeric:tabular-nums}
+#kymo-message{margin:var(--mt-s2) 0 0}
+
+.audit{display:grid;gap:var(--mt-s2);min-width:0;padding-top:var(--mt-s4);border-top:1px solid var(--mt-line)}
+.audit summary,.key summary{display:inline-flex;align-items:center;gap:10px;min-height:var(--mt-h-control);font-size:var(--mt-t-ui);font-weight:600;cursor:pointer;list-style:none}
+.audit summary:focus,.key summary:focus,.link:focus{background:var(--mt-surface-2)}
+.audit summary::-webkit-details-marker,.key summary::-webkit-details-marker{display:none}
+.audit summary::before,.key summary::before{content:"";width:7px;height:7px;margin:0 2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform 120ms ease-out}
+.audit details[open] summary::before,.key[open] summary::before{transform:rotate(45deg)}
+.key{margin:0 0 var(--mt-s3)}
+.key summary{color:var(--mt-ink-2)}
+.prov{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:var(--mt-s2) var(--mt-s4);margin:0}
+.prov dt{font-weight:600;color:var(--mt-ink-2)}
+.prov dd{margin:0;overflow-wrap:anywhere}
+.more{margin:0;color:var(--mt-ink-2)}
+.audit-body{max-width:960px;padding-top:var(--mt-s2)}
+.audit-body p{overflow-wrap:anywhere}
+.audit-body h3{margin-top:var(--mt-s5)}
+
+.drawer{grid-area:drawer;display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;height:min(375px,51vh);border-top:1px solid var(--mt-line);background:var(--mt-bg);z-index:1}
+.drawer-tabs{display:flex;flex-wrap:wrap;gap:var(--mt-s1);align-items:center;padding:var(--mt-s1) var(--mt-s3);background:var(--mt-surface);border-bottom:1px solid var(--mt-line)}
+.drawer-tabs .btn{height:32px;padding:0 var(--mt-s2)}
+.drawer-tabs .btn[aria-pressed=true]{background:var(--mt-surface-2);color:var(--mt-ink);font-weight:600}
+.drawer-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:var(--mt-s2) var(--mt-s3)}
+.drawer-body .block:first-child{margin-top:0}
+#qc-status{margin-bottom:var(--mt-s2)}
+.scope{margin:0 0 var(--mt-s3)}
+.answer,.facts,.provenance{margin:var(--mt-s1) 0;font-size:var(--mt-t-ui);color:var(--mt-ink-2);overflow-wrap:anywhere}
+
+.workspace[data-layout=below] .measurements{grid-template-columns:repeat(2,minmax(0,1fr));max-height:var(--measurements-max);gap:var(--mt-s1) var(--mt-s3)}.workspace[data-layout=below] :is(.measurements h2,.counts){grid-column:1/-1}
+.workspace[data-layout=below] .counts{grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:var(--mt-s5)}
+.workspace[data-layout=below] .counts>div,.page:has(.drawer:not([hidden])) .counts>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--mt-s2)}
+.workspace[data-layout=below] .counts .val,.page:has(.drawer:not([hidden])) .counts .val{margin-top:0}
+.page:has(.drawer:not([hidden])) .measurements{gap:var(--mt-s1);padding-block:0}
+.page:has(.drawer:not([hidden])) .counts{padding-top:var(--mt-s1)}
+.page:has(.drawer:not([hidden])) .workspace[data-layout=beside] .counts{grid-template-columns:minmax(0,1fr);gap:0}
+@media(min-height:560px){
+  .page:has(.drawer:not([hidden])) .workspace:not([data-layout=below]){grid-template-columns:minmax(0,1fr) clamp(210px,44%,280px)}
+}
+@media(min-width:640px) and (min-height:560px){
+  /* A status stays on one line beside its label: in a wider font the first
+     column widens to hold it, and the second keeps at least 40% of the row. */
+  .workspace[data-layout=below] .measurements{grid-template-columns:minmax(calc(50% - 6px),min-content) minmax(calc(40% - 6px),1fr)}
+  .workspace[data-layout=below] #growth-selection{display:grid;grid-template-columns:max-content minmax(min-content,1fr);align-items:center;gap:0 var(--mt-s2)}
+  .workspace[data-layout=below] #growth-selection .tag{white-space:nowrap}
+  .workspace[data-layout=below] #growth-selection .tags{grid-area:1/2}
+  .workspace[data-layout=below] #growth-selection :is(.val,.what){grid-column:1/-1}
+}
+@media(max-width:619px){
+  .toolbar .btn.tool-button{width:32px;padding:0}
+  .tool-button span,.toolbar-menu>summary.tool-button::after{display:none}
+  .tool-icon{display:block}
+}
+@media(max-height:559px){
+  .page{grid-template-areas:"head head" "tools workspace" "transport transport";grid-template-columns:44px minmax(0,1fr);grid-template-rows:32px minmax(0,1fr) 36px}
+  .toolbar{flex-direction:column;gap:var(--mt-s1);padding:var(--mt-s2) 0;border-block:0;border-right:1px solid var(--mt-line)}
+  .toolbar .btn.tool-button,.region-picker{width:32px;height:32px;padding:0}
+  .tool-button span,.toolbar-menu>summary.tool-button::after{display:none}
+  .tool-icon{display:block}
+  .region-picker{align-items:center;justify-content:center;color:var(--mt-ink-2)}
+  .region-picker:focus-within,.region-picker:hover{background:var(--mt-surface-2);border-radius:var(--mt-r-control)}
+  #filters{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+  :root:not([data-pointer-focus]) .region-picker:has(#filters:focus-visible){outline:2px solid var(--mt-ink)}
+  .toolbar-menu .popover{top:0;left:calc(100% + var(--mt-s2));right:auto}
+  .toolbar-message{top:0;left:100%;right:auto;width:max-content;max-width:calc(100vw - 52px)}
+  .workspace{gap:var(--mt-s2);padding-inline:var(--mt-s2)}
+  .workspace:not([data-layout=below]){grid-template-columns:minmax(0,1fr) clamp(146px,28%,260px)}
+  .workspace[data-layout=beside] :is(.stage,.measurements){align-self:center;max-height:100%}
+  .page:has(.drawer:not([hidden])) .workspace{margin-right:min(380px,58%)}
+  .measurements{gap:var(--mt-s1)}
+  .measurements h2{font-size:var(--mt-t-sub)}
+  .measurements .val{font-size:var(--mt-t-section)}
+  .counts{padding-top:var(--mt-s1)}
+  .drawer{grid-area:auto;position:absolute;top:32px;right:0;bottom:36px;width:min(380px,58%);height:auto;border-top:0;border-left:1px solid var(--mt-line)}
+}
+@media(max-width:400px){
+  .toolbar,.transport{gap:var(--mt-s1)}
+  .transport{padding-inline:var(--mt-s2)}
+  .toolbar .btn,.counter .btn,.counter-size{padding-inline:var(--mt-s1)}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="page">
+<header class="page-head">
+  <h1 id="title"></h1><span class="movie-name" id="movie-name" data-v></span>
+</header>
+<div class="toolbar" role="group" aria-label="Region controls">
+  <div class="region-picker" title="Choose a region">
+    <svg class="tool-icon" viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="2.5" width="13" height="13" rx="1"/><path d="m5 11 3-6 5 3-2 5z"/></svg>
+    <select id="filters" aria-label="Region"></select>
+  </div>
+  <details class="toolbar-menu" id="layers-menu"><summary class="btn quiet tool-button" aria-label="Layers" title="Layers"><svg class="tool-icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2.5 16 6l-7 3.5L2 6zM2 9.5 9 13l7-3.5M2 13l7 3.5 7-3.5"/></svg><span>Layers</span></summary>
+    <div class="popover" role="group" aria-label="Image layers and theme"><label class="chip" title="Region mask outlines"><input id="masks-toggle" type="checkbox" checked><span class="chip-face">Masks</span></label><label class="chip" title="Tracked paths"><input id="tracks-toggle" type="checkbox" checked><span class="chip-face">Tracks</span></label><label class="chip" id="context-control" title="Background image, for display only"><input id="context-toggle" type="checkbox" checked><span class="chip-face">Background image</span></label><div class="layer-theme"><button id="theme" class="btn quiet" type="button">Dark theme</button></div></div>
+  </details>
+  <details class="toolbar-menu" id="file-menu"><summary class="btn quiet tool-button" aria-label="File" title="File"><svg class="tool-icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2h6l4 4v10H4zM10 2v4h4M7 10h4M7 13h4"/></svg><span>File</span></summary>
+    <div class="popover popover-actions" role="group" aria-label="Region report">
+      <button id="download" class="btn quiet" type="button">Save report</button>
+      <button id="copy-report" class="btn quiet" type="button">Copy report</button>
+      <button id="copy-chat" class="btn primary" type="button">Copy for chat</button>
+    </div>
+  </details>
+  <button id="drawer-toggle" class="btn quiet tool-button" type="button" aria-controls="drawer" aria-expanded="false" aria-label="Details" title="Details"><svg class="tool-icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 3.5h13v11h-13zM2.5 7.5h13M2.5 11h13M7 7.5v7"/></svg><span>Details</span></button>
+  <p id="export-state" class="toolbar-message" role="status" hidden></p>
+</div>
+<div class="workspace">
+  <section class="stage" aria-label="Region map"><canvas id="microscopy" role="img" aria-label="Microscopy movie, region masks and observed tracks" hidden></canvas><p id="load-state" class="load" role="status">Preparing image layers…</p><div class="plate scale" hidden><i id="scale-bar"></i><span id="scale-label"></span></div></section>
+  <aside class="measurements" aria-label="Region measurements">
+    <h2 id="region-name" data-v>All regions</h2>
+    <dl id="whole-growth" hidden>
+      <dt>Median growth rate · whole field</dt>
+      <dd class="whole-growth"><strong class="val" id="whole-growth-rate"></strong> <span class="unit" id="whole-growth-unit"></span> <span class="tag" id="whole-growth-trust"></span></dd>
+    </dl>
+    <dl id="growth-selection">
+      <dt id="growth-title">Median growth rate</dt>
+      <dd class="val" id="growth-value" hidden><span id="growth-rate">—</span> <span class="unit" id="growth-unit"></span> <span class="npair" id="growth-n-pair" hidden>from <span id="growth-n"></span> <span id="growth-n-unit"></span></span></dd>
+      <dd class="tags"><span class="tag" id="growth-trust" hidden></span><span class="tag warn" id="growth-few" hidden>few segments</span></dd>
+      <dd class="what" id="growth-count"></dd><dd id="fit-status" class="what" hidden></dd>
+    </dl>
+    <dl id="dis-selection">
+      <dt id="dis-label">Comet disappearance</dt>
+      <dd class="val" id="dis-value"><span id="dis-rate"></span> <span class="unit" id="dis-unit"></span></dd>
+      <dd class="what"><span id="dis-trust" hidden></span> <span id="dis-endings" hidden></span></dd>
+    </dl>
+    <dl class="counts" aria-label="Counts">
+      <div><dt id="point-title">Detections</dt><dd class="val" id="point-count">—</dd><dd class="what" id="point-label" hidden></dd></div>
+      <div><dt id="stable-title">Tracks in regions</dt><dd class="val" id="stable-count">—</dd><dd class="what" id="stable-label" hidden></dd></div>
+    </dl>
+  </aside>
+</div>
+<div class="transport" role="group" aria-label="Playback">
+  <div class="play-control" id="play-control">
+    <button id="play" class="play" type="button" aria-label="Play movie" aria-controls="playback-menu" aria-expanded="false" title="Play or pause (Space). Right-click for speed and loop."><svg class="ic-fill i-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.6v10.8L15.6 10z"/></svg><svg class="ic-fill i-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.8 4.5h3v11h-3zM11.2 4.5h3v11h-3z"/></svg></button>
+    <div class="popover playback" id="playback-menu" role="group" aria-label="Playback" hidden>
+      <label>Playback speed <select id="play-speed"></select></label>
+      <label class="chip"><input id="play-loop" type="checkbox" checked><span class="chip-face">Loop playback</span></label>
+    </div>
+  </div>
+  <div class="counter">
+    <span class="counter-size" id="counter-size" aria-hidden="true"></span>
+    <button id="time" class="btn quiet" type="button" title="Click to type a frame"></button>
+    <input id="go-to-frame" class="counter-edit" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="Go to frame" aria-describedby="frame-message" hidden>
+    <span id="frame-message" class="popover frame-message" role="status" hidden></span>
+  </div>
+  <input id="scrubber" class="range" type="range" min="0" value="0" aria-label="Movie frame">
+</div>
+<section class="drawer" id="drawer" aria-label="Details" hidden>
+  <div class="drawer-tabs" role="group" aria-label="Details sections">
+    <button class="btn quiet" type="button" aria-controls="drawer-regions" aria-pressed="true">All regions</button>
+    <button class="btn quiet" type="button" aria-controls="drawer-tracks" aria-pressed="false">Tracks &amp; kymograph</button>
+    <button class="btn quiet" type="button" aria-controls="drawer-notes" aria-pressed="false">Notes &amp; help</button>
+  </div>
+  <div class="drawer-body" id="drawer-body">
+    <section id="drawer-regions" aria-label="All regions">
+      <p id="answer" class="answer" hidden></p>
+      <div id="qc-status" class="status warn fill" hidden><i class="sg" aria-hidden="true">▲</i><span class="status-body"><span id="qc-text"></span> <button id="qc-open" class="link" type="button">Tracking checks</button></span></div>
+      <div class="region-tables" id="region-tables">
+        <section id="disappearance" hidden><h3 id="dis-title">Comet disappearance</h3><table class="by-region" aria-labelledby="dis-title"><thead><tr><th scope="col" aria-label="Region"></th><th scope="col" id="dis-rate-col" title="Vanished comets per minute of growth">Rate<span class="unit">per min of growth</span></th><th scope="col" title="Comets counted when their tracks ended">Vanished comets</th><th scope="col" id="dis-status-col">Status</th></tr></thead><tbody id="dis-regions"></tbody></table></section>
+        <section id="growth-by-region"><h3 id="growth-table-title">Growth by region</h3><table class="by-region" aria-labelledby="growth-table-title"><thead><tr><th scope="col" aria-label="Region"></th><th scope="col">Median<span class="unit">µm/min</span></th><th scope="col">IQR</th><th scope="col" title="Growth segments">Segments</th><th scope="col" title="Tracks that contributed growth segments">Tracks</th></tr></thead><tbody id="growth-regions"></tbody></table></section>
+      </div>
+    </section>
+<section id="drawer-tracks" class="more" aria-label="Tracks by region" hidden>
+  <section class="block" aria-labelledby="membership-title">
+    <h3 id="membership-title">Where tracks were seen</h3>
+    <p id="status-line" class="lead"></p>
+    <details class="key"><summary>Key</summary><dl class="status-key" aria-label="Track status definitions"><dt>one region only</dt><dd>Every detection is in the same region. These tracks count toward regional rates unless rejected.</dd><dt>several regions</dt><dd>Detections in two or more regions.</dd><dt>partly unassigned</dt><dd>One region plus detections outside or in overlapping masks.</dd><dt>outside or overlap</dt><dd>No detection was assigned to a region.</dd><dt>overlap</dt><dd>A detection in overlapping masks stays unassigned.</dd></dl></details>
+    <p id="metric-note" class="note"></p>
+  </section>
+  <section class="block" aria-labelledby="chart-title">
+    <h3 id="chart-title">Points per frame</h3>
+    <canvas id="count-chart" width="600" height="192" role="img" aria-label="Observed point counts by movie frame; click to seek"></canvas>
+    <div class="chart-label"><span id="chart-start"></span><span id="chart-end"></span></div>
+  </section>
+  <section class="block" aria-labelledby="tracks-title">
+    <div class="table-head"><h3 id="tracks-title">Tracks</h3><span id="track-total" class="count"></span></div>
+    <div class="track-cols" aria-hidden="true"><span>Track</span><span>Status</span><span>Points</span></div>
+    <div id="track-list" class="track-list" data-v></div>
+  </section>
+  <section class="block preview" aria-label="Sampled intensity kymograph">
+    <h3 id="kymo-title">Track-axis kymograph</h3>
+    <div id="kymo-content" hidden><div class="kymo-wrap"><img id="kymo-image" class="kymo-image" alt="Sampled raw intensity along the selected track axis over time"><div class="kymo-time"><span id="kymo-t0"></span><span id="kymo-t1"></span></div></div><div class="kymo-axis"><span id="kymo-d0"></span><span id="kymo-distance"></span></div></div>
+    <p id="kymo-message" class="note"></p>
+  </section>
+</section>
+<section id="drawer-notes" aria-label="Notes and help" hidden>
+  <p id="source" class="facts"></p><p id="mask-provenance" class="provenance"></p>
+  <p id="fit-note" class="note" hidden>Growth fits use tracks from this region.</p>
+  <p id="scope-note" class="note scope"></p>
+  <p class="hint" id="hint">Click the map to select a region. Step with ←, →, comma or period. Hold Shift with ← or → to step 10 frames. Space plays and pauses. Home and End jump to the first or last frame.</p>
+  <ul class="legend" aria-label="Image legend"><li title="Each track over its last 10 frames"><i class="sw sw-track"></i>Trail</li><li title="A point in this frame, in its region's colour; grey is outside every region"><i class="sw sw-dot"></i>Point</li><li title="The selected track; dashed for later frames"><i class="sw sw-sel"></i>Selected track</li><li title="The proposed kymograph line for the selected track"><i class="sw sw-roi"></i>Kymograph line</li><li id="legend-ambiguous" title="Masks overlap here, so these points stay unassigned"><i class="sw sw-amb"></i>Overlap</li></ul>
+  <div class="audit"><details id="flags-box"><summary id="flags-title">Tracking checks</summary><div class="audit-body"><div id="flags"></div></div></details><details id="details-box"><summary>About this report</summary><div class="audit-body"><dl class="prov" id="provenance"></dl></div></details></div>
+</section>
+</div>
+</section>
+</main>
+<script id="mtrack-region-data" type="application/json">__MTRACK_DATA__</script>
+<script>
+'use strict';
+(()=>{
+const D=JSON.parse(document.getElementById('mtrack-region-data').textContent),R=D.report,$=id=>document.getElementById(id);
+const C=$('microscopy'),ctx=C.getContext('2d'),T=D.shape[0],H=D.shape[1],W=D.shape[2];
+// Text fields can match :focus-visible even after a click. Keep the ring for keyboard use.
+document.addEventListener('pointerdown',()=>document.documentElement.setAttribute('data-pointer-focus',''),true);
+document.addEventListener('keydown',()=>document.documentElement.removeAttribute('data-pointer-focus'),true);
+// Region identity: the colours regions.png gives each region, in the same
+// order (events.REGION_COLOURS), so the page and the picture agree. Six
+// values; beyond that the page says so.
+const PALETTE=[[240,228,66],[86,180,233],[204,121,167],[255,255,255],[213,94,0],[0,158,115]];
+// Marks drawn on the black matte. Trails and outside points are neutral grey,
+// so no mark shares a hue with a region.
+const TRAIL='#cfd4db',OUTSIDE='#9aa1ad',CHOSEN='#fff2c9',ROI='#e7bb73';
+const AMBIGUOUS=0xffffff,regionIndex=new Map(D.region_ids.map((rid,i)=>[rid,i]));
+const color=rid=>PALETTE[(regionIndex.get(rid)??0)%PALETTE.length],rgb=rid=>'rgb('+color(rid).join(',')+')';
+const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
+const css=name=>getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+let frame=0,region=null,selected=null,playing=false,timer=null,ready=false,frameImages=[],maskLayers=[],contextImage=null;
+const fmt=x=>Number(x).toLocaleString(undefined,{maximumFractionDigits:1}),fmtS=x=>Number(x).toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1})+' s',fmtCal=x=>Number(x).toLocaleString(undefined,{maximumSignificantDigits:4}),
+// Every rate on the page (median, IQR, path speed) at the source run's own precision: two decimals.
+fmtRate=x=>Number(x).toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1});
+const unitTime=D.calibration.frame_interval_s!==null,unitSpace=D.calibration.pixel_size_um!==null,calibrated=unitTime&&unitSpace;
+const frameReadout=f=>f+' / '+(T-1)+(unitTime?' · '+fmtS(f*D.calibration.frame_interval_s):'');
+const regionById=new Map(R.regions.map(r=>[r.region_id,r]));
+const TRACK_WORD={stable:'one region only',crossing:'several regions',mixed:'partly unassigned',unassigned:'outside or overlap'};
+const pointsByTrack=new Map();for(const p of R.points){if(!pointsByTrack.has(p.track_id))pointsByTrack.set(p.track_id,[]);pointsByTrack.get(p.track_id).push(p);}
+const visiblePoint=p=>region===null||p.region_id===region,visibleTracks=()=>R.tracks.filter(t=>t.n_observed_points>0&&(region===null||t.region_ids.includes(region)));
+const plural=(n,one,many)=>fmt(n)+' '+(n===1?one:(many||one+'s'));
+function setText(id,text){$(id).textContent=text;}
+function provText(v){if(v===null||v===undefined||v==='')return null;if(['string','number','boolean'].includes(typeof v))return String(v);if(typeof v==='object'&&!Array.isArray(v))for(const k of ['display_name','name','id'])if(typeof v[k]==='string')return v[k];return JSON.stringify(v).slice(0,120);}
+const P=R.provenance||{},SM=P.segmentation_model&&typeof P.segmentation_model==='object'?P.segmentation_model:{};
+const maskModel=provText(P.model??P.segmentation_model??P.segmenter),maskCheckpoint=provText(P.checkpoint??P.checkpoint_revision??P.model_revision??SM.checkpoint_revision??SM.checkpoint),maskReview=provText(P.review_status??P.mask_review);
+const short=s=>s&&s.length>24&&/^[0-9a-f]+$/i.test(s)?s.slice(0,12)+'…':s;
+const sentence=s=>/[.!?…]$/.test(s)?s:s+'.';
+// One line: what made the masks and their review status, when it says something.
+// A simulated mask has no review ("no review applies"), so its line is just what it is.
+// The checkpoint is in Details.
+// Regions mtrack drew itself (regions.py records "mtrack named regions (<division>): ...") say how.
+const DRAWN={'distance from the cell body':', by distance from the cell body.','quarters':', as quarters of the field.','named parts and polygons':' from the parts asked for.'};
+{const model=maskModel&&maskModel.replace(/\s*\(.*$/,''),line=$('mask-provenance'),drawn=/^mtrack named regions \(([^)]+)\)/.exec(maskModel||'');line.replaceChildren('Masks: ');
+if(drawn&&DRAWN[drawn[1]])line.replaceChildren('Regions: drawn by mtrack'+DRAWN[drawn[1]]);
+else if(!maskModel&&maskReview===null)line.append('model and review status not recorded.');
+else{if(model)line.append(make('span',model));else line.append('model not recorded');if(model)line.lastChild.setAttribute('data-v','');
+const proposals=maskReview===null||/unreview|not reviewed|pending|draft|propos/i.test(maskReview);
+if(maskReview===null)line.append(' · review not recorded');else if(!/no review applies/i.test(maskReview)){line.append(' · ');line.append(make('span',maskReview));line.lastChild.setAttribute('data-v','');}
+line.append(proposals?'; treat as proposals.':'.');}}
+const calibText=calibrated?fmtCal(D.calibration.pixel_size_um)+' µm/px · '+fmtCal(D.calibration.frame_interval_s)+' s/frame':(unitSpace?fmtCal(D.calibration.pixel_size_um)+' µm/px · frame interval unknown':unitTime?'pixel size unknown · '+fmtCal(D.calibration.frame_interval_s)+' s/frame':'calibration unknown, so no physical units');
+// The full movie filename remains available when the title row truncates it.
+const movieName=R.source.filename?R.source.filename.replace(/(\.ome)?\.[^.]+$/i,'')||R.source.filename:'';
+setText('title',D.marker_mode==='comet'?'Comets by region':'Microtubules by region');
+setText('point-title',D.marker_mode==='comet'?'Comet detections':'Detections');
+setText('movie-name',movieName||D.title);$('movie-name').title=R.source.filename||D.title;
+if(movieName&&D.title!=='Regions'){const caption=make('span',D.title);caption.setAttribute('data-v','');$('source').append(caption,' · ');}
+$('source').append(T+' frames · '+W+' × '+H+' px · '+calibText+' · '+D.marker_mode+' marker');
+{
+  const first=(D.disappearance||R.disappearance||{}).first_line;
+  if(typeof first==='string'&&first){
+    const text=first.replace(/\b([\d,]+) endings?\b/g,(_,n)=>n+' vanished comet'+(n==='1'?'':'s'))
+      .replace(/\bcomet endings\b/g,'vanished comets');
+    setText('answer',text);$('answer').hidden=false;
+  }
+}
+$('scrubber').max=T-1;
+setText('counter-size',frameReadout(T-1));
+setText('time',frameReadout(frame));
+setText('scope-note','One field\'s regions are not biological replicates.');
+// Details: plain labelled values. Digests, the raw record and the full limits list stay in the exported report.
+{const rows=[['Masks',maskModel||'not recorded'],['Checkpoint',maskCheckpoint===null?'not recorded':short(maskCheckpoint)],['Mask review',maskReview===null?'not recorded':maskReview],['Masks over time',D.label_images.length===1?'one mask for every frame':'one mask per frame; identities confirmed by whoever made them'],['Membership','observed points only; gap-filled points are not assigned'],['Kymographs','raw pixels along proposed lines; no phase is inferred'],['Not checked','mask accuracy, registration and cell identity'],['Exported report','every limit, the full record and its identifiers']];
+// The first three values come from the caller's record, so they are data.
+rows.forEach(([k,v],i)=>{const dd=make('dd',String(v));if(i<3)dd.setAttribute('data-v','');$('provenance').append(make('dt',k),dd);});}
+const LEVEL={warn:['Warning','warn','▲'],error:['Error','bad','✕'],info:['Note','','']};
+const glyph=mark=>{const e=mark?make('i',mark,'sg'):make('i',undefined,'sdot');e.setAttribute('aria-hidden','true');return e;};
+// A flag message is "cause; action." then detail. The page shows the first sentence;
+// the detail is the line's tooltip. The flag's code name is not shown.
+// Some messages name a field ("excluding_border_terminations") or say "null"; the page shows them as words.
+const plainWords=t=>t.replace(/\bnull\b/g,'not reported').replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/g,m=>m.replace(/_/g,' '));
+const RANK={error:0,warn:1,info:2},firstSentence=m=>{const t=String(m||'').trim(),x=t.match(/^(.+?[.!?])(?=\s+[A-Z0-9“"(]|$)/);return x?x[1]:t;};
+const flagsByRank=R.source_flags.map((f,i)=>[f,i]).sort((a,b)=>((RANK[a[0].level]??3)-(RANK[b[0].level]??3))||a[1]-b[1]).map(x=>x[0]);
+for(const f of flagsByRank.slice(0,5)){const [word,tone,mark]=LEVEL[f.level]||[f.level||'QC','',''];const line=make('p',undefined,'status'+(tone?' '+tone+' fill':''));const body=make('span',undefined,'status-body');const full=plainWords(String(f.message||'')),first=firstSentence(full||'No message recorded.'),rest=full.slice(first.length).trim();body.append(make('b',word),' · ',make('span',first,'first'));
+if(rest){const more=make('span',' '+rest,'msg-more'),btn=make('button','more','link');more.hidden=true;btn.type='button';btn.setAttribute('aria-expanded','false');btn.addEventListener('click',()=>{more.hidden=!more.hidden;btn.textContent=more.hidden?'more':'less';btn.setAttribute('aria-expanded',String(!more.hidden));});body.append(more,' ',btn);}
+line.title=full;line.append(glyph(mark),body);$('flags').append(line);}
+if(flagsByRank.length>5)$('flags').append(make('p','+'+(flagsByRank.length-5)+' more in the exported report.','more'));
+setText('flags-title','Tracking checks · '+R.source_flags.length);
+const sourceWarnings=R.source_flags.filter(f=>f.level==='warn'||f.level==='error');
+// The source run's growth-rate status, copied from its qc.trust (docs/CONTRACT.md,
+// "Trust per quantity"); null for a result written before qc.trust existed. The
+// page prints it and decides nothing. A withheld, unmeasured or unreadable
+// source rate means no region's median is shown as a result. "unreadable" is a
+// qc.trust block of the wrong shape (mtrack.gallery.read_trust_block).
+const TRUST_TONE={usable:['ok','✓'],usable_with_caveats:['warn fill','▲'],withheld:['bad fill','✕'],not_measured:['',''],unreadable:['warn fill','']};
+const RATE_STATUS={usable:['usable','ok'],usable_with_caveats:['usable with caveats','warn'],withheld:['withheld','bad'],not_measured:['not measured','bad'],unreadable:['status unreadable','warn']};
+const ST=D.source_growth_trust&&D.source_growth_trust.status in TRUST_TONE&&typeof D.source_growth_trust.line==='string'?D.source_growth_trust:null;
+const growthShown=!ST||ST.status==='usable'||ST.status==='usable_with_caveats';
+const stWord=ST?RATE_STATUS[ST.status][0]:'withheld';
+const wholeGrowthShown=ST&&growthShown&&calibrated&&Number.isFinite(ST.median);
+if(ST){
+  setText('whole-growth-rate',wholeGrowthShown?fmtRate(ST.median):'');
+  setText('whole-growth-unit',wholeGrowthShown?'µm/min':'');
+  const trust=$('whole-growth-trust');
+  trust.textContent=growthShown&&!wholeGrowthShown?'No rate in this report':stWord;
+  trust.className='tag '+RATE_STATUS[ST.status][1];
+  trust.title=ST.line;
+}
+// A calibration a blocking reason rejects: path speeds back in px/frame, as the tracking page shows them.
+const pxPerFrame=ST&&ST.calibration_blocked===true&&calibrated?D.calibration.frame_interval_s/60/D.calibration.pixel_size_um:null;
+// Beside a source rate withheld for any reason but its calibration, no regional path-speed median.
+const speedShown=!ST||ST.path_speed_shown!==false;
+const fmtSpeed=v=>v===null?'unavailable':pxPerFrame?fmtRate(v*pxPerFrame)+' px/frame':fmtRate(v)+' µm/min';
+const drawer=$('drawer'),drawerToggle=$('drawer-toggle'),drawerTabs=[...drawer.querySelectorAll('.drawer-tabs button')];
+const layersMenu=$('layers-menu'),fileMenu=$('file-menu'),toolbarMenus=[layersMenu,fileMenu];
+function setDrawer(open){
+  drawer.hidden=!open;
+  drawerToggle.setAttribute('aria-expanded',String(open));
+  layoutWorkspace();draw();
+}
+function showDrawerSection(id){
+  for(const tab of drawerTabs){
+    const panel=tab.getAttribute('aria-controls'),active=panel===id;
+    tab.setAttribute('aria-pressed',String(active));$(panel).hidden=!active;
+  }
+  $('drawer-body').scrollTop=0;
+  drawChart();
+}
+drawerToggle.addEventListener('click',()=>setDrawer(drawer.hidden));
+for(const tab of drawerTabs)tab.addEventListener('click',()=>showDrawerSection(tab.getAttribute('aria-controls')));
+document.addEventListener('click',event=>{
+  for(const menu of toolbarMenus)if(!menu.contains(event.target))menu.open=false;
+  if(!$('play-control').contains(event.target))showPlayback(false);
+});
+document.addEventListener('keydown',event=>{
+  if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey)return;
+  if(event.key==='Escape'){
+    const openMenu=toolbarMenus.find(menu=>menu.open);
+    if(!$('playback-menu').hidden){showPlayback(false);$('play').focus();}
+    else if(openMenu){openMenu.open=false;openMenu.querySelector('summary').focus();}
+    else if(!drawer.hidden){setDrawer(false);drawerToggle.focus();}
+    else return;
+  }else{
+    const target=event.target,key=event.key;
+    if(target.matches('select, input:not([type=range]):not([type=checkbox])'))return;
+    if(key===' '){
+      if(target.closest('button, summary, input'))return;
+      togglePlayback();
+    }else if(key==='Home'||key==='End'){
+      seek(key==='Home'?0:T-1);
+    }else if(['ArrowLeft',',','<','ArrowRight','.','>'].includes(key)){
+      // The focused slider keeps its native one-frame steps and end stops.
+      if(target===$('scrubber')&&key.startsWith('Arrow')&&!event.shiftKey)return;
+      const sign=['ArrowLeft',',','<'].includes(key)?-1:1;
+      const next=frame+sign*(event.shiftKey&&key!=='<'&&key!=='>'?10:1);
+      seek($('play-loop').checked?((next%T)+T)%T:next);
+    }else return;
+  }
+  event.preventDefault();
+});
+const openFlags=()=>{showDrawerSection('drawer-notes');const d=$('flags-box');d.open=true;d.querySelector('summary').focus();};
+// The whole-field line from the source run. "usable with caveats: <numbers>; <caveat>" is split into the
+// numbers and the caveat, so each is one short sentence; any other line is shown as written. The line is the tooltip.
+if(ST){const [tone,mark]=TRUST_TONE[ST.status];$('qc-status').className='status'+(tone?' '+tone:'');$('qc-status').firstElementChild.replaceWith(glyph(mark));$('qc-status').hidden=false;$('qc-status').title=ST.line;
+// The numbers phrase is "median X µm/min (IQR a–b), N segments in M tracks" ("from" before trust revision 7); the "(+N more)" tail of the caveat is the QC flags link.
+// A withheld or unmeasured line becomes the status, then its reason.
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1),untail=t=>t.replace(/\s*\(\+\d+ more\)$/,'');
+const m=ST.line.match(/^Growth rate (usable with caveats|usable): median ([^;]*?)(?:; (.*?))?\.?$/),w=m?null:ST.line.match(/^Growth rate (withheld|not measured): (.+?)\.?$/);
+if(m){let nums=m[2].replace(/ \(IQR ([^)]*)\)/,', IQR $1').replace(/ segments (?:from|in) /,' segments in ').replace(/\d+\.\d+/g,x=>fmtRate(+x)),cav=m[3]?untail(m[3]):'';
+// Fewer words, every number kept: the expected error follows the median as the command line prints it
+// ("12.8 µm/min ±4%"), the range over settings joins the numbers ("12.8–12.8 µm/min across linking
+// distances"), and the few-segments caveat keeps its bound ("Under 30 segments: pool more fields of view…").
+const err=/ µm\/min/.test(nums)&&cav.match(/^expected error about (±[\d.]+%)( \(simulated at [^)]*\))?(?:; |$)/);
+if(err){nums=nums.replace(/ µm\/min/,' µm/min '+err[1]+(err[2]||''));cav=cav.slice(err[0].length);}
+const span=cav.match(/^(-?[\d.]+) to (-?[\d.]+) µm\/min ([^;]+)(?:; |$)/);
+if(span){nums+='; '+span[1]+'–'+span[2]+' µm/min '+span[3];cav=cav.slice(span[0].length);}
+cav=cav.replace(/^only \d+ growth segments?, under (\d+); /,'under $1 segments: ');
+$('qc-text').replaceChildren(make('b','Whole field'),document.createTextNode(': '+m[1]+'. Median '+nums+'.'+(cav?' '+cap(cav)+'.':'')));}
+else if(w)$('qc-text').replaceChildren(make('b','Whole field'),document.createTextNode(': growth rate '+w[1]+'. '+cap(untail(w[2]))+'.'));
+else $('qc-text').replaceChildren(make('b','Whole field'),document.createTextNode(' · '+ST.line.replace(/^Status unreadable\b/i,'status unreadable')));}
+else if(sourceWarnings.length){$('qc-status').hidden=false;setText('qc-text','Exploratory: the tracking run has '+plural(sourceWarnings.length,'warning')+'.');}
+if(sourceWarnings.length){setText('qc-open',plural(R.source_flags.length,'tracking check'));$('qc-open').addEventListener('click',openFlags);}else $('qc-open').hidden=true;
+if(!R.source_flags.length)$('flags').append(make('p','No tracking checks recorded.','note'));
+if(!D.context_image)$('context-control').hidden=true;
+if(!R.labels.n_ambiguous_pixels)$('legend-ambiguous').hidden=true;
+if(R.regions.length>PALETTE.length)$('hint').append(document.createTextNode(' Colours repeat: go by region name.'));
+// Only stable tracks that are not rejected give rates (measurement_track_ids). A
+// stable track lies in one region, so the field total is the sum over regions.
+const stableTracks=R.tracks.filter(t=>t.status==='stable'),measuredTracks=stableTracks.filter(t=>t.source_track_status!=='rejected');
+const regionChoices=[null,...R.regions.map(r=>r.region_id)],picker=$('filters');
+for(const [i,rid] of regionChoices.entries()){
+  const r=regionById.get(rid),option=make('option',r?r.name:'All regions');
+  option.value=String(i);picker.append(option);
+}
+picker.addEventListener('change',()=>chooseRegion(regionChoices[picker.selectedIndex]));
+function chooseRegion(rid){region=rid;const tracks=visibleTracks();if(!tracks.some(t=>t.track_id===selected)){const preview=D.kymographs.find(k=>tracks.some(t=>t.track_id===k.track_id));selected=preview?preview.track_id:(tracks[0]?.track_id??null);}updatePanel();if(ready)layoutWorkspace();draw();}
+function chooseTrack(tid){selected=tid;updatePanel();draw();}
+function updatePanel(){
+picker.selectedIndex=regionChoices.indexOf(region);
+const r=regionById.get(region),tracks=visibleTracks(),growth=r?.growth_rate_um_min,hasGrowth=growth&&growth.median!==null&&growth.median!==undefined;
+setText('region-name',r?r.name:'All regions');$('region-name').title=r?r.name:'All regions';
+setText('point-count',fmt(r?r.n_observed_points:R.summary.n_observed_points));
+const boundary=r?r.n_boundary_points:R.summary.n_boundary_points,ambiguous=r?0:R.summary.n_ambiguous_points;
+setText('point-label','Gaps excluded; '+fmt(boundary)+' on a mask boundary'+(ambiguous?', '+fmt(ambiguous)+' ambiguous':'')+'.');$('point-count').title=$('point-label').textContent;
+const nStable=r?r.stable_track_ids.length:stableTracks.length,nMeasured=r?r.measurement_track_ids.length:measuredTracks.length;
+// The stable-minus-rejected line shows only when a track was rejected; otherwise it is the tooltip.
+setText('stable-title',r?'Tracks in this region':'Tracks in regions');setText('stable-count',fmt(nMeasured));setText('stable-label',plural(nStable,'track')+' in one region only, '+fmt(nStable-nMeasured)+' rejected.');$('stable-label').hidden=nStable===nMeasured;$('stable-count').title=$('stable-label').textContent;
+// The selected region's n, in the median's own type, and the source run's status word. Fewer than five segments is marked.
+const nShown=!!r&&hasGrowth&&growthShown&&calibrated,nSeg=growth?.n??0;
+setText('growth-rate',!growthShown?stWord:!calibrated?'withheld':nShown?fmtRate(growth.median):'no growth segment');setText('growth-unit',nShown?'µm/min':'');
+$('growth-n-pair').hidden=!nShown;if(nShown){setText('growth-n',fmt(nSeg));setText('growth-n-unit',nSeg===1?'growth segment':'growth segments');}
+$('growth-few').hidden=!(nShown&&nSeg<5);
+{const tag=$('growth-trust');tag.hidden=!(nShown&&ST);if(nShown&&ST){const [word,tone]=RATE_STATUS[ST.status];tag.className='tag '+tone;tag.textContent=word;tag.title='The whole field\'s growth rate: '+ST.line;}}
+// The spread and n the report holds sit beside the median, as they do in the exported file.
+const iqr=hasGrowth&&Array.isArray(growth.iqr)&&growth.iqr.length===2&&growth.iqr.every(v=>v!==null&&Number.isFinite(Number(v)))?growth.iqr:null;
+const from=plural(growth?.n_tracks_contributing??0,'track')+' with growth';
+setText('growth-count',!r?'':!growthShown?(ST.status==='withheld'?'Source rate withheld, so no regional median is shown.':ST.status==='unreadable'?'Source status unreadable, so no regional median is shown.':'Source run measured no growth rate, so no regional median is shown.'):!calibrated?'No physical rate: calibration is missing or incomplete.':iqr?'IQR '+fmtRate(iqr[0])+'–'+fmtRate(iqr[1])+' µm/min · '+from+'.':'From '+from+'.');$('growth-count').hidden=!$('growth-count').textContent;
+// Each region has its own rate. The table in Details shows them together.
+$('growth-value').hidden=!r;
+$('growth-selection').hidden=!r;
+$('whole-growth').hidden=!!r||!ST;
+highlightRegion();disappearanceSelection(r);
+$('fit-note').hidden=!(ST&&nShown);
+const fit=!ST&&nShown&&sourceWarnings.length?(R.source_flags.some(f=>f.code==='linking_too_permissive')?'Review the linking before using this growth rate.':'Review the tracking warnings before using this growth rate.'):'';
+setText('fit-status',fit);$('fit-status').hidden=!fit;
+const counts={stable:0,crossing:0,mixed:0,unassigned:0};for(const t of tracks)if(t.status in counts)counts[t.status]++;
+setText('status-line',(r?'Tracks touching this region: ':'')+fmt(counts.stable)+' in one region only, '+fmt(counts.crossing)+' in several regions, '+fmt(counts.mixed)+' partly unassigned'+(r?'':', '+fmt(counts.unassigned)+' outside or overlapping')+'.');
+let note='';
+if(r&&calibrated&&speedShown){const speed=r.median_path_speed_um_min;note+='Path speed '+fmtSpeed(speed)+' from '+plural(r.n_path_speed_tracks,'track')+(r.path_speed_qc_applied?' after tracking checks.':'. No tracking checks recorded for path speed.')+' Median before checks: '+fmtSpeed(r.raw_median_path_speed_um_min)+'.'+(pxPerFrame?' A check rejects the calibration, so path speeds are in px/frame.':'')+(growthShown?'':' Path speed measures distance along a track.');}
+if(!calibrated)note+=(note?' ':'')+'Physical rates withheld: '+(unitSpace||unitTime?'incomplete':'unknown')+' calibration.';setText('metric-note',note);$('metric-note').hidden=!note;
+$('track-list').replaceChildren();setText('track-total',plural(tracks.length,'track')+(r?' touching this region':' in the result'));let pressed=null;
+for(const t of tracks){const row=make('button',undefined,'track-row');row.type='button';row.setAttribute('aria-pressed',String(t.track_id===selected));if(t.track_id===selected)pressed=row;
+const word=TRACK_WORD[t.status]+(t.source_track_status==='rejected'?' · rejected':'');
+row.setAttribute('aria-label','#'+t.track_id+' '+word+', '+plural(t.n_observed_points,'detection'));
+const id=make('span',undefined,'track-id'),dot=make('i',undefined,'tdot');dot.setAttribute('aria-hidden','true');
+// A stable track lies in one region, so its dot carries that region's colour; any other status has an empty ring.
+if(t.status==='stable'&&regionIndex.has(t.stable_region_id))dot.style.background=rgb(t.stable_region_id);else dot.classList.add('none');id.append(dot,document.createTextNode('#'+t.track_id));
+row.append(id,make('span',word,'track-status'),make('span',String(t.n_observed_points),'track-n'));row.addEventListener('click',()=>chooseTrack(t.track_id));$('track-list').append(row);}
+if(!tracks.length)$('track-list').append(make('div','No observed tracks in this selection.','empty'));
+if(pressed){const list=$('track-list'),top=pressed.offsetTop-list.offsetTop;if(top<list.scrollTop||top+pressed.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=Math.max(0,top-list.clientHeight/2);}
+const preview=D.kymographs.find(k=>k.track_id===selected);$('kymo-content').hidden=!preview;
+if(preview){setText('kymo-title','Track #'+selected+' · raw intensity');$('kymo-image').src=preview.image;setText('kymo-t0',unitTime?fmtS(0):'frame '+preview.frame_indices[0]);const last=preview.frame_indices.at(-1);setText('kymo-t1',unitTime?fmtS(last*D.calibration.frame_interval_s):'frame '+last);const length=preview.distance_px.at(-1);setText('kymo-d0',unitSpace?'0 µm':'0 px');setText('kymo-distance',fmt(unitSpace?length*D.calibration.pixel_size_um:length)+(unitSpace?' µm':' px'));setText('kymo-message','Proposed line · '+preview.width_px+' px strip · '+preview.reduce+' intensity. Time runs down; distance runs right. No phase is inferred.');}
+else{setText('kymo-title',selected===null?'Track kymograph':'Track #'+selected);setText('kymo-message',selected===null?'No track is selected.':'No preview for this track. Up to six stable tracks have one.');}
+drawChart();}
+// One row per region: median, IQR, segments and contributing tracks under one header.
+// Disappearance by region, from the regions record (regions.py add_disappearance):
+// each region in its colour, then the rest of the field and the whole field.
+const DIS=D.disappearance||R.disappearance||null;
+// The growth the rate divides by, from the recorded cutoff, as dynamics.ending_rate_exposure words it.
+const ORDINAL=['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth'];
+const ordinal=n=>n<=ORDINAL.length?ORDINAL[n-1]:n+(n%100>=10&&n%100<=20?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'));
+const exposure=q=>{const n=typeof q==='number'?q:NaN;return Number.isInteger(n)&&n>=1?"growth after a comet's "+ordinal(n)+' detection':'tracked growth';};
+const rateStatus=status=>RATE_STATUS[status]||[String(status||'—').replace(/_/g,' '),''];
+const displayedRate=block=>block.rate_per_min!==null&&block.rate_per_min!==undefined&&Number.isFinite(Number(block.rate_per_min));
+function disappearanceSelection(r){
+  const block=r?(Array.isArray(DIS?.regions)?DIS.regions.find(item=>item.region_id===r.region_id):null):DIS?.whole_field;
+  const has=block&&displayedRate(block),status=block&&rateStatus(block.status);
+  setText('dis-label',block&&!r?'Comet disappearance · whole field':'Comet disappearance');
+  setText('dis-rate',has?fmtRate(block.rate_per_min):'');
+  setText('dis-unit',has?'per min of growth':'');
+  $('dis-unit').title=has?'Vanished comets per minute of '+exposure(DIS.qualifying_detections):'';
+  $('dis-value').hidden=!has;
+  const trust=$('dis-trust');trust.hidden=false;
+  trust.textContent=status?status[0]:'No rate in this report';
+  trust.className=status?'tag '+status[1]:'';
+  setText('dis-endings',block?'from '+plural(block.endings??0,'vanished comet'):'');
+  $('dis-endings').hidden=!block;
+}
+const regionTables=$('region-tables');
+function highlightRegion(){
+  for(const row of regionTables.querySelectorAll('tr[data-region]')){
+    const picked=row.dataset.region===String(region);
+    row.classList.toggle('picked',picked);row.querySelector('button').setAttribute('aria-pressed',String(picked));
+  }
+}
+function regionCell(row,label,rid){
+  const name=make('td',undefined,'name');name.setAttribute('data-v','');
+  if(rid===undefined){name.textContent=label;return name;}
+  row.dataset.region=String(rid);
+  const button=make('button',undefined,'region-pick');button.type='button';
+  if(regionIndex.has(rid)){
+    const dot=make('span',undefined,'dot');dot.style.background=rgb(rid);dot.setAttribute('aria-hidden','true');button.append(dot);
+  }
+  button.append(make('span',label));name.append(button);return name;
+}
+regionTables.addEventListener('click',event=>{
+  const row=event.target.closest('tr[data-region]');
+  if(row)chooseRegion(row.dataset.region==='null'?null:Number(row.dataset.region));
+});
+function disappearanceRows(){const box=$('disappearance'),list=$('dis-regions');box.hidden=!DIS||!Array.isArray(DIS.regions);if(box.hidden)return;list.replaceChildren();
+$('dis-rate-col').title='Vanished comets per minute of '+exposure(DIS.qualifying_detections);
+const shown=[...DIS.regions];if(DIS.rest&&(DIS.rest.endings||DIS.rest.intervals_at_risk))shown.push(DIS.rest);if(DIS.whole_field)shown.push(DIS.whole_field);
+const statuses=new Set(shown.map(b=>b.status)),first=shown.length?shown[0].status:undefined;
+// When every row shares one status, say it once in the heading.
+const one=statuses.size===1&&RATE_STATUS[first]!==undefined;
+setText('dis-title','Comet disappearance'+(one?' · '+rateStatus(first)[0]:''));
+$('dis-status-col').hidden=one;
+const row=(block,label,rid)=>{const tr=make('tr'),name=regionCell(tr,label,rid);
+const has=displayedRate(block),st=rateStatus(block.status);
+tr.append(name,make('td',has?fmtRate(block.rate_per_min):'—',has?'rate':'rate none'),make('td',fmt(block.endings??0)));if(!one)tr.append(make('td',st[0],'st '+st[1]));list.append(tr);};
+for(const block of DIS.regions)row(block,block.name,block.region_id);
+if(DIS.rest&&(DIS.rest.endings||DIS.rest.intervals_at_risk))row(DIS.rest,DIS.rest.name||'rest of the field');
+if(DIS.whole_field)row(DIS.whole_field,'whole field',null);}
+function growthByRegion(){const list=$('growth-regions');list.replaceChildren();
+for(const reg of R.regions){const g=reg.growth_rate_um_min,has=g&&g.median!==null&&g.median!==undefined,tr=make('tr');
+const shown=has&&calibrated&&growthShown;tr.append(regionCell(tr,reg.name,reg.region_id));
+if(shown){const q=Array.isArray(g.iqr)&&g.iqr.length===2?g.iqr:null;tr.append(make('td',fmtRate(g.median),'rate'),make('td',q?fmtRate(q[0])+'–'+fmtRate(q[1]):'—'),make('td',fmt(g.n)),make('td',fmt(g.n_tracks_contributing)));}
+else{const why=make('td',!calibrated?'withheld':!growthShown?stWord:'no growth segment','none');why.colSpan=4;tr.append(why);}list.append(tr);}
+list.parentElement.tHead.hidden=!list.querySelector('td.rate');}
+function drawChart(){const canvas=$('count-chart');if(!canvas.clientWidth)return;const dpr=window.devicePixelRatio||1,w=Math.max(1,Math.round(canvas.clientWidth*dpr)),h=Math.max(1,Math.round(canvas.clientHeight*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+const g=canvas.getContext('2d'),counts=Array(T).fill(0);for(const p of R.points)if(visiblePoint(p))counts[p.frame]++;const max=Math.max(1,...counts),pad=4*dpr,base=h-pad;g.clearRect(0,0,w,h);
+const xx=i=>T===1?w/2:i/(T-1)*w,yy=n=>base-n/max*(h-pad-22*dpr);g.lineWidth=dpr;g.strokeStyle=css('--mt-line-control');g.beginPath();g.moveTo(0,base);g.lineTo(w,base);g.stroke();
+const line=css('--mt-ink');g.beginPath();g.moveTo(xx(0),base);counts.forEach((n,i)=>g.lineTo(xx(i),yy(n)));g.lineTo(xx(T-1),base);g.closePath();g.globalAlpha=.08;g.fillStyle=line;g.fill();g.globalAlpha=1;
+g.beginPath();counts.forEach((n,i)=>i?g.lineTo(xx(i),yy(n)):g.moveTo(xx(i),yy(n)));g.strokeStyle=line;g.lineWidth=1.5*dpr;g.lineJoin='round';g.stroke();
+g.strokeStyle=css('--mt-ink-3');g.lineWidth=dpr;g.setLineDash([3*dpr,3*dpr]);g.beginPath();g.moveTo(xx(frame),18*dpr);g.lineTo(xx(frame),base);g.stroke();g.setLineDash([]);
+g.fillStyle=line;g.beginPath();g.arc(xx(frame),yy(counts[frame]),3*dpr,0,Math.PI*2);g.fill();
+g.fillStyle=css('--mt-ink-2');g.font=(13*dpr)+'px '+css('--mt-font');g.textBaseline='top';g.fillText('Peak '+plural(max,'point'),0,0);
+setText('chart-start',unitTime?fmtS(0):'frame 0');setText('chart-end',unitTime?fmtS((T-1)*D.calibration.frame_interval_s):'frame '+(T-1));}
+function strokePath(points,clip){let prev=null;ctx.beginPath();for(const p of points){if(!clip(p)){prev=null;continue;}const x=(p.x_px+.5)*sx,y=(p.y_px+.5)*sy;if(prev&&p.frame===prev.frame+1)ctx.lineTo(x,y);else ctx.moveTo(x,y);prev=p;}ctx.stroke();}
+let sx=1,sy=1;
+function draw(){if(!ready)return;const img=frameImages[frame];sx=C.width/W;sy=C.height/H;ctx.clearRect(0,0,C.width,C.height);
+if(contextImage&&$('context-toggle').checked){ctx.drawImage(contextImage,0,0,C.width,C.height);ctx.globalAlpha=.7;ctx.globalCompositeOperation='screen';ctx.drawImage(img,0,0,C.width,C.height);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}else ctx.drawImage(img,0,0,C.width,C.height);
+const layer=maskLayers[D.label_images.length===1?0:frame];
+// Masks draw as outlines so the comets stay visible; only a selected region is filled.
+// The outline is drawn at canvas resolution, k canvas pixels wide, so it stays at
+// least 1.5 CSS pixels on screen however large the movie and however narrow the pane.
+if($('masks-toggle').checked&&layer){const k=Math.max(1,Math.ceil(1.5*C.width/(C.clientWidth||C.width)));ctx.globalAlpha=.9;ctx.drawImage(outlineOf(layer,k),0,0);ctx.globalAlpha=1;
+if(region!==null){const index=regionIndex.get(region)+1;if(!layer.selected.has(index)){const image=layer.canvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H);for(let i=0;i<layer.indices.length;i++)if(layer.indices[i]!==index)image.data[i*4+3]=0;const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;canvas.getContext('2d').putImageData(image,0,0);layer.selected.clear();layer.selected.set(index,canvas);}ctx.globalAlpha=.22;ctx.drawImage(layer.selected.get(index),0,0,C.width,C.height);ctx.globalAlpha=1;}
+if(layer.hatch){ctx.globalAlpha=.4;ctx.drawImage(layer.hatch,0,0,C.width,C.height);ctx.globalAlpha=1;}}
+if($('tracks-toggle').checked){ctx.lineCap='round';for(const [tid,points] of pointsByTrack){if(tid===selected)continue;ctx.lineWidth=1;ctx.strokeStyle=TRAIL;ctx.globalAlpha=.45;strokePath(points,p=>visiblePoint(p)&&p.frame<=frame&&p.frame>=frame-10);ctx.globalAlpha=1;for(const p of points)if(p.frame===frame&&visiblePoint(p)){ctx.fillStyle=p.region_id===null?OUTSIDE:rgb(p.region_id);ctx.beginPath();ctx.arc((p.x_px+.5)*sx,(p.y_px+.5)*sy,1.9,0,Math.PI*2);ctx.fill();}}
+// The selected track is drawn whole, outside the selected region too, so a
+// crossing or mixed status is visible; later frames are dashed.
+const chosen=pointsByTrack.get(selected);if(chosen){ctx.strokeStyle=CHOSEN;ctx.lineWidth=1.3;ctx.globalAlpha=.55;ctx.setLineDash([3,4]);strokePath(chosen,p=>p.frame>=frame);ctx.setLineDash([]);ctx.globalAlpha=.98;ctx.lineWidth=2.1;strokePath(chosen,p=>p.frame<=frame);for(const p of chosen)if(p.frame===frame){ctx.fillStyle=CHOSEN;ctx.beginPath();ctx.arc((p.x_px+.5)*sx,(p.y_px+.5)*sy,3,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}}
+const preview=D.kymographs.find(k=>k.track_id===selected);if(preview){ctx.strokeStyle=ROI;ctx.lineWidth=1.2;ctx.setLineDash([5,4]);ctx.beginPath();preview.vertices_yx.forEach((p,i)=>i?ctx.lineTo((p[1]+.5)*sx,(p[0]+.5)*sy):ctx.moveTo((p[1]+.5)*sx,(p[0]+.5)*sy));ctx.stroke();ctx.setLineDash([]);}
+setText('time',frameReadout(frame));$('scrubber').setAttribute('aria-valuetext','Frame '+frame+' of '+(T-1)+(unitTime?', '+fmtS(frame*D.calibration.frame_interval_s):''));
+$('scrubber').value=frame;$('scrubber').style.setProperty('--fill',(T>1?frame/(T-1)*100:0)+'%');drawChart();}
+function scaleBar(){const targetPx=W*.13;const ideal=unitSpace?targetPx*D.calibration.pixel_size_um:targetPx;const power=10**Math.floor(Math.log10(Math.max(ideal,1e-6)));const amount=[1,2,5,10].map(v=>v*power).reduce((a,b)=>Math.abs(a-ideal)<Math.abs(b-ideal)?a:b);const length=unitSpace?amount/D.calibration.pixel_size_um:amount;$('scale-bar').style.width=(length/W*C.getBoundingClientRect().width)+'px';setText('scale-label',fmt(amount)+(unitSpace?' µm':' px · uncalibrated'));}
+const BASE_FPS=12,play=$('play'),speed=$('play-speed'),loop=$('play-loop'),playbackMenu=$('playback-menu');
+for(const multiple of [.25,.5,1,2,4,8]){
+  const fps=BASE_FPS*multiple,realTime=fps*D.calibration.frame_interval_s;
+  const label=unitTime?(realTime>=10?Math.round(realTime):Number(realTime.toPrecision(2)))+'× real time':fps+' fps';
+  const option=make('option',label);option.value=String(multiple);speed.append(option);
+}
+speed.value='1';
+function seek(next){frame=Math.max(0,Math.min(T-1,next));draw();}
+function stop(){
+  playing=false;clearInterval(timer);timer=null;
+  play.removeAttribute('data-playing');play.setAttribute('aria-label','Play movie');
+}
+function startClock(){
+  clearInterval(timer);
+  timer=setInterval(()=>{
+    if(frame<T-1)seek(frame+1);
+    else if(loop.checked)seek(0);
+    else stop();
+  },1000/(BASE_FPS*Number(speed.value)));
+}
+function togglePlayback(){
+  if(playing){stop();return;}
+  if(!ready||T<2)return;
+  if(!loop.checked&&frame===T-1)seek(0);
+  playing=true;play.setAttribute('data-playing','');play.setAttribute('aria-label','Pause movie');startClock();
+}
+function showPlayback(open){
+  playbackMenu.hidden=!open;play.setAttribute('aria-expanded',String(open));
+  if(open)for(const menu of toolbarMenus)menu.open=false;
+}
+let pressTimer=null,pressedForMenu=false;
+play.addEventListener('contextmenu',event=>{
+  event.preventDefault();showPlayback(true);
+  if(event.button!==2&&event.pointerType!=='touch')speed.focus();
+});
+play.addEventListener('pointerdown',event=>{
+  if(event.button!==0)return;
+  pressedForMenu=false;
+  pressTimer=setTimeout(()=>{pressedForMenu=true;showPlayback(true);},550);
+});
+for(const type of ['pointerup','pointerleave','pointercancel'])play.addEventListener(type,()=>clearTimeout(pressTimer));
+play.addEventListener('click',event=>{
+  if(!pressedForMenu||event.detail===0){showPlayback(false);togglePlayback();}
+  pressedForMenu=false;
+});
+speed.addEventListener('change',()=>{if(playing)startClock();});
+
+const counter=$('time'),frameInput=$('go-to-frame'),frameMessage=$('frame-message');
+counter.addEventListener('click',()=>{
+  counter.hidden=true;frameInput.hidden=false;frameInput.value=String(frame);frameInput.focus();frameInput.select();
+});
+function clearFrameMessage(){frameMessage.hidden=true;frameInput.removeAttribute('aria-invalid');}
+function closeFrameInput(){frameInput.hidden=true;counter.hidden=false;clearFrameMessage();}
+frameInput.addEventListener('blur',closeFrameInput);
+frameInput.addEventListener('input',clearFrameMessage);
+frameInput.addEventListener('keydown',event=>{
+  if(event.key!=='Enter'&&event.key!=='Escape')return;
+  event.preventDefault();
+  if(event.key==='Enter'){
+    const value=frameInput.value.trim(),next=Number(value);
+    if(!/^\d+$/.test(value)||!Number.isSafeInteger(next)||next>=T){
+      setText('frame-message','Type a frame from 0 to '+(T-1)+'.');frameMessage.hidden=false;
+      frameInput.setAttribute('aria-invalid','true');return;
+    }
+    stop();seek(next);
+  }
+  closeFrameInput();counter.focus();
+});
+$('scrubber').addEventListener('input',e=>seek(Number(e.target.value)));for(const id of ['masks-toggle','tracks-toggle','context-toggle'])$(id).addEventListener('change',draw);
+C.addEventListener('click',e=>{if(!ready)return;const rect=C.getBoundingClientRect(),x=Math.floor((e.clientX-rect.left)/rect.width*W),y=Math.floor((e.clientY-rect.top)/rect.height*H),layer=maskLayers[D.label_images.length===1?0:frame];if(x<0||x>=W||y<0||y>=H)return;const index=layer.indices[y*W+x];if(index>0&&index!==AMBIGUOUS)chooseRegion(D.region_ids[index-1]);});
+$('count-chart').addEventListener('click',e=>{const rect=e.currentTarget.getBoundingClientRect();seek(Math.round((e.clientX-rect.left)/rect.width*(T-1)));});
+// The report is named after the movie, or the page title when the movie has no file name.
+const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
+const reportStem=String(R.source.filename||'').replace(/\.[A-Za-z0-9]{1,5}$/,'').replace(/\.ome$/i,'').replace(/[^\w.-]+/g,'_').replace(/^[._-]+/,'')||slug(D.title)||'mtrack';
+const reportName=reportStem+'.regions.json';
+const reportText=()=>JSON.stringify(R,null,2)+'\n';
+let fileMessageTimer;
+function fileMessage(message){
+  const status=$('export-state');status.textContent=message;status.hidden=false;
+  clearTimeout(fileMessageTimer);fileMessageTimer=setTimeout(()=>{status.hidden=true;},6000);
+}
+function closeFileMenu(){fileMenu.open=false;fileMenu.querySelector('summary').focus({preventScroll:true});}
+$('download').addEventListener('click',()=>{
+  const url=URL.createObjectURL(new Blob([reportText()],{type:'application/json'})),a=document.createElement('a');
+  a.href=url;a.download=reportName;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  closeFileMenu();fileMessage('Download requested.');
+});
+async function copyText(value){
+  try{await navigator.clipboard.writeText(value);return true;}catch{}
+  const scratch=make('textarea',undefined,'copy-scratch');scratch.value=value;scratch.readOnly=true;
+  scratch.setAttribute('aria-hidden','true');document.body.append(scratch);scratch.select();
+  try{return document.execCommand('copy');}catch{return false;}finally{scratch.remove();}
+}
+async function copyFromFile(value,message){
+  const copied=await copyText(value);if(fileMenu.open)closeFileMenu();
+  fileMessage(copied?message:'Copy was unavailable.');
+}
+$('copy-report').addEventListener('click',()=>copyFromFile(reportText(),'Report copied.'));
+$('copy-chat').addEventListener('click',()=>{
+  const visibleText=id=>Array.from($(id).children).filter(e=>!e.hidden).map(e=>e.innerText.trim()).filter(Boolean).join(' · ');
+  const context={movie:R.source.filename||D.title,report_id:R.report_id,region:regionById.get(region)?.name??'Whole field',frame,
+    comet_disappearance:visibleText('dis-selection'),median_growth:region===null?undefined:visibleText('growth-selection')};
+  // Escape backticks so a caller's label cannot end the fenced block.
+  const block=JSON.stringify(context,null,2).replace(/`/g,'\\u0060');
+  copyFromFile('Help me interpret these region measurements.\n\n```text\nFor the assistant\n'+block+'\n```','Copied. Paste it into the chat.');
+});
+// Theme: the document attribute decides; "auto" follows the reader's setting.
+const darkQuery=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+const isDark=()=>{const t=document.documentElement.getAttribute('data-theme');return t==='dark'||(t==='auto'&&!!darkQuery&&darkQuery.matches);};
+// The visible words are the accessible name, so a voice command saying what is on the button reaches it.
+function themeLabel(){$('theme').textContent=isDark()?'Light theme':'Dark theme';}
+$('theme').addEventListener('click',()=>document.documentElement.setAttribute('data-theme',isDark()?'light':'dark'));
+// A host may also set the attribute; the label and the chart follow it either way.
+const themeChanged=()=>{themeLabel();drawChart();};new MutationObserver(themeChanged).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(darkQuery&&darkQuery.addEventListener)darkQuery.addEventListener('change',themeChanged);themeLabel();
+function load(uri){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('An embedded image failed to decode, so the movie cannot be shown. Rebuild this page from the result and movie.'));img.src=uri;});}
+function decodeMask(image){const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const g=canvas.getContext('2d',{willReadFrequently:true}),indices=new Uint32Array(W*H);g.drawImage(image,0,0);const pixels=g.getImageData(0,0,W,H);let hatch=null,hatchPixels=null;
+for(let i=0;i<indices.length;i++){const offset=i*4,index=pixels.data[offset]+(pixels.data[offset+1]<<8)+(pixels.data[offset+2]<<16);indices[i]=index;if(index===AMBIGUOUS){
+// Overlap is the absence of an assignment: a neutral hatch, never a region hue.
+if(!hatchPixels)hatchPixels=new ImageData(W,H);const x=i%W,y=(i-x)/W;if((x+y)%5===0){hatchPixels.data[offset]=217;hatchPixels.data[offset+1]=222;hatchPixels.data[offset+2]=227;hatchPixels.data[offset+3]=255;}pixels.data[offset+3]=0;}
+else if(index){const c=color(D.region_ids[index-1]);pixels.data[offset]=c[0];pixels.data[offset+1]=c[1];pixels.data[offset+2]=c[2];pixels.data[offset+3]=255;}}
+g.putImageData(pixels,0,0);if(hatchPixels){hatch=document.createElement('canvas');hatch.width=W;hatch.height=H;hatch.getContext('2d').putImageData(hatchPixels,0,0);}
+return {canvas,outlines:new Map(),hatch,indices,selected:new Map()};}
+// A region pixel is on its outline when a 4-neighbour has another index or lies
+// outside the image: the report counts the image edge as region boundary.
+// The label image is sampled at each canvas pixel's centre, then the edge test runs
+// on that grid, so a downscaled movie cannot drop the thin band between samples.
+function outlineOf(layer,k){const w=C.width,h=C.height;if(layer.outlines.has(k))return layer.outlines.get(k);
+if(!layer.view||layer.view.length!==w*h){const v=new Uint32Array(w*h);for(let y=0;y<h;y++){const row=Math.min(H-1,Math.floor((y+.5)*H/h))*W;for(let x=0;x<w;x++)v[y*w+x]=layer.indices[row+Math.min(W-1,Math.floor((x+.5)*W/w))];}layer.view=v;}
+const indices=layer.view,n=w*h,edge=new Uint8Array(n);
+for(let i=0;i<n;i++){const index=indices[i];if(!index||index===AMBIGUOUS)continue;const x=i%w;if(x===0||x===w-1||i<w||i>=n-w||indices[i-1]!==index||indices[i+1]!==index||indices[i-w]!==index||indices[i+w]!==index)edge[i]=1;}
+const band=k>1?dilate(edge,k-1,w,h):edge,image=new ImageData(w,h);for(let i=0;i<n;i++){const index=indices[i];if(!band[i]||!index||index===AMBIGUOUS)continue;const c=color(D.region_ids[index-1]);image.data.set([c[0],c[1],c[2],255],i*4);}
+const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;canvas.getContext('2d').putImageData(image,0,0);layer.outlines.clear();layer.outlines.set(k,canvas);return canvas;}
+// Square dilation of a 0/1 mask by r pixels: a running count along rows, then columns.
+function dilate(mask,r,W,H){const rows=new Uint8Array(mask.length),out=new Uint8Array(mask.length);
+for(let y=0;y<H;y++){const o=y*W;let count=0;for(let x=0;x<Math.min(r,W);x++)count+=mask[o+x];for(let x=0;x<W;x++){if(x+r<W)count+=mask[o+x+r];if(x-r-1>=0)count-=mask[o+x-r-1];rows[o+x]=count>0?1:0;}}
+for(let x=0;x<W;x++){let count=0;for(let y=0;y<Math.min(r,H);y++)count+=rows[y*W+x];for(let y=0;y<H;y++){if(y+r<H)count+=rows[(y+r)*W+x];if(y-r-1>=0)count-=rows[(y-r-1)*W+x];out[y*W+x]=count>0?1:0;}}
+return out;}
+const stage=C.parentElement,workspace=stage.parentElement,measurements=workspace.querySelector('.measurements');
+function layoutWorkspace(){
+  const style=getComputedStyle(workspace),px=key=>parseFloat(style[key]);
+  const width=workspace.clientWidth-px('paddingLeft')-px('paddingRight');
+  const height=workspace.clientHeight-px('paddingTop')-px('paddingBottom');
+  const aspect=ready?C.width/C.height:W/H;
+  const fit=(w,h)=>Math.max(0,Math.min(w,h*aspect));
+  // For a fixed aspect ratio the widest fit also has the largest image area.
+  workspace.dataset.layout='beside';
+  const besideWidth=fit(width-measurements.getBoundingClientRect().width-px('columnGap'),height);
+  workspace.dataset.layout='below';
+  // Measure the results before the previous movie height can squeeze their row.
+  workspace.style.setProperty('--map-height','0px');
+  workspace.style.setProperty('--measurements-max',Math.max(0,height*.45)+'px');
+  const belowWidth=fit(width,height-measurements.getBoundingClientRect().height-px('rowGap'));
+  const mapWidth=Math.max(besideWidth,belowWidth);
+  workspace.dataset.layout=besideWidth>belowWidth?'beside':'below';
+  workspace.style.setProperty('--map-width',mapWidth+'px');
+  workspace.style.setProperty('--map-height',mapWidth/aspect+'px');
+  if(ready)scaleBar();
+}
+disappearanceRows();growthByRegion();chooseRegion(null);layoutWorkspace();
+Promise.all([Promise.all(D.frames.map(load)),Promise.all(D.label_images.map(load)),D.context_image?load(D.context_image):Promise.resolve(null)])
+  .then(([frames,masks,context])=>{
+    frameImages=frames;maskLayers=masks.map(decodeMask);contextImage=context;
+    C.width=frames[0].naturalWidth;C.height=frames[0].naturalHeight;
+    ready=true;C.hidden=false;stage.querySelector('.scale').hidden=false;layoutWorkspace();draw();
+    $('load-state').dataset.state='ready';$('load-state').hidden=true;
+  }).catch(error=>{
+    $('load-state').replaceChildren(glyph('✕'),make('span',error.message,'status-body'));
+    $('load-state').dataset.state='error';$('load-state').className='load status bad fill';
+  });
+new ResizeObserver(()=>{layoutWorkspace();if(ready)draw();}).observe(workspace);
+})();
+</script>
+</body></html>

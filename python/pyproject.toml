@@ -1,0 +1,114 @@
+[build-system]
+requires = ["setuptools==83.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mtrack"
+version = "0.1.1"
+description = "Measure microtubule growth and dynamics in time-lapse movies"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Jacob Vogan" }]
+keywords = ["microscopy", "microtubule", "tracking", "EB3", "single-particle-tracking"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Image Processing",
+]
+
+# Runtime floor. Upper bounds are deliberately absent: the package is developed
+# against numpy 2.4 / pandas 3.0 / scikit-image 0.26 and only uses APIs that are
+# stable across the 1.x->2.x numpy and 2.x->3.x pandas transitions.
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "pandas>=2.0",
+    "scikit-image>=0.21",
+    "tifffile>=2023.7.10",
+    "imageio>=2.28",
+    # Sprite-sheet encoding and frame resizing in mtrack.viewer. Direct, not
+    # transitive: writing a viewer bundle that carries movie frames imports
+    # PIL unconditionally. The floor matches what scikit-image already
+    # requires, so declaring it changes no resolution.
+    "pillow>=10.3.0",
+    # mtrack regions and mtrack compare draw a picture on every call
+    # (mtrack.events, mtrack.compare), and so do the connector tools that run them.
+    "matplotlib>=3.7",
+]
+
+# Publication destination. `Issues` is deliberately the maintainer contact
+# route: PyPI renders every field here on the public project page and bakes
+# them into the wheel metadata permanently, so no address belongs in this file.
+# `scripts/check_release_metadata.py` derives all four from `Source` and
+# cross-checks them against CITATION.cff.
+[project.urls]
+Homepage = "https://github.com/jvogan/mtrack"
+Documentation = "https://github.com/jvogan/mtrack#readme"
+Source = "https://github.com/jvogan/mtrack"
+Issues = "https://github.com/jvogan/mtrack/issues"
+
+[project.optional-dependencies]
+# Reading compressed video, whatever the container. imageio ships no video codec
+# of its own; one of these backends must be present or load_movie() raises with
+# this install hint. The container list lives in mtrack.io and nowhere else.
+#
+# Licence boundary, deliberate and disclosed. The imageio-ffmpeg wrapper is
+# BSD-2-Clause, but the wheel bundles a prebuilt FFmpeg binary configured
+# --enable-gpl (x264, x265), which makes that binary GPL-2.0-or-later. It is
+# separately licensed and is not covered by mtrack's licence. Nothing links it:
+# imageio-ffmpeg starts it as a separate process, which keeps the arrangement
+# arm's-length aggregation rather than a combined work. Installing this extra
+# does put a GPL program on the machine, so it stays opt-in and no default path
+# needs it — TIFF, OME-TIFF, STK and .npy are all read without it.
+video = ["imageio-ffmpeg>=0.4.9"]
+# Microscope files, read by BSD-3-Clause packages that mtrack._microscope
+# imports only when such a file is opened, so `import mtrack` and every TIFF
+# route work without them. .lsm needs none: tifffile, a core dependency, reads it.
+microscope = [
+    # The ND2 chunk check reads nd2's internal chunk map, kept in this form by 0.12.
+    "nd2>=0.12.0,<0.13",
+    # These need Python 3.12; on 3.10 and 3.11 such a file says so when opened.
+    "czifile>=2026.11.12; python_version >= '3.12'",
+    "liffile>=2026.11.12; python_version >= '3.12'",
+    "oiffile>=2026.10.15; python_version >= '3.12'",
+    # nd2 decodes a legacy (version 1) .nd2 with imagecodecs; on 3.12+ czifile brings it.
+    "imagecodecs>=2025.3.30; python_version < '3.12'",
+]
+# Independent linking backend. The default LAP linkers do not need it, but the
+# public ``method="trackpy"`` option and its regression tests do.
+trackpy = ["trackpy>=0.7"]
+# The 29 MB SynthMT real-IRM validation fixture is distributed as Parquet.
+# Keeping pyarrow here (rather than in the runtime floor) lets the static
+# real-filament benchmark decode it without adding a large dependency to normal
+# tracking or Claude Science installs.
+synthmt-validation = ["pyarrow>=23.0.1"]
+dev = [
+    "pytest>=9.0.3",
+    "pytest-cov>=4.1",
+    "matplotlib>=3.7",
+    "trackpy>=0.7",
+    "tomli>=2; python_version < '3.11'",
+]
+
+[project.scripts]
+mtrack = "mtrack.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+mtrack = ["_data/*.json", "_region_viewer.html", "_gallery.html", "_gallery_3d.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

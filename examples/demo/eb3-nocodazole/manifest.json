@@ -1,0 +1,325 @@
+{
+  "note": "Detection-level demo of the nocodazole response in a real EB3-GFP movie. Tracks are deliberately NOT shown: a shuffled-frame negative control established that this movie's linking is largely artifactual, while its detection is sound. The claim here is a detection claim only.",
+  "what_it_shows": "EB3 comets mark growing microtubule tips. Across the inferred nocodazole transition, the raw comet-detection count collapses while the mean image intensity does not collapse.",
+  "measured": {
+    "shown_panels": {
+      "before": {
+        "frame": 40,
+        "time_min": 6.666708,
+        "detections": 328
+      },
+      "after": {
+        "frame": 70,
+        "time_min": 11.666739,
+        "detections": 51
+      },
+      "coupling": "Each panel's frame index, time and detection count are created together by _measure_panel from the in-memory result."
+    },
+    "detections_per_frame_pre": {
+      "frames": "0-58",
+      "mean": 324.4,
+      "min": 301,
+      "max": 348
+    },
+    "detections_per_frame_post": {
+      "frames": "62-90",
+      "mean": 57.6,
+      "min": 45,
+      "max": 75
+    },
+    "ratio_pre_over_post": 5.6,
+    "transition": {
+      "inference": "Onset is the target frame of the largest one-frame detection drop. Stable post-treatment begins at the first later frame at or below the median of the post-onset tail.",
+      "onset_frame": 59,
+      "onset_time_min": 9.833394,
+      "stable_post_start_frame": 62,
+      "counts": {
+        "f58": 335,
+        "f59": 189,
+        "f60": 72,
+        "f62": 53
+      }
+    },
+    "not_photobleaching": {
+      "metric": "whole-frame mean raw intensity in the two shown panels",
+      "before": 30.752,
+      "after": 32.99,
+      "percent_retained": 107.3,
+      "interpretation": "The mean raw intensity rises rather than collapsing with the detection count; loss of the comet detections is therefore not explained by whole-field photobleaching."
+    },
+    "detection_recall": {
+      "tool": "scripts/detection_recall.py",
+      "settings": {
+        "contrast_percentile": 99.0,
+        "match_px": 4.0,
+        "contrast_bar_fixed": 6.21,
+        "seed": 0
+      },
+      "pre_panel": {
+        "frame": 40,
+        "bright_puncta": 394,
+        "detections": 328,
+        "matched": 134,
+        "recall": 0.34,
+        "unmatched_detections": 196,
+        "median_detection_contrast": 5.337,
+        "median_background_contrast": 1.195,
+        "adaptive_contrast_bar": 6.205
+      },
+      "post_panel_same_bar": {
+        "frame": 70,
+        "bright_puncta": 172,
+        "detections": 51,
+        "matched": 6,
+        "recall": 0.035,
+        "unmatched_detections": 46,
+        "median_detection_contrast": 2.484,
+        "median_background_contrast": 1.254,
+        "adaptive_contrast_bar": 3.794
+      },
+      "why_a_fixed_bar": "The operational punctum reference recalibrates to each frame's background by default. The pre-panel adaptive bar is rounded to two decimal places and held fixed for both panels so the before/after comparison uses one standard.",
+      "qualification_of_the_after_panel": "Only 6 of the 51 post-treatment detections match a bright punctum at the pre-treatment contrast bar. They are most likely filament texture, so the claim is that comet detections collapse, not that the remaining detections are comets."
+    }
+  },
+  "source": {
+    "dataset_id": "zenodo-4501412-eb3-timelapse",
+    "name": "EB3-GFP timelapse with nocodazole addition",
+    "doi": "10.5281/zenodo.4501412",
+    "licence": "CC-BY-4.0",
+    "licence_tier": "permissive",
+    "licence_source": "Zenodo record metadata, license.id = cc-by-4.0",
+    "creators": [
+      "Mahlandt, E.K.",
+      "Arts, J.J.G.",
+      "Goedhart, J"
+    ],
+    "source_record": "https://doi.org/10.5281/zenodo.4501412",
+    "attribution": "\"Example data from timelapse fluorescence imaging experiments\" by E.K. Mahlandt, J.J.G. Arts and J. Goedhart, DOI 10.5281/zenodo.4501412, licensed CC BY 4.0.",
+    "modifications": "mtrack selected and contrast-scaled source frames, overlaid its own comet detections and annotations, assembled the before/after JPEG, and rendered the companion MP4. These derived files are not endorsed by the source creators.",
+    "sha256": "4bd3f89107c9687d4584af1fb64ba726ffe6d3e9ff8f0f102626ef84adaeae82",
+    "bytes": 33396000,
+    "frames_in_registered_movie": 127,
+    "frames_analysed": [
+      0,
+      90
+    ],
+    "shape_yx": [
+      512,
+      512
+    ],
+    "dtype": "uint8",
+    "calibration": {
+      "pixel_size_um": 0.26666673777779676,
+      "frame_interval_s": 10.000061988830566,
+      "source": "metadata",
+      "runtime_source": "user",
+      "note": "Both numbers were MEASURED by mtrack.io.load_movie from metadata embedded in EB3-timelapse.tif. A direct file load returned 0.26666673777779676 um/px and 10.000061988830566 s/frame with calibration_source='metadata', so no external calibration measurement is needed. mtrack.datasets.load deliberately replays the verified registry values as user-supplied runtime calibration; demo manifests therefore record source='metadata' and runtime_source='user'."
+    }
+  },
+  "reproduce": "PYTHONPATH=python/src .venv/bin/python -m mtrack.datasets fetch zenodo-4501412-eb3-timelapse && PYTHONPATH=python/src .venv/bin/python scripts/demo_eb3_nocodazole.py",
+  "tool": "scripts/demo_eb3_nocodazole.py",
+  "method": {
+    "analysis": "mtrack.cli.track over registered source frames 0 through 90, using auto-chosen defaults. Only Result.detections and the retained preprocessed pixels are used for the figure.",
+    "actual_detector_parameters": {
+      "method": "dog",
+      "elongation": 3.0,
+      "n_orientations": 12,
+      "sigma_px": 1.466,
+      "threshold_snr": 14.5,
+      "min_separation_px": 2.9,
+      "edge_margin_px": 2.9,
+      "threshold_snr_source": "suggested",
+      "n_detections": 21138,
+      "threshold_provenance": {
+        "method": "dog",
+        "threshold_snr": 14.5,
+        "threshold_abs": null,
+        "noise_estimator": "mad",
+        "n_frames": 91,
+        "n_frames_without_measurable_noise": 0,
+        "frames_without_measurable_noise": [],
+        "tied_response_fraction": null,
+        "threshold_snr_applied_to_all_frames": true,
+        "measurement_provenance": {
+          "detection_image_stage": "analysis_preprocessed",
+          "photometry_image_stage": "analysis_preprocessed",
+          "profile_measurement_image_stage": null,
+          "localisation_support_radius_px": 3,
+          "photometry_support_radius_px": 6,
+          "tip_profile_reach_px": null,
+          "detections_with_incomplete_localisation_support": [],
+          "detections_with_incomplete_photometry_support": [
+            37,
+            330,
+            653,
+            656,
+            662,
+            691,
+            971,
+            1296,
+            1332,
+            1343,
+            1637,
+            1670,
+            1978,
+            2307,
+            2344,
+            2625,
+            2640,
+            2967,
+            2972,
+            3296,
+            3308,
+            3620,
+            3629,
+            3985,
+            4273,
+            4595,
+            4608,
+            4634,
+            4918,
+            5241,
+            5271,
+            5556,
+            5577,
+            5850,
+            5888,
+            6168,
+            6175,
+            6492,
+            6498,
+            7156,
+            7450,
+            7469,
+            7770,
+            7819,
+            8092,
+            8105,
+            8126,
+            8146,
+            8413,
+            8422,
+            8722,
+            8748,
+            9050,
+            9338,
+            9664,
+            9669,
+            10010,
+            10293,
+            10612,
+            10622,
+            10943,
+            10977,
+            11280,
+            11311,
+            11625,
+            11628,
+            11934,
+            12855,
+            13180,
+            13532,
+            13841,
+            13845,
+            13860,
+            13897,
+            14220,
+            14519,
+            14525,
+            14532,
+            14551,
+            14849,
+            14855,
+            14864,
+            15199,
+            15209,
+            15218,
+            15865,
+            15882,
+            16164,
+            16187,
+            16490,
+            16840,
+            17143,
+            17480,
+            17499,
+            17824,
+            17855,
+            18164,
+            18505,
+            18506,
+            18529,
+            18537,
+            18840,
+            18856,
+            19142,
+            19148,
+            19404,
+            19605,
+            19744,
+            19754,
+            19807,
+            19817,
+            19870,
+            19872,
+            19991,
+            20086,
+            20151,
+            20154,
+            20211,
+            20218,
+            20278,
+            20326,
+            20563,
+            20719,
+            20778
+          ],
+          "detections_with_incomplete_tip_profile_support": [],
+          "photometry_support_complete_for_all_detections": false,
+          "detections_with_unmeasurable_background_noise": [],
+          "tip_profile_support_complete_for_all_detections": null,
+          "incomplete_support_policy": "measurement_null_detection_retained"
+        }
+      }
+    },
+    "tracks": "No trajectories, linked points, track markers, track counts or track-derived quantities are drawn or claimed.",
+    "transition_source": "Computed from the per-frame raw-detection counts in this result; no treatment frame or treatment time is entered separately."
+  },
+  "capture": {
+    "kind": "deterministic matplotlib raster",
+    "figure_inches": [
+      15.76,
+      10.48
+    ],
+    "figure_pixels": [
+      1576,
+      1048
+    ],
+    "dpi": 100,
+    "format": "JPEG",
+    "quality": 90,
+    "contrast": {
+      "mode": "whole-stack percentile",
+      "lo_percentile": 1.0,
+      "hi_percentile": 99.7
+    },
+    "shown_frames": [
+      40,
+      70
+    ],
+    "overlays": "raw detections only"
+  },
+  "runtime": {
+    "network": "The reproduce command performs the registered, hash-verifying fetch first. The generator itself stays offline and, when run directly with a missing cache, fails with that exact fetch command.",
+    "dataset_cache_committed": false,
+    "companion_video": "drugresponse.mp4 is a pre-existing tracked companion rendered with viewer/record-demo.mjs; this script does not modify it."
+  },
+  "files": {
+    "eb3-before-after.jpg": 523799,
+    "drugresponse.mp4": 108605
+  },
+  "file_sha256": {
+    "eb3-before-after.jpg": "1b50a0d6da8ef09f02d858fe682080b40cf89ad89076170e32d00aba3e5d674f",
+    "drugresponse.mp4": "e17b17831301847f058035e6b170a4cdf43a9ddf0b1573cfe275952cea3798e1"
+  }
+}

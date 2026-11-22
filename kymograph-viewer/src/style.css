@@ -1,0 +1,3497 @@
+/* Interface colour tokens shared by the four offline pages. */
+:root, :root[data-theme="light"] {
+  color-scheme: light;
+  --mt-bg: #ffffff;            /* page */
+  --mt-surface: #f5f6f8;       /* toolbars, table head, wells */
+  --mt-surface-2: #eceef2;     /* hover and selected fill */
+  --mt-matte: #090a0c;         /* behind imagery, every theme */
+  --mt-ink: #14171c;           /* text and the one primary fill */
+  --mt-ink-2: #454b55;         /* secondary text */
+  --mt-ink-3: #626975;         /* tertiary text; 4.5:1 or better on all three surfaces */
+  --mt-on-ink: #ffffff;
+  --mt-line: #e2e5ea;          /* hairlines and card borders */
+  --mt-line-control: #8a92a0;  /* input, checkbox, radio boundaries; 3:1 on bg */
+  --mt-ok: #17754a;    --mt-ok-bg: #e7f4ec;
+  --mt-warn: #7d5200;  --mt-warn-bg: #fff3d1;
+  --mt-bad: #b3261e;   --mt-bad-bg: #fdecea;
+  --mt-focus: #1f6feb;
+  --mt-shadow-thumb: 0 1px 2px rgba(20, 23, 28, .14);
+  --mt-shadow-pop: 0 8px 28px rgba(20, 23, 28, .16);
+
+  --mt-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mt-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --mt-t-title: 22px;    /* page title, 650, line-height 1.25, letter-spacing -0.01em */
+  --mt-t-section: 18px;  /* section heading, 650, 1.3 */
+  --mt-t-sub: 16px;      /* sub-heading and card title, 600, 1.35 */
+  --mt-t-body: 15px;     /* prose, 400, 1.5 */
+  --mt-t-ui: 14px;       /* controls and table cells, 1.4 */
+  --mt-t-meta: 13px;     /* units, column heads, badges: the floor */
+
+  --mt-s1: 4px; --mt-s2: 8px; --mt-s3: 12px; --mt-s4: 16px; --mt-s5: 24px; --mt-s6: 32px;
+  --mt-r-control: 8px; --mt-r-card: 12px; --mt-r-stage: 10px; --mt-r-pill: 999px;
+  --mt-h-control: 36px;  /* 32px is allowed only in the on-stage toolbar */
+}
+/* Dark applies to the screen only. A page printed from the dark theme came
+   out grey on white (title 2.71:1), so print keeps the light tokens. */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --mt-bg: #17191d;
+    --mt-surface: #1f2227;
+    --mt-surface-2: #2b2f36;
+    --mt-ink: #eef0f3;
+    --mt-ink-2: #c3c8d0;
+    --mt-ink-3: #9aa1ad;
+    --mt-on-ink: #14171c;
+    --mt-line: #2f333a;
+    --mt-line-control: #737b88;
+    --mt-ok: #6bd29a;    --mt-ok-bg: #16301f;
+    --mt-warn: #f0c36a;  --mt-warn-bg: #3a2d10;
+    --mt-bad: #ff9a90;   --mt-bad-bg: #43201c;
+    --mt-focus: #6ea8ff;
+    --mt-shadow-thumb: 0 1px 2px rgba(0, 0, 0, .5);
+    --mt-shadow-pop: 0 8px 28px rgba(0, 0, 0, .55);
+  }
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    color-scheme: dark;
+    --mt-bg: #17191d;
+    --mt-surface: #1f2227;
+    --mt-surface-2: #2b2f36;
+    --mt-ink: #eef0f3;
+    --mt-ink-2: #c3c8d0;
+    --mt-ink-3: #9aa1ad;
+    --mt-on-ink: #14171c;
+    --mt-line: #2f333a;
+    --mt-line-control: #737b88;
+    --mt-ok: #6bd29a;    --mt-ok-bg: #16301f;
+    --mt-warn: #f0c36a;  --mt-warn-bg: #3a2d10;
+    --mt-bad: #ff9a90;   --mt-bad-bg: #43201c;
+    --mt-focus: #6ea8ff;
+    --mt-shadow-thumb: 0 1px 2px rgba(0, 0, 0, .5);
+    --mt-shadow-pop: 0 8px 28px rgba(0, 0, 0, .55);
+  }
+}
+
+/* mtrack kymograph review — page aliases and layout.
+ *
+ * The chrome has no hue. Colour is spent on data and status only: the phase
+ * of a segment, QC severity, review decisions, and the imagery itself, which
+ * sits on the black matte in both themes.
+ *
+ * The page's own colour tokens (--mk-phase-*, --mk-tag-*) are literal hex.
+ * viewer/palette-check.mjs reads them from the light, dark and auto rules
+ * below and requires the auto rule to repeat the dark one. The matte it reads
+ * from MATTE in app.js.
+ *
+ * The phase hues are shared with the tracking viewer's SEGMENT_COLORS so one
+ * phase reads the same in both. The table's phase words use --mk-tag-*, the
+ * same hues shifted in lightness so each holds 4.5:1 on every row fill; the
+ * phase is shown as coloured text with a dot, never as a filled chip.
+ *
+ * No rule uses text-transform. Several strings on this page are read back out
+ * of innerText by the smoke test and by screen readers, and a CSS-only case
+ * change would silently rewrite them.
+ *
+ * Typography is a system stack, and it has to be. The artifact ships a
+ * `font-src 'none'` policy, which Chromium enforces against a `data:` face as
+ * hard as against a CDN, so a bundled @font-face is not an option. `--mk-sans`
+ * and `--mk-mono` are the single source for both the document and the canvas:
+ * app.js sets ctx.font from the same two strings, and the smoke test asserts
+ * the canvas and the document agree.
+ */
+:root, :root[data-theme="light"] {
+  --mk-bg: var(--mt-bg);
+  --mk-text: var(--mt-ink);
+  --mk-muted: var(--mt-ink-2);
+  --mk-border: var(--mt-line);
+  --mk-border-firm: var(--mt-line-control);
+  --mk-accent: var(--mt-ink);
+  --mk-warn: var(--mt-warn);
+  --mk-warn-soft: var(--mt-warn-bg);
+  --mk-bad: var(--mt-bad);
+  --mk-bad-soft: var(--mt-bad-bg);
+  --mk-focus: var(--mt-focus);
+  --mk-phase-growth: #008660;
+  --mk-phase-pause: #39719c;
+  --mk-phase-shrink: #c94d28;
+  /* The row dot for an unclassified segment: the canvas mark colour in light,
+     where it holds 4.02:1 on the darkest row fill (--mt-surface-2). */
+  --mk-phase-unclassified: #5e72af;
+  /* Phase-tag text uses the --mk-phase-* hues with adjusted OKLab lightness
+     for 4.6:1 contrast on --mt-bg, --mt-surface and --mt-surface-2. */
+  --mk-tag-growth: #007a55;
+  --mk-tag-pause: #376f9a;
+  --mk-tag-shrink: #bc411a;
+  --mk-sans: var(--mt-font);
+  --mk-mono: var(--mt-mono);
+  --mk-wide: 1560px;
+  --mk-gutter: 24px;
+  font-family: var(--mk-sans);
+}
+@media screen {
+  :root[data-theme="dark"] {
+    --mk-phase-growth: #00A878;
+    --mk-phase-pause: #679FC9;
+    --mk-phase-shrink: #e55a32;
+    /* #5e72af, lightened in OKLab to hold 3:1 on --mt-surface-2 (was 2.88:1). */
+    --mk-phase-unclassified: #657ab7;
+    --mk-tag-growth: #0fac7c;
+    --mk-tag-pause: #679FC9;
+    --mk-tag-shrink: #f86c44;
+  }
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    --mk-phase-growth: #00A878;
+    --mk-phase-pause: #679FC9;
+    --mk-phase-shrink: #e55a32;
+    --mk-phase-unclassified: #657ab7;
+    --mk-tag-growth: #0fac7c;
+    --mk-tag-pause: #679FC9;
+    --mk-tag-shrink: #f86c44;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.mk-app .mk-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--mt-bg);
+  color: var(--mt-ink);
+}
+
+.mk-app {
+  min-width: 0;
+  padding: 20px var(--mk-gutter) 40px;
+  background: var(--mt-bg);
+  color: var(--mt-ink);
+  font-size: var(--mt-t-body);
+  line-height: 1.5;
+}
+
+.mk-app h1,
+.mk-app h2,
+.mk-app h3,
+.mk-app p {
+  margin: 0;
+}
+
+.mk-app code {
+  font-family: var(--mk-mono);
+  font-size: var(--mt-t-ui);
+}
+
+/* --- controls --- */
+
+.mk-app button,
+.mk-app select,
+.mk-app input,
+.mk-app textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.mk-app button,
+.mk-app select,
+.mk-app input {
+  min-height: var(--mt-h-control);
+  border: 1px solid var(--mk-border-firm);
+  border-radius: var(--mt-r-control);
+  background: var(--mt-bg);
+  color: var(--mt-ink);
+  font-size: var(--mt-t-ui);
+}
+
+.mk-app button {
+  padding: 0 14px;
+  cursor: pointer;
+  font-weight: 500;
+  line-height: 1.25;
+  transition: background-color 120ms ease-out;
+}
+
+.mk-app button:hover:not(:disabled) {
+  background: var(--mt-surface);
+}
+
+.mk-app button:disabled {
+  cursor: not-allowed;
+  border-color: var(--mt-line);
+  background: var(--mt-bg);
+  color: var(--mt-ink-3);
+}
+
+.mk-app button:focus-visible,
+.mk-app select:focus-visible,
+.mk-app input:focus-visible,
+.mk-app textarea:focus-visible,
+.mk-app summary:focus-visible,
+.mk-app canvas:focus-visible,
+.mk-app [tabindex]:focus-visible {
+  outline: 2px solid var(--mt-focus);
+  outline-offset: 2px;
+}
+
+.mk-app select {
+  padding: 0 10px;
+}
+
+.mk-app select:disabled,
+.mk-app input:disabled {
+  cursor: not-allowed;
+  border-color: var(--mt-line);
+  color: var(--mt-ink-3);
+}
+
+.mk-app input[type="number"],
+.mk-app input[type="text"] {
+  padding: 0 10px;
+}
+
+.mk-app input::placeholder {
+  color: var(--mt-ink-3);
+}
+
+/* Native ranges with the ink accent: Chromium paints the filled part of the
+   track and the thumb in the accent colour over a grey track. */
+.mk-app input[type="range"] {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--mt-ink);
+}
+
+.mk-app input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  accent-color: var(--mt-ink);
+}
+
+.mk-app button.mk-btn-primary:not(:disabled) {
+  border-color: var(--mt-ink);
+  background: var(--mt-ink);
+  color: var(--mt-on-ink);
+  font-weight: 600;
+}
+
+.mk-app button.mk-btn-primary:hover:not(:disabled) {
+  border-color: var(--mt-ink-2);
+  background: var(--mt-ink-2);
+}
+
+.mk-app button.mk-btn-quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--mt-ink-2);
+}
+
+.mk-app button.mk-btn-quiet:hover:not(:disabled) {
+  background: var(--mt-surface);
+}
+
+.mk-app button.mk-btn-danger:not(:disabled) {
+  color: var(--mt-bad);
+}
+
+/* Accept and Reject report the decision they hold, as a toggle chip: a fill,
+   a weight, and a leading check, never a tint alone. */
+.mk-app button[data-active="true"] {
+  border-color: var(--mt-line-control);
+  background: var(--mt-surface-2);
+  font-weight: 600;
+}
+
+.mk-app button[data-active="true"]::before {
+  content: "\2713\00a0";
+}
+
+/* --- header --- */
+
+.mk-header,
+.mk-status,
+.mk-steps,
+.mk-layout,
+.mk-footer {
+  max-width: var(--mk-wide);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* The shared mtrack header: product and page in one quiet line, the subject
+   as the title with the theme button on its row, then the facts at full
+   width. */
+.mk-kicker {
+  color: var(--mt-ink-3);
+  font-size: var(--mt-t-meta);
+}
+
+.mk-header-row {
+  display: flex;
+  gap: 8px 24px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-top: 2px;
+}
+
+.mk-title {
+  min-width: 0;
+  font-size: var(--mt-t-title);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+}
+
+.mk-header-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+  align-items: center;
+  margin-top: -4px;
+}
+
+.mk-facts {
+  margin-top: 6px;
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-ui);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* --- status lines --- */
+
+.mk-status {
+  display: grid;
+  gap: 6px;
+  margin-top: 20px;
+}
+
+.mk-status-line {
+  display: grid;
+  grid-template-columns: 1.1em auto minmax(0, 1fr);
+  gap: 4px 10px;
+  align-items: baseline;
+  font-size: var(--mt-t-body);
+}
+
+/* Status glyphs, shared by every mtrack page: ✓ ok, ▲ warn, ✕ bad, and a
+   10 px dot only for a neutral state. */
+.mk-glyph {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 1.1em;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mk-glyph::before,
+.mk-integrity-line .mk-glyph::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mt-ink-3);
+}
+
+.mk-integrity-line[data-state="verified"] .mk-glyph::before,
+.mk-save-line[data-state="ok"] .mk-glyph::before {
+  content: "\2713";
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  color: var(--mt-ok);
+}
+
+.mk-integrity-line[data-state="failed"] .mk-glyph::before {
+  content: "\2715";
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  color: var(--mt-bad);
+}
+
+.mk-save-line[data-state="warn"] .mk-glyph::before {
+  content: "\25B2";
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  color: var(--mt-warn);
+  font-size: var(--mt-t-meta);
+  vertical-align: 1px;
+}
+
+.mk-save-state {
+  color: var(--mt-ink-2);
+}
+
+.mk-save-state[data-state="dirty"] {
+  color: var(--mt-ink);
+  font-weight: 600;
+}
+
+.mk-integrity {
+  font-weight: 600;
+}
+
+.mk-integrity-line[data-state="failed"] {
+  padding: 10px 12px;
+  border-radius: var(--mt-r-control);
+  background: var(--mt-bad-bg);
+}
+
+.mk-integrity-line[data-state="failed"] .mk-integrity-more > summary,
+.mk-integrity-more:has(.mk-alert[data-level="error"]) > summary {
+  display: none;
+}
+
+.mk-integrity-more {
+  min-width: 0;
+}
+
+.mk-integrity-line[data-state="failed"] .mk-integrity-more {
+  grid-column: 2 / -1;
+}
+
+.mk-alert {
+  margin-top: 4px;
+  max-width: 80ch;
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-body);
+}
+
+.mk-alert[data-level="error"] {
+  color: var(--mt-ink);
+  font-weight: 600;
+}
+
+/* Disclosure: a summary with a chevron and no box. */
+.mk-app details > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--mt-ink);
+  font-size: var(--mt-t-ui);
+  font-weight: 600;
+  list-style: none;
+}
+
+.mk-app details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.mk-app details > summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: 0 3px 2px 1px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 120ms ease-out;
+}
+
+.mk-app details[open] > summary::before {
+  margin-bottom: 4px;
+  transform: rotate(45deg);
+}
+
+
+/* --- document-level QC flags --- */
+
+/* Flags qualify the whole record, so they are stated before the instrument.
+   Codes only: the messages themselves live once, in provenance. */
+.mk-qc {
+  font-size: var(--mt-t-body);
+}
+
+.mk-qc-line {
+  grid-template-columns: 1.1em minmax(0, 1fr);
+}
+
+.mk-qc-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: baseline;
+}
+
+.mk-qc[data-worst="warn"] .mk-glyph::before {
+  content: "\25B2";
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  font-size: var(--mt-t-meta);
+  vertical-align: 1px;
+  color: var(--mt-warn);
+}
+
+.mk-qc-count {
+  margin-right: 2px;
+}
+
+.mk-qc-more {
+  margin: 4px 0 0 calc(1.1em + 10px);
+}
+
+.mk-qc-note {
+  margin: 6px 0 10px;
+  max-width: 80ch;
+  color: var(--mt-ink-2);
+}
+
+/* The jump lands focus on this heading, so it has to show where it landed. */
+.mk-side-section h3:focus-visible {
+  outline: 2px solid var(--mt-focus);
+  outline-offset: 3px;
+}
+
+/* --- review sequence: one row of numbered circles --- */
+
+.mk-steps {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--mt-line);
+}
+
+.mk-steps-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 4px 2px 6px;
+}
+
+.mk-step-list {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(88px, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mk-step-list li {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+/* The hairline joining a circle to the one before it. */
+.mk-step-list li + li::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: calc(-50% + 20px);
+  right: calc(50% + 20px);
+  height: 1px;
+  background: var(--mt-line-control);
+}
+
+.mk-step-list li[data-after-done="true"]::before {
+  background: var(--mt-ink);
+}
+
+.mk-app .mk-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 0;
+  padding: 0 4px 2px;
+  border: 0;
+  border-radius: var(--mt-r-control);
+  background: transparent;
+  color: var(--mt-ink-2);
+  text-align: center;
+}
+
+.mk-app .mk-step:hover:not(:disabled) {
+  background: transparent;
+}
+
+.mk-app .mk-step:hover .mk-step-label {
+  color: var(--mt-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.mk-step-index {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1.5px solid var(--mt-line-control);
+  border-radius: 50%;
+  background: var(--mt-bg);
+  color: var(--mt-ink-3);
+  font-size: var(--mt-t-ui);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-step-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mk-step-label {
+  font-size: var(--mt-t-ui);
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+/* Each step's note is its accessible description and its title, never shown
+   under the label: the current step's note, and the reason a later step is
+   blocked, go into the one status line under the row. */
+.mk-step-note {
+  display: none;
+  font-size: var(--mt-t-meta);
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+.mk-app .mk-step[data-state="done"] .mk-step-index {
+  border-color: var(--mt-ink);
+  color: var(--mt-ink);
+}
+
+.mk-app .mk-step[data-state="done"] .mk-step-label {
+  color: var(--mt-ink);
+}
+
+.mk-app .mk-step[data-state="now"] .mk-step-index {
+  border-color: var(--mt-ink);
+  background: var(--mt-ink);
+  color: var(--mt-on-ink);
+}
+
+.mk-app .mk-step[data-state="now"] .mk-step-label {
+  color: var(--mt-ink);
+  font-weight: 650;
+}
+
+.mk-step-status {
+  margin-top: 14px;
+  max-width: 90ch;
+  color: var(--mt-ink);
+  font-size: var(--mt-t-body);
+}
+
+.mk-step-status strong {
+  font-weight: 650;
+}
+
+/* --- layout --- */
+
+.mk-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  align-items: start;
+  gap: 32px 48px;
+  margin-top: 28px;
+}
+
+/* DOM order is rail, measurement column, reference. The reference block is
+   placed back under the rail on wide screens and falls to the end of the page
+   when the layout collapses, so a narrow pane reaches the kymograph without
+   scrolling past fifteen rows of provenance. */
+.mk-sidebar {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.mk-main {
+  display: grid;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  min-width: 0;
+  gap: 32px;
+}
+
+.mk-context {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+/* A section is a heading and its content under a hairline. .mk-card keeps
+   its name because other code and tests find sections by it; it draws no box. */
+.mk-card {
+  min-width: 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--mt-line);
+}
+
+.mk-card-head {
+  margin-bottom: 16px;
+}
+
+.mk-card-head h2,
+.mk-card-head h3 {
+  font-size: var(--mt-t-section);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.mk-card-head p {
+  margin-top: 4px;
+  max-width: 80ch;
+  color: var(--mt-ink-2);
+}
+
+.mk-step-ref {
+  color: var(--mt-ink-3);
+  font-weight: 600;
+}
+
+/* A panel is a sub-section: a hairline rule and a sub-heading. */
+.mk-panel {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--mt-line);
+}
+
+.mk-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: var(--mt-t-sub);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.mk-panel-meta {
+  color: var(--mt-ink-3);
+  font-size: var(--mt-t-ui);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- ROI list: one choice of N, as cards with a radio dot --- */
+
+/* A real list of real buttons: the li carries the list semantics so the button
+   keeps its own role instead of being overwritten by role="listitem". */
+.mk-rois {
+  display: grid;
+  gap: 8px;
+  max-height: 52vh;
+  overflow: auto;
+  margin: 0;
+  padding: 2px;
+  list-style: none;
+}
+
+.mk-rois li {
+  display: flex;
+  min-width: 0;
+}
+
+.mk-app .mk-roi {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  gap: 3px 12px;
+  align-items: start;
+  align-content: start;
+  width: 100%;
+  min-height: 0;
+  padding: 12px 14px;
+  border-color: var(--mt-line);
+  border-radius: var(--mt-r-card);
+  background: var(--mt-bg);
+  text-align: left;
+  font-weight: 400;
+}
+
+.mk-app .mk-roi:hover:not(:disabled) {
+  background: var(--mt-surface);
+}
+
+.mk-app .mk-roi[aria-current="true"],
+.mk-app .mk-roi[aria-current="true"]:hover {
+  border-color: var(--mt-line);
+  background: var(--mt-surface-2);
+}
+
+.mk-roi-dot {
+  grid-row: 1;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border: 1.5px solid var(--mt-line-control);
+  border-radius: 50%;
+  background: var(--mt-bg);
+}
+
+.mk-roi[aria-current="true"] .mk-roi-dot {
+  border-color: var(--mt-ink);
+  background: var(--mt-ink);
+  box-shadow: inset 0 0 0 3px var(--mt-surface-2);
+}
+
+/* Wraps to two lines rather than ellipsising at one. The committed EB3 demo is
+   labelled "EB3 UI ROI — 10 s cadence (undersampled)", and the last words are
+   the single fact that makes the example unfit as a rate. title and the
+   provenance list remain the recovery for anything longer. */
+.mk-roi-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--mt-ink);
+  font-size: var(--mt-t-sub);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.mk-roi[aria-current="true"] .mk-roi-name {
+  font-weight: 650;
+}
+
+.mk-roi-meta {
+  grid-column: 2 / -1;
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-small,
+.mk-help {
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-body);
+}
+
+/* Each "path 90 px" piece stays whole. Wrapping inside one split a number from
+   its unit in every card at 650-768px. */
+.mk-roi-meta-part {
+  white-space: nowrap;
+}
+
+.mk-roi-warn {
+  grid-column: 2 / -1;
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-ui);
+  overflow-wrap: break-word;
+}
+
+.mk-rois-summary {
+  margin-top: 10px;
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-body);
+}
+
+/* Review state as a badge: a pill with the status fill, no border. */
+.mk-state {
+  align-self: start;
+  padding: 1px 10px;
+  border-radius: var(--mt-r-pill);
+  background: var(--mt-surface);
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-ui);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.mk-roi[aria-current="true"] .mk-state[data-state="proposed"] {
+  background: var(--mt-bg);
+}
+
+.mk-state[data-state="accepted"] {
+  background: var(--mt-ok-bg);
+  color: var(--mt-ok);
+}
+
+.mk-state[data-state="rejected"] {
+  background: var(--mt-bad-bg);
+  color: var(--mt-bad);
+}
+
+/* Hovering a row whose mark is on another ROI points at the ROI that holds it,
+   so the affordance says where to go instead of leaving the canvas blank. */
+.mk-app .mk-roi[data-marks-target="true"] {
+  background: var(--mt-surface);
+  font-weight: 600;
+}
+
+/* --- reference column --- */
+
+.mk-side-section + .mk-side-section {
+  margin-top: 20px;
+}
+
+.mk-side-section h3 {
+  margin: 0 0 10px;
+  font-size: var(--mt-t-sub);
+  font-weight: 600;
+}
+
+.mk-side-section h3:not(:first-child) {
+  margin-top: 24px;
+}
+
+/* The term column is capped rather than max-content: a long term wraps instead
+   of starving the value column at the rail's narrowest width. */
+.mk-side-section dl {
+  display: grid;
+  grid-template-columns: minmax(0, 11em) minmax(0, 1fr);
+  gap: 6px 16px;
+  margin: 0;
+  font-size: var(--mt-t-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-side-section dt {
+  color: var(--mt-ink-2);
+}
+
+/* break-word, not anywhere: ordinary prose keeps its words whole and only a
+   token too long for the column is broken. */
+.mk-side-section dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+/* The QC flag messages are one plain list: a glyph for the level (▲ warn, a
+   dot for info), the level word, the code, then the message. No fill. mtrack
+   builds 16 warn and 3 info flags and has no producer for `error`, so only
+   those two levels get a treatment and the base rule is the neutral
+   fallback. */
+.mk-flag-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--mt-t-body);
+}
+
+.mk-flag-list li {
+  display: grid;
+  grid-template-columns: 1.1em auto minmax(0, 1fr);
+  gap: 0 8px;
+  align-items: baseline;
+}
+
+.mk-flag-list li::before {
+  content: "";
+  justify-self: center;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mt-ink-3);
+}
+
+.mk-flag-list li[data-level="warn"]::before {
+  content: "\25B2";
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  color: var(--mt-warn);
+  font-size: var(--mt-t-meta);
+}
+
+/* The level is named as well as coloured. Colour alone cannot carry severity
+   for a reader who does not see it, and the word is what a screen reader
+   announces first. */
+.mk-flag-level {
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-ui);
+  font-weight: 700;
+}
+
+.mk-flag-list li[data-level="warn"] .mk-flag-level {
+  color: var(--mt-warn);
+}
+
+.mk-flag-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* Reference material that is not part of the review sequence collapses, so the
+   working images are not pushed down the page by a vertex blob. */
+.mk-details[open] > summary {
+  margin-bottom: 10px;
+}
+
+.mk-copyline {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.mk-copyline code {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-height: 96px;
+  overflow: auto;
+  padding: 8px 10px;
+  border-radius: var(--mt-r-control);
+  background: var(--mt-surface);
+  font: var(--mt-t-meta)/1.45 var(--mk-mono);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.mk-details .mk-help {
+  margin-top: 8px;
+}
+
+/* Move line: the request for the assistant, under the movie. */
+.mk-move {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.mk-move .mk-help {
+  margin: 0;
+}
+
+.mk-move code {
+  display: block;
+  padding: 8px 10px;
+  border-radius: var(--mt-r-control);
+  background: var(--mt-surface);
+  font: var(--mt-t-meta)/1.45 var(--mk-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.mk-move .mk-btn-row {
+  gap: 4px;
+}
+
+.mk-move > button {
+  justify-self: start;
+}
+
+.mk-app .mk-move .mk-btn-row button {
+  flex: 0 0 auto;
+  padding: 0 9px;
+}
+
+/* --- imagery: the stage --- */
+
+.mk-canvas-wrap {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--mt-r-stage);
+  background: var(--mt-matte);
+}
+
+.mk-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: var(--mt-matte);
+  touch-action: none;
+}
+
+.mk-projection {
+  height: clamp(240px, 32vw, 320px);
+}
+
+/* The height leaves room under the canvas for the draft strip, so a drawn
+   segment, its preview and Add fit on one screen. At 1280 x 720 the canvas was
+   666 px and Add sat about 500 px below its bottom edge; it is 490 px now. On
+   a window 900 px or taller nothing changes. 340 px keeps it taller than the
+   projection (at most 320 px). */
+.mk-kymograph {
+  height: clamp(340px, min(52vw, calc(100vh - 230px)), 760px);
+  cursor: crosshair;
+  image-rendering: pixelated;
+}
+
+/* Readouts are words with tabular numbers, in the sans face. */
+.mk-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: 8px;
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-ui);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+}
+
+.mk-readout strong {
+  color: var(--mt-ink-3);
+  font-weight: 500;
+}
+
+.mk-readout > span {
+  color: var(--mt-ink);
+  white-space: nowrap;
+}
+
+.mk-geometry {
+  margin-top: 10px;
+  color: var(--mt-ink);
+  font-size: var(--mt-t-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-panel > .mk-help {
+  margin-bottom: 12px;
+}
+
+/* --- toolbars and forms --- */
+
+.mk-toolbar,
+.mk-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: end;
+}
+
+.mk-toolbar {
+  gap: 12px 32px;
+  margin-bottom: 14px;
+}
+
+.mk-toolbar-group {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: end;
+}
+
+.mk-toolbar-group:first-child {
+  flex: 1 1 300px;
+  max-width: 480px;
+}
+
+.mk-control {
+  display: grid;
+  gap: 4px;
+  min-width: 112px;
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-ui);
+}
+
+.mk-control > span:first-child {
+  font-weight: 600;
+}
+
+.mk-control input,
+.mk-control select {
+  width: 100%;
+  color: var(--mt-ink);
+}
+
+.mk-control.mk-check {
+  display: flex;
+  min-width: auto;
+  min-height: var(--mt-h-control);
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  color: var(--mt-ink);
+  font-size: var(--mt-t-ui);
+}
+
+.mk-control.mk-check > span:first-child {
+  font-weight: 500;
+}
+
+.mk-control.mk-check input {
+  width: 18px;
+}
+
+.mk-slider {
+  min-width: 130px;
+  flex: 1 1 140px;
+  max-width: 240px;
+}
+
+.mk-slider-head {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.mk-slider-head .mk-small {
+  color: var(--mt-ink);
+  font-size: var(--mt-t-ui);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mk-btn-row button {
+  flex: 1 1 auto;
+}
+
+.mk-review-controls {
+  max-width: 80ch;
+}
+
+/* Step 3 on one row: the direction, then Accept and Reject beside it. */
+.mk-decide-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: end;
+}
+
+.mk-decide-row .mk-control {
+  flex: 0 1 260px;
+}
+
+.mk-decide-row .mk-btn-row {
+  flex: 0 1 auto;
+}
+
+.mk-reject-confirm {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--mt-r-control);
+  background: var(--mt-bad-bg);
+}
+
+.mk-reject-confirm[hidden] {
+  display: none;
+}
+
+.mk-reject-confirm-text {
+  margin-bottom: 10px;
+  font-size: var(--mt-t-body);
+}
+
+/* A status line: a dot in the status colour, then the sentence in ink. */
+.mk-decision-state {
+  position: relative;
+  margin-top: 12px;
+  padding-left: 18px;
+  color: var(--mt-ink);
+  font-size: var(--mt-t-body);
+}
+
+.mk-decision-state::before {
+  content: "";
+  position: absolute;
+  top: .5em;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mt-ink-3);
+}
+
+.mk-decision-state[data-tone="ok"]::before,
+.mk-decision-state[data-tone="warn"]::before,
+.mk-decision-state[data-tone="bad"]::before {
+  top: 0;
+  left: -1px;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  font-weight: 700;
+}
+
+.mk-decision-state[data-tone="ok"]::before {
+  content: "\2713";
+  color: var(--mt-ok);
+}
+
+.mk-decision-state[data-tone="warn"]::before {
+  content: "\25B2";
+  color: var(--mt-warn);
+  font-size: var(--mt-t-meta);
+  top: .3em;
+}
+
+.mk-decision-state[data-tone="bad"]::before {
+  content: "\2715";
+  color: var(--mt-bad);
+}
+
+.mk-decision-state:empty {
+  display: none;
+}
+
+/* --- segment authoring --- */
+
+.mk-fieldset {
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+
+.mk-fieldset legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--mt-ink);
+  font-size: var(--mt-t-ui);
+  font-weight: 600;
+}
+
+.mk-endpoints .mk-control {
+  flex: 1 1 128px;
+  min-width: 112px;
+}
+
+.mk-endpoints .mk-control input {
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-measure-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.mk-draft-bar {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 6px;
+  width: 248px;
+  max-width: calc(100% - 16px);
+  height: 120px;
+  padding: 8px;
+  border: 1px solid var(--mt-line);
+  border-radius: var(--mt-r-control);
+  background: var(--mt-bg);
+  box-shadow: var(--mt-shadow-pop);
+}
+
+.mk-app .mk-draft-bar[hidden] { display: none; }
+
+.mk-draft-bar > select,
+.mk-draft-bar > input[type="text"],
+.mk-draft-bar button {
+  min-height: 30px;
+  padding: 0 8px;
+  font-size: var(--mt-t-meta);
+}
+
+.mk-draft-bar > input[type="text"] { min-width: 0; }
+.mk-draft-bar > .mk-draft-actions {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.mk-draft-bar > .mk-preview {
+  grid-column: 1 / -1;
+  min-width: 0;
+  max-height: 34px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.mk-app .mk-draft-bar .mk-preview-kind,
+.mk-app .mk-draft-bar > .mk-edit-notice,
+.mk-app .mk-draft-bar > .mk-help { position: absolute; clip-path: inset(50%); }
+.mk-draft-bar .mk-preview:has(.mk-preview-note:not(:empty)) .mk-preview-stats { position: absolute; clip-path: inset(50%); }
+.mk-app .mk-draft-bar .mk-preview-note { font-size: var(--mt-t-meta); line-height: 1.25; }
+
+.mk-preview-stats {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: var(--mt-t-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mk-preview-rate {
+  font-weight: 600;
+}
+
+.mk-preview-stats b {
+  color: var(--mt-ink-2);
+  font-weight: 500;
+}
+
+.mk-app .mk-preview-kind {
+  flex: 0 0 auto;
+  padding: 1px 10px;
+  border-radius: var(--mt-r-pill);
+  background: var(--mt-surface);
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-meta);
+  font-weight: 600;
+}
+
+.mk-preview-note {
+  flex: 1 1 200px;
+  min-width: 0;
+  max-width: 80ch;
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-ui);
+}
+
+.mk-preview[data-state="ready"] .mk-preview-note {
+  color: var(--mt-ink);
+}
+
+.mk-preview[data-state="blocked"] .mk-preview-stats:not(:empty) + .mk-preview-note {
+  position: relative;
+  padding: 4px 10px 4px 28px;
+  border-radius: var(--mt-r-control);
+  background: var(--mt-warn-bg);
+  color: var(--mt-ink);
+}
+
+.mk-preview[data-state="blocked"] .mk-preview-stats:not(:empty) + .mk-preview-note::before {
+  content: "\25B2";
+  position: absolute;
+  left: 10px;
+  top: 6px;
+  color: var(--mt-warn);
+  font-size: var(--mt-t-meta);
+}
+
+.mk-preview-stats:empty,
+.mk-preview-note:empty {
+  display: none;
+}
+
+.mk-measure .mk-help {
+  margin-top: 12px;
+  max-width: 80ch;
+}
+
+/* --- measurements table --- */
+
+.mk-table-summary {
+  margin-bottom: 12px;
+  max-width: 80ch;
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-body);
+}
+
+.mk-table-wrap {
+  min-width: 0;
+  overflow: auto;
+}
+
+/* Set from JS only when the wrap can actually scroll, so the edge never claims
+   there is more to the right when there is not. */
+.mk-table-wrap[data-scrollable="true"] {
+  border-right: 1px solid var(--mt-line);
+}
+
+.mk-table-hint {
+  margin-top: 8px;
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-body);
+}
+
+/* --- the way back from a delete --- */
+
+.mk-undo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+  padding: 8px 8px 8px 14px;
+  border-radius: var(--mt-r-control);
+  background: var(--mt-surface);
+}
+
+.mk-undo[hidden] {
+  display: none;
+}
+
+.mk-undo-note {
+  flex: 1 1 220px;
+  font-size: var(--mt-t-body);
+}
+
+.mk-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  font-size: var(--mt-t-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-table th,
+.mk-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--mt-line);
+  text-align: left;
+  vertical-align: top;
+  white-space: pre-line;
+}
+
+.mk-table th {
+  position: sticky;
+  top: 0;
+  background: var(--mt-surface);
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-meta);
+  font-weight: 600;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+.mk-table th.mk-num-head {
+  text-align: right;
+}
+
+/* 180px gives the phase note four or five words a line; without a floor the
+   auto layout handed it about 97px and seven lines for one sentence. */
+.mk-table .mk-phase-col {
+  min-width: 180px;
+}
+
+/* The dot and the row number are one label. */
+.mk-table td:first-child {
+  white-space: nowrap;
+}
+
+.mk-table .mk-roi-col {
+  min-width: 96px;
+}
+
+/* Edit and Delete are pinned, so what scrolls away is a number a reviewer can
+   scroll back to rather than the only way to fix a mistake. The background
+   has to be opaque and follow the row state, which is what --mk-row-bg
+   carries. */
+.mk-table .mk-action-col {
+  position: sticky;
+  right: 0;
+  background: var(--mk-row-bg, var(--mt-bg));
+  box-shadow: inset 1px 0 0 var(--mt-line);
+}
+
+.mk-table th.mk-action-col {
+  background: var(--mt-surface);
+  z-index: 2;
+}
+
+.mk-table td code {
+  font-family: var(--mk-mono);
+  font-size: var(--mt-t-meta);
+}
+
+/* pre, not nowrap: these cells hold a pixel line and a physical-unit line. */
+.mk-table .mk-num {
+  text-align: right;
+  white-space: pre;
+}
+
+.mk-table .mk-actions-cell {
+  display: flex;
+  gap: 6px;
+}
+
+.mk-table .mk-actions-cell button {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: var(--mt-t-meta);
+}
+
+/* Phase as coloured words in the --mk-tag-* text variants, which hold 4.6:1
+   on every row fill. The hue is never a fill (see the note at the top of this
+   file). */
+.mk-tag {
+  display: inline-block;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.mk-tag[data-class="growth"] {
+  color: var(--mk-tag-growth);
+}
+
+.mk-tag[data-class="pause"] {
+  color: var(--mk-tag-pause);
+}
+
+.mk-tag[data-class="shrink"] {
+  color: var(--mk-tag-shrink);
+}
+
+.mk-tag[data-class="unclassified"] {
+  color: var(--mt-ink-2);
+}
+
+.mk-source-state {
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-meta);
+}
+
+.mk-source-state[data-authority="python"] {
+  color: var(--mt-ok);
+  font-weight: 600;
+}
+
+.mk-empty {
+  max-width: 80ch;
+  padding: 4px 0;
+  font-size: var(--mt-t-body);
+}
+
+.mk-empty-title {
+  margin-bottom: 4px;
+  font-size: var(--mt-t-sub);
+  font-weight: 600;
+}
+
+.mk-empty-body {
+  margin-bottom: 8px;
+  color: var(--mt-ink-2);
+}
+
+.mk-empty-routes {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+/* A record that cannot be measured at all says so here, as a plain warning
+   line. A prerequisite is not repeated: the status line under the steps
+   names it. */
+.mk-empty-blocker {
+  position: relative;
+  margin-top: 12px;
+  padding-left: 20px;
+}
+
+.mk-empty-blocker::before {
+  content: "\25B2";
+  position: absolute;
+  left: 0;
+  top: .35em;
+  color: var(--mt-warn);
+  font-size: var(--mt-t-meta);
+}
+
+.mk-actions {
+  display: grid;
+  gap: 14px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--mt-line);
+}
+
+.mk-export-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* The group label says what the two buttons beside it are for: one pair is the
+   handoff Python applies, the other is a preview that is not the result. */
+.mk-export-group > span {
+  min-width: 112px;
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-ui);
+  font-weight: 600;
+}
+
+.mk-actions .mk-help {
+  max-width: 80ch;
+}
+
+.mk-apply-note {
+  max-width: 80ch;
+  font-size: var(--mt-t-body);
+}
+
+.mk-apply-note p {
+  margin-bottom: 6px;
+}
+
+.mk-apply-note ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--mt-ink-2);
+}
+
+.mk-apply-note code {
+  color: var(--mt-ink);
+  overflow-wrap: anywhere;
+}
+
+.mk-apply-note .mk-command {
+  margin: 4px 0 2px;
+  padding: 8px 12px;
+  border-radius: var(--mt-r-control);
+  background: var(--mt-surface);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.mk-handoff {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: var(--mt-r-card);
+  background: var(--mt-surface);
+}
+
+.mk-handoff[hidden] {
+  display: none;
+}
+
+.mk-handoff h3 {
+  font-size: var(--mt-t-sub);
+  font-weight: 600;
+}
+
+.mk-handoff-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.mk-handoff p {
+  margin-bottom: 8px;
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-body);
+}
+
+.mk-handoff textarea {
+  width: 100%;
+  min-height: 160px;
+  resize: vertical;
+  padding: 10px;
+  border: 1px solid var(--mk-border-firm);
+  border-radius: var(--mt-r-control);
+  background: var(--mt-bg);
+  font: var(--mt-t-meta)/1.45 var(--mk-mono);
+}
+
+/* The fatal page replaces .mk-app rather than sitting inside it, so it states
+   its own family and rhythm. */
+.mk-fatal {
+  max-width: 760px;
+  margin: 28px auto;
+  padding: 16px 18px;
+  border-radius: var(--mt-r-card);
+  background: var(--mt-bad-bg);
+  color: var(--mt-ink);
+  font-family: var(--mk-sans);
+  font-size: var(--mt-t-body);
+  line-height: 1.5;
+}
+
+.mk-fatal h1 {
+  margin: 0 0 6px;
+  font-size: var(--mt-t-section);
+  font-weight: 650;
+}
+
+.mk-fatal p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+/* --- measurement overlay --- */
+
+.mk-scale {
+  margin-top: 8px;
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-ui);
+}
+
+/* The stretch sits right under the image; when the grid is stretched it is
+   read at full strength, because it changes how every slope looks. */
+.mk-scale[data-stretched="true"] {
+  color: var(--mt-ink);
+}
+
+.mk-scale strong {
+  font-weight: 650;
+}
+
+.mk-notice {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: var(--mt-r-control);
+  background: var(--mk-warn-soft);
+  color: var(--mk-warn);
+  font-size: var(--mt-t-body);
+  font-weight: 600;
+}
+
+.mk-edit-notice {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border-radius: var(--mt-r-control);
+  background: var(--mt-surface-2);
+  font-size: var(--mt-t-body);
+}
+
+/* The 10px phase dot that ties a row to its line on the canvas. Its hue is
+   the per-theme phase token rather than the canvas colour (light pause on
+   white was 2.85:1), so it holds 3:1 on every row fill in both themes. */
+.mk-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--mk-phase-unclassified);
+  vertical-align: 0;
+}
+
+.mk-swatch[data-class="growth"] {
+  background: var(--mk-phase-growth);
+}
+
+.mk-swatch[data-class="pause"] {
+  background: var(--mk-phase-pause);
+}
+
+.mk-swatch[data-class="shrink"] {
+  background: var(--mk-phase-shrink);
+}
+
+/* Each row state sets --mk-row-bg as well as background, because the pinned
+   Action cell has to paint the same colour over the columns sliding under it. */
+.mk-table tbody tr.mk-row {
+  --mk-row-bg: var(--mt-bg);
+  cursor: pointer;
+}
+
+.mk-table tbody tr.mk-row:hover {
+  --mk-row-bg: var(--mt-surface);
+  background: var(--mk-row-bg);
+}
+
+.mk-table tbody tr.mk-row.is-marked,
+.mk-table tbody tr.mk-row.is-editing {
+  --mk-row-bg: var(--mt-surface-2);
+  background: var(--mk-row-bg);
+}
+
+.mk-table tbody tr.mk-row.is-editing td:first-child {
+  font-weight: 650;
+}
+
+.mk-table tbody tr.mk-row:focus-visible {
+  outline: 2px solid var(--mt-focus);
+  outline-offset: -2px;
+}
+
+/* --- segments measured on another ROI --- */
+
+/* A measurement's endpoints are in its own ROI's axes, so it cannot be drawn on
+   this ROI's kymograph. The row stays, in secondary text, and says so. */
+.mk-table tbody tr.mk-row[data-elsewhere="true"] {
+  color: var(--mt-ink-2);
+}
+
+/* The dot is the row's link to a coloured line on the canvas. With no line to
+   link to it is drawn hollow. */
+.mk-table tbody tr[data-elsewhere="true"] .mk-swatch {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--mt-ink-3);
+}
+
+.mk-elsewhere-note {
+  display: block;
+  color: var(--mt-ink-3);
+  font-size: var(--mt-t-meta);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* --- narrow layouts --- */
+
+@media (max-width: 1000px) {
+  .mk-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .mk-sidebar,
+  .mk-main,
+  .mk-context {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .mk-rois {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    max-height: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .mk-app {
+    --mk-gutter: 16px;
+    padding-top: 16px;
+  }
+
+  .mk-projection {
+    height: 220px;
+  }
+
+  .mk-kymograph {
+    height: 420px;
+  }
+}
+
+/* Below 560 px the row is circles only; the status line under it names the
+   current step, and each circle keeps its full name as its accessible name. */
+@media (max-width: 560px) {
+  .mk-step-list {
+    grid-template-columns: repeat(7, minmax(36px, 1fr));
+  }
+
+  .mk-step-label {
+    display: none;
+  }
+
+  .mk-app .mk-step {
+    padding: 4px 0;
+  }
+
+  .mk-step-list li + li::before {
+    top: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .mk-toolbar,
+  .mk-toolbar-group,
+  .mk-form-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .mk-toolbar-group,
+  .mk-toolbar-group:first-child {
+    flex: 0 0 auto;
+    max-width: none;
+  }
+
+  .mk-control,
+  .mk-slider {
+    width: 100%;
+    max-width: none;
+  }
+
+  /* The column toolbar turns the slider's 160px flex-basis into a height. */
+  .mk-toolbar .mk-slider {
+    flex: 0 0 auto;
+  }
+
+  .mk-endpoints .mk-control {
+    flex: 1 1 auto;
+  }
+
+  .mk-export-group > span {
+    flex: 1 1 100%;
+  }
+
+  .mk-export-group button {
+    flex: 1 1 200px;
+  }
+
+  .mk-projection {
+    height: 200px;
+  }
+
+  /* At 390px the kymograph still has to be the tallest thing on the page. */
+  .mk-kymograph {
+    height: 400px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* --- method disclosure and the identity footer --- */
+
+.mk-method {
+  margin-top: 20px;
+}
+
+.mk-method .mk-help {
+  margin-top: 8px;
+  max-width: 80ch;
+}
+
+/* The identity line every mtrack page ends with, in the gallery's form. */
+.mk-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--mt-line);
+  color: var(--mt-ink-3);
+  font-size: var(--mt-t-meta);
+}
+
+.mk-footer span {
+  overflow-wrap: anywhere;
+}
+
+/* Inside the closed Details section the identity line is the last row. */
+.mk-context .mk-footer {
+  margin-top: 20px;
+}
+
+.mk-summary,
+.mk-context,
+.mk-method {
+  max-width: var(--mk-wide);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.mk-summary {
+  margin-top: 12px;
+  font-size: var(--mt-t-sub);
+  line-height: 1.45;
+  color: var(--mt-ink);
+}
+
+.mk-summary strong {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-summary .mk-sep {
+  color: var(--mt-ink-3);
+}
+
+.mk-layout {
+  grid-template-columns: minmax(170px, 210px) minmax(0, 1fr) minmax(220px, 300px);
+  grid-template-areas: "side main movie";
+  gap: 24px 28px;
+  margin-top: 16px;
+}
+
+.mk-sidebar {
+  grid-area: side;
+  min-width: 0;
+}
+
+.mk-main {
+  grid-area: main;
+  gap: 20px;
+}
+
+.mk-movie {
+  grid-area: movie;
+  min-width: 0;
+}
+
+.mk-side-head,
+.mk-app .mk-panel-head {
+  margin-bottom: 8px;
+  font-size: var(--mt-t-meta);
+  font-weight: 650;
+  letter-spacing: .02em;
+  color: var(--mt-ink-2);
+}
+
+.mk-app .mk-movie-panel .mk-panel-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mk-rois {
+  max-height: none;
+  gap: 6px;
+}
+
+.mk-app .mk-roi {
+  padding: 8px 10px;
+  gap: 2px 8px;
+}
+
+.mk-roi-result {
+  grid-column: 2 / -1;
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The count and speed, then the tracked and drawn counts, each on its own line. */
+.mk-roi-line {
+  display: block;
+}
+
+.mk-kymo-card,
+.mk-results {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.mk-kymo-card {
+  container: mk-kymo / inline-size;
+}
+
+/* A kymograph in a side panel (up to 719 px wide, Edit's full width at
+   660 x 725 included) keeps its count row to one line; the reasons streaks
+   were not measured stay in the row's tooltip. */
+@container mk-kymo (max-width: 719px) {
+  .mk-counts-why {
+    display: none;
+  }
+}
+
+.mk-kymo-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.mk-kymo-head > .mk-kymo-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mk-kymo-head > p {
+  flex: 1 0 100%;
+  margin-top: 0;
+}
+
+/* Copy for chat and Copy for ImageJ: the line's two hand-offs. */
+.mk-line-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mk-app .mk-kymo-title {
+  font-size: var(--mt-t-sub);
+  font-weight: 650;
+}
+
+.mk-results-table td,
+.mk-results-table th {
+  white-space: nowrap;
+}
+
+.mk-results-table .mk-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-results-table tr.mk-row-dim td {
+  color: var(--mt-ink-3);
+}
+
+.mk-results-table tr[data-status="rejected"] td:first-child {
+  text-decoration: line-through;
+}
+
+.mk-row-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.mk-app button.mk-row-btn {
+  min-height: 28px;
+  padding: 2px 10px;
+  font-size: var(--mt-t-meta);
+}
+
+.mk-state[data-state="auto"] {
+  background: var(--mt-surface-2);
+  color: var(--mt-ink-2);
+}
+
+.mk-state[data-state="weak"] {
+  background: transparent;
+  color: var(--mt-ink-3);
+}
+
+.mk-state[data-state="hand"] {
+  background: var(--mt-surface);
+  color: var(--mt-ink);
+}
+
+/* A piece of the tracked comet: outlined, beside its status. */
+.mk-state[data-state="tracked"] {
+  background: transparent;
+  color: var(--mt-ink);
+}
+
+.mk-cross {
+  margin-top: 8px;
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-empty-result {
+  padding: 16px;
+  border: 1px dashed var(--mt-line-control);
+  border-radius: var(--mt-r-card);
+}
+
+.mk-empty-title {
+  font-weight: 650;
+}
+
+.mk-closed-section {
+  margin-top: 24px;
+}
+
+.mk-closed-section > .mk-help,
+.mk-closed-section > p {
+  max-width: 72ch;
+  margin-top: 8px;
+}
+
+.mk-app .mk-status {
+  margin-top: 24px;
+  font-size: var(--mt-t-meta);
+}
+
+/* The panel the app opens in is about 832 px wide: paths across the top,
+   kymograph and movie side by side under them. */
+@media (max-width: 1100px) {
+  .mk-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 230px);
+    grid-template-areas:
+      "side side"
+      "main movie";
+    gap: 16px 20px;
+  }
+
+  /* 230 px: in Edit a card's radio takes 26 px, and "10 streaks ·
+     17.3 µm/min" still fits on one line beside it. */
+  .mk-rois {
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .mk-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "side"
+      "main"
+      "movie";
+  }
+}
+
+/* A host side panel (860 px wide or less): tighter rows above the kymograph,
+   so at 660 x 725 the kymograph and the line picture both fit the first
+   screen. */
+@media (max-width: 860px) {
+  .mk-app .mk-summary {
+    margin-top: 6px;
+  }
+
+  .mk-app .mk-layout {
+    row-gap: 8px;
+    margin-top: 10px;
+  }
+
+  /* 12 px less above the kymograph: on a record whose line card has three
+     lines its bottom edge met the panel's at 660 x 725. */
+  .mk-app .mk-kymo-head {
+    row-gap: 4px;
+    margin-bottom: 6px;
+  }
+}
+
+.mk-results-wrap {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.mk-results-body {
+  container: mk-results / inline-size;
+}
+
+/* A narrow table keeps speed, direction and status. Duration, length and
+   quality move to the row's tooltip, and the direction words become an arrow
+   along the line (the words stay for screen readers and in the tooltip), so
+   no column hides past the edge of a panel. */
+.mk-app .mk-results-table {
+  min-width: 0;
+  width: auto;
+  border-collapse: collapse;
+  font-size: var(--mt-t-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-app .mk-results-table th,
+.mk-app .mk-results-table td {
+  border-bottom: 1px solid var(--mt-line);
+}
+
+.mk-app .mk-results-table th {
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-meta);
+  font-weight: 600;
+}
+
+.mk-app .mk-results-table th,
+.mk-app .mk-results-table td,
+.mk-app .mk-results-table .mk-num {
+  padding: 7px 16px 7px 0;
+  text-align: left;
+  vertical-align: middle;
+  background: transparent;
+}
+
+.mk-app .mk-results-table th:last-child,
+.mk-app .mk-results-table td:last-child {
+  padding-right: 0;
+}
+
+.mk-app .mk-results-table th {
+  background: transparent;
+  position: static;
+}
+
+.mk-app .mk-results-table tbody tr:hover td {
+  background: var(--mt-surface);
+}
+
+@container mk-results (max-width: 719px) {
+  .mk-app .mk-results-table .mk-col-minor {
+    display: none;
+  }
+
+  .mk-app .mk-results-table th,
+  .mk-app .mk-results-table td,
+  .mk-app .mk-results-table .mk-num {
+    padding-right: 8px;
+  }
+
+  .mk-app .mk-results-table th:last-child,
+  .mk-app .mk-results-table td:last-child {
+    white-space: normal;
+  }
+
+}
+
+@container mk-results (max-width: 360px) {
+  .mk-app .mk-results-table th,
+  .mk-app .mk-results-table td { white-space: normal; }
+}
+
+.mk-app .mk-movie-panel {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* A fill identifies the selected line. */
+.mk-app .mk-roi {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.mk-app .mk-roi-dot {
+  display: none;
+}
+
+.mk-app .mk-roi-result,
+.mk-app .mk-roi-warn {
+  grid-column: 1 / -1;
+}
+
+.mk-app .mk-roi .mk-roi-name {
+  grid-column: 1;
+}
+
+.mk-qc-alert {
+  max-width: var(--mk-wide);
+  margin: 8px auto 0;
+  padding: 0;
+  list-style: none;
+  color: var(--mt-warn);
+  font-size: var(--mt-t-ui);
+  font-weight: 600;
+}
+
+.mk-qc-alert li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.mk-qc-alert .mk-glyph::before {
+  content: "\25B2";
+  font-size: var(--mt-t-meta);
+}
+
+.mk-app .mk-kymo-unit {
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-ui);
+  font-weight: 400;
+}
+
+/* One row per path: streaks found, measured by direction, left out and why. */
+.mk-app .mk-line-counts {
+  margin: 2px 0 0;
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-ui);
+  font-variant-numeric: tabular-nums;
+}
+.mk-app .mk-line-counts[hidden] { display: none; }
+
+/* ---- direction colours, legend, picking, export menu, edit rows ---- */
+
+/* Legend under the image: a line sample per key, in the key's colour and dash. */
+.mk-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: var(--mt-t-ui);
+  color: var(--mt-ink-2);
+}
+
+.mk-legend-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: center;
+}
+
+.mk-key {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.mk-key-line {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 0;
+  border-top: 3px solid currentColor;
+  vertical-align: middle;
+}
+
+.mk-key-line[data-dir="ba"] {
+  border-top-style: dashed;
+}
+
+.mk-key-line[data-dir="none"] {
+  border-top: 2px dotted #8a92a0;
+}
+
+/* A streak's end as the plot draws it: a white bar over a dark rim, on black. */
+.mk-key-end {
+  position: relative;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  background: #090a0c;
+}
+.mk-key-end::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 7px;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .8);
+}
+
+.mk-legend-switch {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: var(--mt-t-ui);
+  color: var(--mt-ink);
+  cursor: pointer;
+}
+
+.mk-app .mk-results-table td.mk-dir-cell {
+  white-space: nowrap;
+}
+
+.mk-dir-cell .mk-key-line {
+  margin-right: 6px;
+}
+
+.mk-app .mk-results-table tbody tr {
+  cursor: pointer;
+}
+
+.mk-app .mk-results-table tbody tr[data-picked="true"] td {
+  background: var(--mt-surface-2);
+  font-weight: 600;
+}
+
+.mk-roi-why {
+  grid-column: 1 / -1;
+  font-size: var(--mt-t-ui);
+  overflow-wrap: anywhere;
+}
+
+/* Line review and contrast controls. */
+.mk-control-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.mk-control-label {
+  min-width: 64px;
+  font-size: var(--mt-t-ui);
+  font-weight: 650;
+  color: var(--mt-ink);
+}
+
+.mk-streak-bar {
+  margin-bottom: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--mt-line);
+}
+
+.mk-streak-bar .mk-help {
+  margin: 0;
+  font-size: var(--mt-t-ui);
+}
+
+.mk-streak-name {
+  font-size: var(--mt-t-ui);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-app .mk-draft-bar[hidden] {
+  display: none;
+}
+
+/* One Export button; its three choices open under it. */
+.mk-export {
+  position: relative;
+}
+
+/* The host puts its own button over the page's top-right 100 x 40 px. The
+   header row ends 100 px from the window's right edge at every width: the
+   padding is what the page gutter (or the centring margin) leaves of it. */
+.mk-app .mk-header-row {
+  padding-right: max(0px, calc(100px - max(var(--mk-gutter), (100vw - var(--mk-wide)) / 2)));
+}
+
+.mk-app button.mk-help-toggle {
+  min-width: 30px;
+  padding-left: 8px;
+  padding-right: 8px;
+  font-size: var(--mt-t-sub);
+  font-weight: 650;
+}
+
+.mk-export-menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 160px;
+  padding: 6px;
+  border: 1px solid var(--mt-line);
+  border-radius: var(--mt-r-control);
+  background: var(--mt-bg);
+  box-shadow: var(--mt-shadow-pop);
+}
+
+.mk-export-menu[hidden] {
+  display: none;
+}
+
+.mk-popover {
+  position: fixed;
+  z-index: 21;
+  display: grid;
+  gap: 4px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 52px);
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid var(--mt-line);
+  border-radius: var(--mt-r-control);
+  background: var(--mt-bg);
+  box-shadow: var(--mt-shadow-pop);
+}
+
+.mk-popover[hidden] { display: none; }
+.mk-app .mk-fiji-menu button { justify-content: flex-start; text-align: left; }
+.mk-app .mk-fiji-menu .mk-fiji-note { margin: 0 8px 4px; max-width: 260px; }
+
+.mk-app button.mk-export-choice {
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
+}
+
+.mk-handoff-img {
+  display: block;
+  max-width: 100%;
+  margin-top: 8px;
+}
+
+.mk-endpoints-details > summary {
+  cursor: pointer;
+  font-size: var(--mt-t-ui);
+  font-weight: 600;
+}
+
+.mk-toolbar-group > select {
+  align-self: end;
+}
+
+.mk-key-line[data-dir="phase"] {
+  border-top-style: solid;
+}
+
+/* ───────────────────── the panel ─────────────────────
+   The kymograph page as a side panel, with the tracks viewer's rows: title
+   36 / tool strip 40 / status line 26 / the
+   pictures (all the rest) / playback 36 / the drawer's tabs 32.
+   Under 560 px of height the strip is a 44 px rail at the pictures' left,
+   the title shares its row with the status line, and the drawer is a sheet
+   over the pictures' right side. The host draws its own button over the
+   top-right 100 x 40 px; nothing of ours is there. */
+html:has(> body > .mk-app.mk-pnl), body:has(> .mk-app.mk-pnl) { height: 100%; overflow: hidden; }
+.mk-app.mk-pnl {
+  --mk-gutter: 12px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "title" "warn" "tools" "status" "handoff" "stage" "slider" "drawer";
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  font-size: var(--mt-t-ui);
+}
+
+/* Standalone publication demos reserve a row below the viewer for source credit. */
+html:has(> body > #mtrack-publication-attribution),
+body:has(> #mtrack-publication-attribution) {
+  height: auto;
+  overflow: visible;
+}
+body:has(> #mtrack-publication-attribution) {
+  display: grid;
+  grid-template-rows: minmax(429px, 1fr) auto;
+  min-height: 100dvh;
+}
+body:has(> #mtrack-publication-attribution) > .mk-app.mk-pnl {
+  height: 100%;
+}
+
+.mk-pnl > .mk-header { grid-area: title; }
+.mk-pnl > .mk-qc-alert { grid-area: warn; }
+.mk-pnl > .mk-toolstrip { grid-area: tools; }
+.mk-pnl > .mk-statusline { grid-area: status; }
+.mk-pnl > .mk-handoff { grid-area: handoff; }
+.mk-pnl > .mk-stage { grid-area: stage; }
+.mk-pnl > .mk-movie-transport { grid-area: slider; }
+.mk-pnl > .mk-drawer { grid-area: drawer; }
+.mk-app.mk-pnl .mk-header,
+.mk-app.mk-pnl .mk-status { max-width: none; margin: 0; }
+
+/* Icons: one stroked path each, drawn in the button's text colour. */
+.mk-pnl [data-icon]::before {
+  content: '';
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: var(--mk-icon) center / 18px 18px no-repeat;
+  mask: var(--mk-icon) center / 18px 18px no-repeat;
+}
+.mk-pnl [data-icon="enlarge"] { --mk-icon: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2018%2018'%3E%3Cpath%20d='M3%207V3h4m4%200h4v4m0%204v4h-4m-4%200H3v-4'%20fill='none'%20stroke='black'%20stroke-width='1.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.mk-pnl [data-icon="shrink"] { --mk-icon: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2018%2018'%3E%3Cpath%20d='M3%207h4V3m4%200v4h4m0%204h-4v4m-4%200v-4H3'%20fill='none'%20stroke='black'%20stroke-width='1.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.mk-pnl [data-icon="pick"] { --mk-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2018%2018%22%3E%3Cpath%20d%3D%22M4%202.5l10%207-5%20.7-2.5%204.8z%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"); }
+.mk-pnl [data-icon="streak"] { --mk-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2018%2018%22%3E%3Cpath%20d%3D%22M3%2014l3-6%203%203%205-7M3%2016h12%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"); }
+.mk-pnl [data-icon="line"] { --mk-icon: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2018%2018%22%3E%3Cpath%20d=%22M3%2014l12-10M2%2013v2h2m10-12h2v2%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%221.6%22/%3E%3C/svg%3E"); }
+.mk-pnl [data-icon="undo"] { --mk-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2018%2018%22%3E%3Cpath%20d%3D%22M7%204L3%208l4%204M3%208h8a4%204%200%20010%208H8%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"); }
+.mk-pnl [data-icon="layers"] { --mk-icon: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2018%2018'%3E%3Cpath%20d='M9%202.5%2016%206l-7%203.5L2%206zM2%209.5%209%2013l7-3.5M2%2013l7%203.5%207-3.5'%20fill='none'%20stroke='black'%20stroke-width='1.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.mk-pnl [data-icon="fiji"] { --mk-icon: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2018%2018'%3E%3Cpath%20d='M6%206h9v9H6zM12%206V3H3v9h3'%20fill='none'%20stroke='black'%20stroke-width='1.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.mk-pnl [data-icon="results"] { --mk-icon: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2018%2018'%3E%3Cpath%20d='M2.5%203.5h13v11h-13zM2.5%207.5h13M2.5%2011h13M7%207.5v7'%20fill='none'%20stroke='black'%20stroke-width='1.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.mk-pnl [data-icon="chat"] { --mk-icon: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2018%2018'%3E%3Cpath%20d='M3%203.5h12v8.5H8l-3.5%203v-3H3z'%20fill='none'%20stroke='black'%20stroke-width='1.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E"); }
+
+/* ── title row ── */
+.mk-app.mk-pnl .mk-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--mt-s2);
+  height: 36px;
+  margin: 0;
+  padding: 0 100px 0 var(--mk-gutter);
+  min-width: 0;
+}
+.mk-app.mk-pnl .mk-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--mt-t-body);
+  font-weight: 600;
+  line-height: 36px;
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+}
+.mk-app.mk-pnl button.mk-summary-chip {
+  flex: 0 0 auto;
+  max-width: min(100% - 90px, 24rem);
+  min-width: 0;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 var(--mt-s2);
+  border: none;
+  background: transparent;
+  color: var(--mt-ink);
+  font-size: var(--mt-t-ui);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mk-app.mk-pnl button.mk-summary-chip:hover { background: var(--mt-surface); }
+.mk-app.mk-pnl .mk-header-actions { flex: none; gap: 2px; margin: 0 0 0 auto; }
+.mk-app.mk-pnl .mk-header-actions button { min-height: 28px; height: 28px; padding: 0 var(--mt-s2); }
+
+/* ── warning line: one 24 px line; each warning's whole text is its tooltip ── */
+.mk-app.mk-pnl > .mk-qc-alert {
+  display: flex;
+  gap: var(--mt-s3);
+  height: 24px;
+  margin: 0 var(--mk-gutter) var(--mt-s1);
+  padding: 0 var(--mt-s2);
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: var(--mt-t-meta);
+  line-height: 24px;
+}
+.mk-app.mk-pnl > .mk-qc-alert li { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── tools and handoffs ── */
+.mk-pnl > .mk-toolstrip {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-s2);
+  height: 40px;
+  min-width: 0;
+  padding: 0 var(--mt-s2);
+  background: var(--mt-surface);
+  border-top: 1px solid var(--mt-line);
+  border-bottom: 1px solid var(--mt-line);
+}
+.mk-pnl .mk-tgroup { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.mk-pnl .mk-tgroup.mk-tright { margin-left: auto; gap: var(--mt-s1); }
+.mk-app.mk-pnl .mk-toolstrip button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: var(--mt-t-ui);
+  white-space: nowrap;
+}
+.mk-app.mk-pnl .mk-toolstrip button:not(.mk-btn-primary) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--mt-ink);
+}
+.mk-app.mk-pnl .mk-toolstrip button:not(.mk-btn-primary):hover:not(:disabled) { background: var(--mt-surface-2); }
+.mk-app.mk-pnl .mk-toolstrip button[data-tool][aria-pressed="true"],
+.mk-app.mk-pnl .mk-toolstrip button[aria-expanded="true"] {
+  background: var(--mt-surface-2);
+  color: var(--mt-ink);
+  font-weight: 600;
+}
+@media (max-width: 619px), (max-height: 559px) {
+  .mk-app.mk-pnl .mk-toolstrip .mk-tright .mk-tool-label { display: none; }
+}
+.mk-app.mk-pnl .mk-toolstrip button[data-icon="undo"] > .mk-tool-label { display: none; }
+@media (min-width: 620px) and (min-height: 560px) {
+  .mk-app.mk-pnl .mk-toolstrip button.mk-copy-chat::before { display: none; }
+}
+.mk-app.mk-pnl .mk-toolstrip button.mk-rail-drawer { display: none; }
+
+/* ── status line: the cursor, the reply to the last action, the hint ── */
+.mk-pnl > .mk-statusline {
+  display: flex;
+  align-items: center;
+  gap: var(--mt-s3);
+  height: 26px;
+  min-width: 0;
+  padding: 0 var(--mk-gutter);
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: var(--mt-t-meta);
+  line-height: 24px;
+  color: var(--mt-ink-2);
+  font-variant-numeric: tabular-nums;
+  background: var(--mt-bg);
+  border-bottom: 1px solid var(--mt-line);
+}
+.mk-pnl .mk-st-cursor { flex: none; color: var(--mt-ink); }
+.mk-pnl .mk-st-cursor, .mk-pnl .mk-statusline > .mk-readout { order: -1; }
+.mk-pnl .mk-st-cursor:empty,
+.mk-pnl .mk-st-say:empty { display: none; }
+.mk-app.mk-pnl .mk-statusline > .mk-readout {
+  flex: none;
+  display: flex;
+  gap: var(--mt-s2);
+  margin: 0;
+  padding: 0;
+  font-size: var(--mt-t-meta);
+  color: var(--mt-ink);
+}
+.mk-app.mk-pnl .mk-statusline > .mk-readout:empty { display: none; }
+.mk-pnl .mk-st-say { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--mt-ink); font-weight: 600; }
+.mk-app.mk-pnl .mk-statusline > .mk-notice {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0 4px;
+  border: none;
+  background: var(--mk-warn-soft);
+  font-size: var(--mt-t-meta);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mk-app.mk-pnl .mk-statusline > .mk-notice[hidden] { display: none; }
+.mk-pnl[data-tool="line"] > .mk-statusline:has(> .mk-notice:not([hidden])) {
+  height: auto;
+  min-height: 26px;
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.mk-pnl .mk-st-hint { flex: 1 1 auto; min-width: 0; display: flex; gap: var(--mt-s2); overflow: hidden; }
+.mk-app.mk-pnl .mk-st-hint > * {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--mt-t-meta);
+  line-height: 24px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mk-app.mk-pnl .mk-st-hint > .mk-kymo-title { font-weight: 600; color: var(--mt-ink); }
+.mk-app.mk-pnl .mk-st-hint > .mk-kymo-title * { font-size: inherit; }
+.mk-app.mk-pnl .mk-st-hint > [hidden] { display: none; }
+
+/* Keep decisions together and give them space before cursor coordinates. */
+.mk-pnl .mk-statusline .mk-pick,
+.mk-pnl .mk-line-chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+}
+.mk-pnl .mk-statusline [hidden] { display: none; }
+.mk-pnl .mk-statusline .mk-pick { padding: 0; border: 0; }
+.mk-pnl .mk-line-chip { flex: none; }
+.mk-pnl .mk-line-switches {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 32%;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mk-app.mk-pnl .mk-statusline :is(.mk-line-switches, .mk-line-chip) button {
+  flex: none;
+  border-color: transparent;
+  background: var(--mt-surface);
+}
+.mk-app.mk-pnl .mk-statusline :is(.mk-line-switches, .mk-line-chip) button:hover,
+.mk-app.mk-pnl .mk-statusline .mk-line-switches button[aria-pressed="true"] {
+  background: var(--mt-surface-2);
+}
+.mk-app.mk-pnl .mk-statusline .mk-line-switches button[aria-pressed="true"] { font-weight: 700; }
+.mk-pnl .mk-statusline:has(.mk-line-switches:not([hidden])) .mk-kymo-title,
+.mk-pnl .mk-statusline:has(.mk-line-chip:not([hidden])) .mk-kymo-title,
+.mk-pnl .mk-statusline.mk-line-prompt .mk-chip-name { display: none; }
+/* In the line tool, the selected switch already names the proposed line.
+   Keep room for the editing instruction alongside the review actions. */
+.mk-pnl[data-tool="line"] .mk-statusline:has(.mk-line-switches:not([hidden])) .mk-chip-name { display: none; }
+.mk-pnl .mk-statusline .mk-streak-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--mt-ink);
+  font-weight: 600;
+}
+.mk-pnl .mk-statusline .mk-btn-row { display: flex; flex-wrap: nowrap; gap: 2px; margin: 0; }
+.mk-app.mk-pnl .mk-statusline button { height: 22px; min-height: 22px; padding: 0 6px; font-size: var(--mt-t-meta); }
+.mk-pnl .mk-st-draft { font-weight: 600; }
+.mk-pnl .mk-st-draft:empty { display: none; }
+.mk-pnl .mk-statusline:has(.mk-st-draft:not(:empty)) .mk-st-hint,
+.mk-pnl .mk-statusline:has(.mk-pick:not([hidden])) .mk-st-hint,
+.mk-pnl .mk-statusline.mk-status-priority .mk-st-hint { display: none; }
+.mk-pnl .mk-statusline.mk-line-prompt .mk-pick { display: none; }
+.mk-pnl .mk-statusline:has(.mk-pick:not([hidden]), .mk-line-chip:not([hidden]), .mk-st-draft:not(:empty), .mk-notice:not([hidden])),
+.mk-pnl .mk-statusline.mk-status-priority { gap: var(--mt-s2); }
+.mk-pnl .mk-statusline:has(.mk-pick:not([hidden]), .mk-line-chip:not([hidden]), .mk-st-draft:not(:empty), .mk-notice:not([hidden])) > .mk-st-cursor,
+.mk-pnl .mk-statusline:has(.mk-pick:not([hidden]), .mk-line-chip:not([hidden]), .mk-st-draft:not(:empty), .mk-notice:not([hidden])) > .mk-readout,
+.mk-pnl .mk-statusline.mk-status-priority > .mk-st-cursor,
+.mk-pnl .mk-statusline.mk-status-priority > .mk-readout { display: none; }
+
+.mk-app.mk-pnl .mk-decide-row .mk-control { display: flex; flex-direction: row; align-items: center; gap: 6px; margin: 0; }
+.mk-app.mk-pnl .mk-decide-row .mk-btn-row { display: flex; gap: var(--mt-s1); margin: 0; }
+.mk-app.mk-pnl .mk-endpoints-details > summary { padding: 2px 0; font-size: var(--mt-t-ui); }
+.mk-app.mk-pnl .mk-endpoints { margin: 0; padding: 0; border: none; }
+.mk-app.mk-pnl .mk-form-row { display: flex; flex-wrap: wrap; gap: var(--mt-s1) var(--mt-s3); margin: 0; }
+.mk-app.mk-pnl .mk-form-row input { width: 5.5rem; }
+
+/* ── handoff: the copy-out panel when the clipboard is refused ── */
+.mk-app.mk-pnl > .mk-handoff { max-height: 40vh; overflow-y: auto; margin: 0; }
+
+/* ── the pictures: the kymograph fills the room; the movie beside or inset ── */
+.mk-app.mk-pnl > .mk-stage {
+  --mk-movie-column: clamp(160px, 34cqw, 300px);
+  --mk-movie-row: clamp(208px, 31cqh, 260px);
+  --mk-enlarged-strip: clamp(132px, 30cqh, 190px);
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--mt-matte);
+  container: mkstage / size;
+}
+.mk-app.mk-pnl .mk-stage > .mk-kymo-card {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: var(--mt-matte);
+  box-shadow: none;
+}
+.mk-app.mk-pnl .mk-kymo-card .mk-kymo-wrap,
+.mk-app.mk-pnl .mk-kymo-card .mk-canvas-wrap { position: absolute; inset: 0; margin: 0; border-radius: 0; }
+html .mk-app.mk-pnl canvas.mk-kymograph { width: 100% !important; height: 100% !important; }
+.mk-app.mk-pnl .mk-movie-sweep {
+  position: absolute;
+  border-top: 1px solid #fff;
+  box-shadow: 0 -1px 0 rgba(0, 0, 0, .6);
+  pointer-events: none;
+}
+.mk-app.mk-pnl .mk-movie-sweep[data-playing] { background: rgba(9, 10, 12, .68); }
+
+/* The inset: the line's box on the movie, in the kymograph's top-right
+   corner; a click enlarges it. */
+.mk-app.mk-pnl .mk-stage > .mk-movie-panel {
+  --mk-film-side: 0px;
+  --mk-film-top: 0px;
+  --mk-inset: 1;
+  --mk-zoom: line;
+  position: absolute;
+  top: var(--mk-inset-top, var(--mt-s2));
+  right: var(--mk-inset-right, var(--mt-s2));
+  left: var(--mk-inset-left, auto);
+  z-index: 2;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  width: var(--mk-inset-width, clamp(122px, 30cqw, 220px));
+  height: var(--mk-inset-height, clamp(130px, 30cqh, 200px));
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--mt-matte);
+  border: 1px solid rgba(255, 255, 255, .45);
+  border-radius: var(--mt-r-control);
+  box-shadow: var(--mt-shadow-pop);
+  cursor: zoom-in;
+}
+.mk-app.mk-pnl .mk-movie-panel > .mk-panel-head,
+.mk-app.mk-pnl .mk-movie-panel > .mk-movie-bar { display: none; }
+.mk-app.mk-pnl .mk-movie-panel > .mk-canvas-wrap { grid-row: 3; position: relative; min-height: 0; border-radius: 0; }
+.mk-app.mk-pnl .mk-movie-caption {
+  position: absolute;
+  bottom: calc(var(--mk-film-top) + 4px);
+  left: calc(var(--mk-film-side) + 4px);
+  max-width: calc(100% - 2 * var(--mk-film-side) - 8px);
+  padding: 2px 5px;
+  background: rgba(0, 0, 0, .76);
+  color: #fff;
+  font-size: var(--mt-t-meta);
+  font-variant-numeric: tabular-nums;
+  line-height: 17px;
+  pointer-events: none;
+}
+.mk-app.mk-pnl .mk-movie-caption > span:not([hidden]) { display: block; }
+.mk-app.mk-pnl button.mk-movie-toggle {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  top: calc(var(--mk-film-top) + 4px);
+  right: calc(var(--mk-film-side) + 4px);
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  background: var(--mt-bg);
+  color: var(--mt-ink);
+}
+.mk-app.mk-pnl button.mk-movie-toggle:hover { background: var(--mt-surface-2); }
+html .mk-app.mk-pnl canvas.mk-projection {
+  --mk-zoom: inherit;
+  width: 100% !important;
+  height: 100% !important;
+  aspect-ratio: auto !important;
+  margin: 0 !important;
+}
+.mk-app.mk-pnl .mk-movie-panel > .mk-panel-head {
+  grid-row: 1;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--mt-s2);
+  margin: 0;
+  padding: 2px var(--mt-s2);
+  background: var(--mt-bg);
+  font-size: var(--mt-t-meta);
+  font-weight: 600;
+}
+.mk-app.mk-pnl .mk-movie-panel > .mk-movie-bar {
+  grid-row: 2;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mt-s1) var(--mt-s2);
+  padding: 2px var(--mt-s2) var(--mt-s1);
+  background: var(--mt-bg);
+  border-bottom: 1px solid var(--mt-line);
+}
+.mk-app.mk-pnl .mk-movie-bar > .mk-move { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mt-s1) var(--mt-s2); min-width: 0; flex: 0 1 auto; margin: 0; }
+.mk-app.mk-pnl .mk-movie-bar > .mk-move[hidden] { display: none; }
+.mk-app.mk-pnl .mk-movie-bar button { height: 30px; min-height: 30px; padding: 0 10px; }
+.mk-app.mk-pnl .mk-movie-bar .mk-btn-row { display: flex; flex-wrap: wrap; gap: var(--mt-s1); margin: 0; }
+.mk-app.mk-pnl .mk-movie-panel:has(canvas[data-moving]) .mk-movie-toggle { display: none; }
+
+/* Line editing uses the full stage. An enlarged movie leaves the plot and
+   its time cursor below it. */
+.mk-app.mk-pnl[data-movie="big"] .mk-stage > .mk-movie-panel,
+.mk-app.mk-pnl .mk-stage > .mk-movie-panel:has(canvas[data-moving]) {
+  --mk-inset: 0;
+  --mk-zoom: movie;
+  inset: 0;
+  z-index: 4;
+  width: auto;
+  height: auto;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  cursor: auto;
+}
+.mk-app.mk-pnl[data-movie="big"] .mk-stage:not(:has(canvas[data-moving])) > .mk-movie-panel {
+  bottom: var(--mk-enlarged-strip);
+}
+.mk-app.mk-pnl[data-movie="big"] .mk-stage:not(:has(canvas[data-moving])) > .mk-kymo-card {
+  top: calc(100% - var(--mk-enlarged-strip));
+}
+.mk-app.mk-pnl .mk-movie-panel:has(canvas[data-moving]) > .mk-panel-head,
+.mk-app.mk-pnl .mk-movie-panel:has(canvas[data-moving]) > .mk-movie-bar { display: flex; }
+
+/* A tall, narrow stage has room for the movie above the kymograph. */
+@container mkstage (width < 640px) and (min-height: 490px) {
+  .mk-app.mk-pnl:not([data-movie="big"]) .mk-stage > .mk-kymo-card { top: var(--mk-movie-row); }
+  .mk-app.mk-pnl:not([data-movie="big"]) .mk-stage > .mk-movie-panel:not(:has(canvas[data-moving])) {
+    --mk-inset: 0;
+    inset: 0 0 auto;
+    width: auto;
+    height: var(--mk-movie-row);
+    border: none;
+    border-bottom: 1px solid var(--mt-line);
+    border-radius: 0;
+    box-shadow: none;
+    cursor: auto;
+  }
+}
+
+/* Beside: both wide stages and the short panel's landscape stage can fit
+   the movie and plot without one covering the other. */
+@container mkstage (min-width: 640px) or ((min-width: 480px) and (min-aspect-ratio: 5 / 4)) {
+  .mk-app.mk-pnl:not([data-movie="big"]) .mk-stage > .mk-kymo-card { top: 0; right: var(--mk-movie-column); }
+  .mk-app.mk-pnl:not([data-movie="big"]) .mk-stage > .mk-movie-panel:not(:has(canvas[data-moving])) {
+    --mk-inset: 0;
+    --mk-zoom: column;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    width: var(--mk-movie-column);
+    height: auto;
+    border: none;
+    border-left: 1px solid var(--mt-line);
+    border-radius: 0;
+    box-shadow: none;
+    cursor: auto;
+  }
+}
+
+/* ── frame slider: Play, "19 / 119 · 38.0 s", the stack slider ── */
+.mk-movie-transport {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--mt-s2);
+  height: 36px;
+  min-width: 0;
+  padding: 0 var(--mk-gutter) 0 6px;
+  background: var(--mt-bg);
+  border-top: 1px solid var(--mt-line);
+}
+.mk-movie-transport[hidden] { display: none; }
+.mk-app .mk-movie-transport .mk-play-movie {
+  flex: none;
+  width: 28px;
+  min-height: 28px;
+  height: 28px;
+  padding: 0;
+  background: var(--mt-ink);
+  border-color: var(--mt-ink);
+  border-radius: 50%;
+  color: var(--mt-on-ink);
+  font-size: var(--mt-t-meta);
+}
+.mk-app .mk-movie-transport .mk-play-movie:hover:not(:disabled) { background: var(--mt-ink); }
+.mk-app .mk-movie-transport .mk-play-movie:disabled { opacity: .5; }
+.mk-app .mk-movie-transport :focus-visible { outline-color: var(--mt-ink); }
+.mk-app .mk-movie-transport .mk-movie-counter-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 28px;
+  min-height: 28px;
+  margin: 0;
+  padding: 0 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: text;
+}
+.mk-app .mk-movie-transport .mk-movie-counter-btn:hover:not(:disabled) { background: var(--mt-surface); }
+.mk-app .mk-movie-transport .mk-movie-counter-btn[hidden] { display: none; }
+.mk-movie-counter-btn > span { grid-area: 1 / 1; }
+.mk-movie-counter-btn b { color: var(--mt-ink); font-weight: 600; }
+.mk-movie-counter-width { visibility: hidden; }
+.mk-movie-edit { position: relative; }
+.mk-app .mk-movie-edit input {
+  width: 7rem;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 var(--mt-s3);
+  font-variant-numeric: tabular-nums;
+}
+.mk-app .mk-movie-edit input[aria-invalid="true"] { border-color: var(--mt-bad); }
+.mk-movie-entry-msg {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  z-index: 6;
+  width: max-content;
+  padding: 6px 10px;
+  border-radius: var(--mt-r-control);
+  background: var(--mt-bad-bg);
+  color: var(--mt-ink);
+  box-shadow: var(--mt-shadow-pop);
+}
+.mk-app .mk-movie-transport .mk-movie-slider {
+  appearance: none;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 24px;
+  min-height: 24px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  --fill: 0%;
+}
+.mk-movie-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--mt-ink) var(--fill), var(--mt-surface-2) var(--fill));
+}
+.mk-movie-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--mt-ink);
+  border: 2px solid var(--mt-bg);
+  box-shadow: var(--mt-shadow-thumb);
+}
+.mk-movie-slider::-moz-range-track { height: 6px; border-radius: 3px; background: var(--mt-surface-2); }
+.mk-movie-slider::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--mt-ink); }
+.mk-movie-slider::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--mt-ink); border: 2px solid var(--mt-bg); box-shadow: var(--mt-shadow-thumb);
+}
+@media (max-width: 579px) {
+  .mk-movie-transport { gap: 2px; }
+  .mk-app .mk-movie-edit input { width: 4rem; }
+  .mk-app .mk-movie-transport .mk-movie-counter-btn { padding-inline: 2px; font-size: var(--mt-t-meta); }
+}
+
+/* ── the drawer: closed it is its tab row; open, a bottom sheet ── */
+.mk-app.mk-pnl > .mk-drawer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  background: var(--mt-bg);
+  border-top: 1px solid var(--mt-line);
+}
+.mk-app.mk-pnl.mk-drawer-open > .mk-drawer { height: min(320px, 46vh); }
+.mk-pnl .mk-tabbar { display: flex; align-items: stretch; gap: var(--mt-s2); height: 32px; min-width: 0; padding: 0 var(--mt-s1) 0 var(--mk-gutter); }
+.mk-pnl.mk-drawer-open .mk-tabbar { border-bottom: 1px solid var(--mt-line); }
+.mk-pnl .mk-tabs { display: flex; flex: 1 1 auto; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.mk-pnl .mk-tabs::-webkit-scrollbar { display: none; }
+@media (max-width: 619px) {
+  .mk-pnl .mk-tabbar { padding-left: var(--mt-s2); }
+  .mk-app.mk-pnl .mk-tabbar button.mk-tab { font-size: var(--mt-t-meta); }
+}
+.mk-app.mk-pnl button.mk-tab {
+  flex: none;
+  height: 32px;
+  min-height: 32px;
+  margin: 0;
+  padding: 0 2px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: var(--mt-ink-2);
+  font-size: var(--mt-t-ui);
+}
+.mk-app.mk-pnl button.mk-tab:hover:not(:disabled) { background: none; color: var(--mt-ink); }
+.mk-app.mk-pnl.mk-drawer-open button.mk-tab[aria-selected="true"] { background: var(--mt-surface-2); color: var(--mt-ink); font-weight: 600; }
+.mk-app.mk-pnl button.mk-drawer-toggle { order: -1; flex: none; align-self: center; width: 28px; height: 28px; min-height: 28px; padding: 0; border: none; background: none; }
+.mk-pnl .mk-pane-host { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.mk-pnl:not(.mk-drawer-open) .mk-pane-host,
+.mk-pnl:not(.mk-drawer-open) button.mk-drawer-toggle { display: none; }
+.mk-pnl .mk-pane { display: flex; flex-direction: column; gap: var(--mt-s3); padding: var(--mt-s3) var(--mk-gutter); }
+.mk-pnl .mk-pane[hidden] { display: none; }
+.mk-app.mk-pnl .mk-pane > .mk-card,
+.mk-app.mk-pnl .mk-pane > .mk-sidebar,
+.mk-app.mk-pnl .mk-pane > .mk-status { margin: 0; padding: 0; border: none; box-shadow: none; background: none; }
+.mk-app.mk-pnl .mk-pane > .mk-toolbar { margin: 0; }
+
+/* ── the short arrangement: a rail at the pictures' left ── */
+@media (max-height: 559px) {
+  .mk-app.mk-pnl {
+    /* Two equal shares, not fit-content: a title that cannot wrap has a
+       min-content as wide as its whole name, which pushed the status line
+       past the window and the title row into the host's corner. */
+    grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title title status"
+      "warn warn warn"
+      "handoff handoff handoff"
+      "tools stage stage"
+      "slider slider slider";
+  }
+  .mk-movie-transport { height: 32px; }
+  .mk-app.mk-pnl .mk-movie-panel > .mk-panel-head { margin-top: 8px; }
+  /* The host's Comment button reaches 8 px into a 32 px header's stage. */
+  .mk-app.mk-pnl .mk-movie-panel:not(:has(canvas[data-moving])) > .mk-canvas-wrap { margin-top: 8px; }
+  .mk-pnl > .mk-statusline:has(.mk-line-chip:not([hidden])) .mk-st-cursor { display: none; }
+  .mk-app.mk-pnl .mk-header-row { height: 32px; padding: 0 var(--mt-s2) 0 var(--mk-gutter); border-bottom: 1px solid var(--mt-line); }
+  .mk-app.mk-pnl .mk-title { line-height: 32px; }
+  .mk-app.mk-pnl .mk-header-actions button { padding: 0 6px; }
+  .mk-pnl > .mk-statusline { height: 32px; margin-right: 104px; padding: 0; }
+  .mk-pnl > .mk-statusline > .mk-st-cursor { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .mk-pnl:not([data-tool="line"]) > .mk-statusline:has(.mk-st-cursor:not(:empty), .mk-readout:not(:empty)) .mk-st-hint { display: none; }
+  .mk-pnl > .mk-statusline > .mk-readout { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .mk-app.mk-pnl .mk-header { min-width: 0; }
+  .mk-pnl > .mk-toolstrip {
+    flex-direction: column;
+    height: auto;
+    padding: var(--mt-s1) 0;
+    gap: var(--mt-s1);
+    border-top: none;
+    border-bottom: none;
+    border-right: 1px solid var(--mt-line);
+    background: var(--mt-bg);
+  }
+  .mk-pnl .mk-tgroup { flex-direction: column; }
+  .mk-pnl .mk-tool-label { display: none; }
+  .mk-pnl .mk-tgroup.mk-tright { margin: auto 0 0; }
+  .mk-app.mk-pnl .mk-toolstrip button { width: 36px; padding: 0; gap: 0; }
+  .mk-app.mk-pnl .mk-toolstrip button.mk-rail-drawer { display: inline-flex; }
+  /* The drawer is a sheet over the pictures' right side. */
+  .mk-app.mk-pnl > .mk-drawer {
+    grid-area: stage;
+    position: absolute;
+    z-index: 5;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: min(360px, 60vw);
+    border-top: none;
+    border-left: 1px solid var(--mt-line);
+  }
+  .mk-app.mk-pnl:not(.mk-drawer-open) > .mk-drawer { display: none; }
+  .mk-app.mk-pnl.mk-drawer-open > .mk-drawer { height: auto; }
+  /* Decisions need the full width. Leave the title row clear of the host. */
+  .mk-app.mk-pnl:not([data-picture-export]):has(.mk-pick:not([hidden]), .mk-line-chip:not([hidden]), .mk-line-switches:not([hidden]), .mk-statusline .mk-notice:not([hidden]), [data-moving]),
+  .mk-app.mk-pnl[data-picture-export]:has(.mk-pick:not([hidden]), .mk-status-priority .mk-line-chip:not([hidden]), .mk-statusline .mk-notice:not([hidden])) {
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title title title"
+      "warn warn warn"
+      "status status status"
+      "handoff handoff handoff"
+      "tools stage stage"
+      "slider slider slider";
+  }
+  .mk-app.mk-pnl:not([data-picture-export]):has(.mk-pick:not([hidden]), .mk-line-chip:not([hidden]), .mk-line-switches:not([hidden]), .mk-statusline .mk-notice:not([hidden]), [data-moving]) > .mk-header .mk-header-row { padding-right: 104px; }
+  .mk-app.mk-pnl:not([data-picture-export]):has(.mk-pick:not([hidden]), .mk-line-chip:not([hidden]), .mk-line-switches:not([hidden]), .mk-statusline .mk-notice:not([hidden]), [data-moving]) > .mk-statusline {
+    margin: 0;
+    padding: 0 104px 0 var(--mk-gutter);
+  }
+}
+
+@media print {
+  .mk-app.mk-pnl > .mk-movie-transport { display: none; }
+}
+
+.mk-app.mk-pnl .mk-layers-popover {
+  width: min(420px, calc(100vw - 64px));
+  padding: 12px;
+}
+
+.mk-app.mk-pnl .mk-layers-popover > :is(.mk-toolbar, .mk-scale, .mk-legend) { margin: 0; }
+.mk-app.mk-pnl .mk-layers-popover .mk-toolbar-group {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.mk-app.mk-pnl .mk-help-popover { padding: 12px; }
+.mk-help-popover > h2 { margin: 0; font-size: var(--mt-t-sub); }
+.mk-help-popover > ul { display: grid; gap: 6px; padding: 0; margin: 4px 0 0; list-style: none; }
+.mk-help-popover kbd { font: 600 var(--mt-t-meta)/1.4 var(--mt-font); }
+
+.mk-app.mk-pnl .mk-matte-key {
+  position: absolute;
+  z-index: 1;
+  top: 1px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #f0f1f3;
+  font-size: var(--mt-t-meta);
+  line-height: 17px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.mk-app.mk-pnl .mk-matte-key .mk-key { gap: 4px; color: inherit; }
+.mk-app.mk-pnl .mk-matte-key .mk-key-line { width: 12px; }
+.mk-app.mk-pnl .mk-matte-key .mk-key-end { height: 10px; }
+
+@container mkstage (max-width: 550px) and (height < 490px) {
+  .mk-app.mk-pnl .mk-stage > .mk-movie-panel {
+    --mk-inset-width: clamp(122px, 24cqw, 132px);
+    --mk-inset-height: clamp(130px, 18cqh, 140px);
+  }
+}
+
+.mk-app.mk-pnl[data-new-line] .mk-statusline > .mk-readout { display: none; }
+.mk-app.mk-pnl .mk-statusline.mk-line-moved > .mk-readout { display: none; }
+.mk-app.mk-pnl .mk-results-table button.mk-unmeasured-toggle {
+  min-height: 30px;
+  padding: 0 7px;
+  border: none;
+  background: var(--mt-surface);
+  color: var(--mt-ink);
+  font-size: var(--mt-t-meta);
+}

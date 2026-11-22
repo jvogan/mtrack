@@ -1,0 +1,6 @@
+prune tests
+include tests/_synthetic.py
+include tests/test_detect.py
+include tests/test_io.py
+include tests/test_link.py
+include tests/test_preprocess.py

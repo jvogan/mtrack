@@ -1,0 +1,11 @@
+# Release/package tools usable beside the Python 3.10 direct dependency floors.
+# pip-audit is intentionally omitted: version 2.10.0 requires tomli>=2.2.1,
+# while the package's declared Python 3.10 development floor is tomli>=2.
+# scripts/check_release_metadata.py holds every retained pin to the canonical
+# .github/python-release-tools.txt copy.
+pip==26.1.2
+build==1.4.0
+setuptools==83.0.0
+wheel==0.47.0
+twine==6.2.0
+PyYAML==6.0.3

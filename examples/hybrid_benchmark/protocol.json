@@ -1,0 +1,411 @@
+{
+  "background_audit": {
+    "candidate_table": "detection-table rows summed across thresholds; the same physical object may contribute a row at more than one threshold",
+    "phase_scrambled_pass": "zero detections at both exact controlled thresholds 10 and 14.5, with sigma_px=1.466, min_separation_px=2.0, and edge_margin_px=2.0; threshold 5 uses the same geometry as a sensitivity diagnostic and remains reported",
+    "raw_interpretation": "diagnostic only; fixed audit settings are not the automatically resolved raw pipeline parameters and cannot authorize metrics",
+    "row_authorization": "fail closed unless the passed audit records a resolved parameter set exactly equal to the row's resolved detection and preprocessing parameters, including its requested controlled sigma and threshold",
+    "sigma_px": 1.466,
+    "thresholds_snr": [
+      5.0,
+      10.0,
+      14.5
+    ]
+  },
+  "background_data": {
+    "development": {
+      "bytes": 33396000,
+      "dataset": "zenodo-4501412-eb3-timelapse",
+      "filename": "eb3_timelapse.tif",
+      "registry_sha256": "4bd3f89107c9687d4584af1fb64ba726ffe6d3e9ff8f0f102626ef84adaeae82",
+      "sha256": "4bd3f89107c9687d4584af1fb64ba726ffe6d3e9ff8f0f102626ef84adaeae82"
+    },
+    "holdout": {
+      "bytes": 220472787,
+      "dataset": "zenodo-6850280-llcpk1-live",
+      "filename": "llcpk1_live.tif",
+      "registry_sha256": "4687ed4d8e2e16272a2a81f058835d9fc9c3bed69f161fbc96b86cabdff3a79a",
+      "sha256": "4687ed4d8e2e16272a2a81f058835d9fc9c3bed69f161fbc96b86cabdff3a79a"
+    }
+  },
+  "background_modes": {
+    "phase_scrambled": {
+      "limitation": "preserves measured texture spectrum, not residual object morphology or calibrated photon shot noise",
+      "lowpass_sigma_px": 6.0,
+      "pipeline": "product with frozen sigma and threshold",
+      "pixels": "per-frame Gaussian lowpass plus independently Fourier-phase-scrambled highpass, MAD matched and quantized to source dtype",
+      "track_kwargs_by_threshold": {
+        "10.0": {
+          "auto_params": true,
+          "background": "gaussian",
+          "compute_hash": false,
+          "correct_drift": false,
+          "edge_margin_px": 2.0,
+          "min_separation_px": 2.0,
+          "min_track_length_frames": 5,
+          "sigma_px": 1.466,
+          "threshold_snr": 10.0
+        },
+        "14.5": {
+          "auto_params": true,
+          "background": "gaussian",
+          "compute_hash": false,
+          "correct_drift": false,
+          "edge_margin_px": 2.0,
+          "min_separation_px": 2.0,
+          "min_track_length_frames": 5,
+          "sigma_px": 1.466,
+          "threshold_snr": 14.5
+        }
+      }
+    },
+    "raw": {
+      "limitation": "unknown native objects and chance matches can receive credit against injected truth; fixed audit points are diagnostic and not exact matches to the auto-resolved pipeline",
+      "metric_scope": "qualitative_composite_background_assisted_upper_bounds",
+      "pipeline": "product defaults with automatic parameters",
+      "pixels": "unchanged cropped post-nocodazole frames"
+    }
+  },
+  "clipping_policy": {
+    "acceptance": "record and retain every stratum; do not reject or tune a run from clipping outcomes",
+    "denominator": "all pixels in the transformed or composite movie",
+    "interpretation": "High-end clipping can flatten or distort injected comet intensity and shape; background-transform clipping can alter the real-noise distribution. Read counts and fractions with every score.",
+    "strata": {
+      "material": "one or more low- or high-clipped pixels",
+      "none": "zero low- and high-clipped pixels",
+      "not_applicable": "no background transform was applied"
+    }
+  },
+  "correction_of_protocol": "27a178d7d83aca931c86f248153686f018bd7511403afbd6d882e419ee5bd543",
+  "correction_reason": "v1 passed a Result to validate.score. When Result.points was empty, the scorer's documented general-purpose fallback scored Result.detections, so four low_snr/fixed_snr_14.5 rows (development seed 47 and holdout seeds 101, 131, and 167) reported nonzero recall despite zero tracker-output points. v2 always passes result.points and records the scorer scope/count.",
+  "correction_reasons": [
+    "v1 passed a Result to validate.score. When Result.points was empty, the scorer's documented general-purpose fallback scored Result.detections, so four low_snr/fixed_snr_14.5 rows (development seed 47 and holdout seeds 101, 131, and 167) reported nonzero recall despite zero tracker-output points. v2 always passes result.points and records the scorer scope/count.",
+    "Record scorer prediction scope and scored point count beside the tracker output.",
+    "Classify raw-background scores as qualitative composite/background-assisted upper bounds because unknown native objects and chance matches confound them, and classify its fixed-threshold audit as diagnostic rather than parameter-bound to the automatically resolved pipeline.",
+    "Add calibrated localisation units, normalize non-finite CSV cells to blank, freeze all mtrack Python sources and exact runtime dependency versions, and correct the acquisition wording, audit-row label, and coupled-seed provenance.",
+    "Replace the viewed apoptotic v1 holdout with the previously unscored healthy LLC-PK1 acquisition so the corrected v2 runner retains a fresh data holdout.",
+    "Require an exact, fail-closed match between each controlled row's resolved detection/preprocessing parameters and the passed background audit; record per-axis calibration and clipping counts/fractions beside physical metrics.",
+    "After the v2 development run showed that automatic min-separation and edge margin were input-dependent and blocked 40 of 42 controlled rows, freeze both at 2.0 px (ceil of sigma_px=1.466 and the value resolved for 40 of 42 injected development rows) and run each phase audit with the exact controlled kwargs. This revision was made before any score on the fresh healthy holdout."
+  ],
+  "crop_shape": [
+    256,
+    256
+  ],
+  "freeze_receipt_schema": {
+    "frozen_after": "controlled_v2_development_complete_before_healthy_holdout",
+    "meaning": "the complete controlled-v2 development matrix finished before the fresh healthy holdout was scored",
+    "source_receipts": [
+      "source_sha256",
+      "runtime_versions",
+      "background_data"
+    ]
+  },
+  "frozen_after": "controlled_v2_development_complete_before_healthy_holdout",
+  "holdout_policy": "This bounded v2 correction was defined after the preserved v1 holdout artifact was inspected. The v2 holdout therefore uses a separate, previously unscored healthy LLC-PK1 acquisition. Freeze source/runtime/data receipts before v2 scoring and do not change scientific parameters or seeds after development.",
+  "match_radius_px": 3.0,
+  "metric_policy": {
+    "catastrophe_rescue": "unsupported_and_not_exported",
+    "full_only_detection": [
+      "precision",
+      "f1",
+      "fp"
+    ],
+    "full_only_growth": [
+      "growth_rate_est_mean",
+      "growth_rate_true_mean",
+      "growth_rate_mean_rel_err",
+      "growth_rate_median_rel_err",
+      "growth_rate_ks_stat",
+      "path_length_inflation"
+    ],
+    "full_only_identity": [
+      "mota",
+      "idf1",
+      "idp",
+      "track_purity",
+      "track_purity_median",
+      "false_positive_tracks"
+    ],
+    "raw_qualitative_composite_detection": [
+      "recall",
+      "rmse_px",
+      "rmse_nm",
+      "rmse_debiased_px",
+      "rmse_debiased_nm",
+      "mean_err_px",
+      "median_err_px",
+      "p95_err_px",
+      "along_axis_median_px",
+      "along_axis_median_nm",
+      "across_axis_median_px",
+      "across_axis_median_nm",
+      "tp",
+      "fn"
+    ],
+    "raw_qualitative_composite_identity": [
+      "idr",
+      "target_effectiveness",
+      "gt_coverage_mean",
+      "mostly_tracked",
+      "partially_tracked",
+      "mostly_lost",
+      "missed_gt_tracks",
+      "fragmentations",
+      "fragments_per_gt_track"
+    ]
+  },
+  "phase_seeds": {
+    "development": [
+      11,
+      29,
+      47
+    ],
+    "holdout": [
+      101,
+      131,
+      167
+    ]
+  },
+  "phase_sources": {
+    "development": {
+      "dataset": "zenodo-4501412-eb3-timelapse",
+      "frame_range": [
+        91,
+        127
+      ]
+    },
+    "holdout": {
+      "dataset": "zenodo-6850280-llcpk1-live",
+      "frame_range": [
+        65,
+        101
+      ]
+    }
+  },
+  "phase_windows": {
+    "development": [
+      91,
+      127
+    ],
+    "holdout": [
+      65,
+      101
+    ]
+  },
+  "physical_unit_provenance": "Every result row records pixel_size_um, frame_interval_s, their independent calibration sources, and injected PSF/comet scale beside nanometre and rate metrics.",
+  "protocol_fingerprint": "17867c4b48d67be2ae421776eb42b1a34ff738613c3c889ff334aaa2f7a9fc10",
+  "runtime_dependencies": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "scikit-image",
+    "tifffile",
+    "imageio",
+    "Pillow"
+  ],
+  "runtime_versions": {
+    "Pillow": "12.3.0",
+    "imageio": "2.37.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.5",
+    "python": "3.12.13",
+    "python_implementation": "CPython",
+    "scikit-image": "0.26.0",
+    "scipy": "1.18.0",
+    "tifffile": "2026.7.14"
+  },
+  "scenario_axis": "median injected-signal-only local maximum within match_radius_px of each early truth position, divided by 1.4826*MAD of the background DoG response; both use sigma_px=1.466 and achieved value is remeasured after quantization",
+  "scenarios": [
+    {
+      "bleach_tau_frames": null,
+      "curvature_rad_per_um": 0.03,
+      "drift_px_per_frame": [
+        0.0,
+        0.0
+      ],
+      "drift_random_walk_px": 0.0,
+      "n_microtubules": 8,
+      "name": "clean",
+      "note": "Sparse, high-contrast injected comets on real cell texture.",
+      "target_dog_peak_snr": 24.0
+    },
+    {
+      "bleach_tau_frames": null,
+      "curvature_rad_per_um": 0.03,
+      "drift_px_per_frame": [
+        0.0,
+        0.0
+      ],
+      "drift_random_walk_px": 0.0,
+      "n_microtubules": 20,
+      "name": "realistic",
+      "note": "Moderate contrast/density at the source movie's real calibration.",
+      "target_dog_peak_snr": 18.0
+    },
+    {
+      "bleach_tau_frames": null,
+      "curvature_rad_per_um": 0.03,
+      "drift_px_per_frame": [
+        0.0,
+        0.0
+      ],
+      "drift_random_walk_px": 0.0,
+      "n_microtubules": 55,
+      "name": "crowded",
+      "note": "Dense field; tests merge and identity failure separately from recall.",
+      "target_dog_peak_snr": 18.0
+    },
+    {
+      "bleach_tau_frames": null,
+      "curvature_rad_per_um": 0.03,
+      "drift_px_per_frame": [
+        0.0,
+        0.0
+      ],
+      "drift_random_walk_px": 0.0,
+      "n_microtubules": 20,
+      "name": "low_snr",
+      "note": "Low apparent signal-to-background-noise contrast. The deterministic injected layer has no separately calibrated photon shot noise.",
+      "target_dog_peak_snr": 10.0
+    },
+    {
+      "bleach_tau_frames": 12.0,
+      "curvature_rad_per_um": 0.03,
+      "drift_px_per_frame": [
+        0.0,
+        0.0
+      ],
+      "drift_random_walk_px": 0.0,
+      "n_microtubules": 20,
+      "name": "bleaching",
+      "note": "Strong signal loss through the acquisition.",
+      "target_dog_peak_snr": 24.0
+    },
+    {
+      "bleach_tau_frames": 7.0,
+      "curvature_rad_per_um": 0.03,
+      "drift_px_per_frame": [
+        0.0,
+        0.0
+      ],
+      "drift_random_walk_px": 0.0,
+      "n_microtubules": 20,
+      "name": "defocus_proxy",
+      "note": "Attenuation-only focal-loss proxy. This is not a 3-D PSF model and must not be described as defocus validation.",
+      "target_dog_peak_snr": 24.0
+    },
+    {
+      "bleach_tau_frames": null,
+      "curvature_rad_per_um": 0.03,
+      "drift_px_per_frame": [
+        0.12,
+        -0.16
+      ],
+      "drift_random_walk_px": 0.03,
+      "n_microtubules": 20,
+      "name": "relative_motion",
+      "note": "Injected layer moves relative to the recorded background. This is a registration/motion stress, not literal global stage drift.",
+      "target_dog_peak_snr": 18.0
+    }
+  ],
+  "schema": "mtrack.hybrid-benchmark-protocol.v2",
+  "scorer": {
+    "empty_points_policy": "score the empty tracker point table; never fall back to detections",
+    "prediction_input": "result.points",
+    "prediction_scope_and_count_recorded": true
+  },
+  "seed_coupling": {
+    "crop_selection_seed_offset": 1009003,
+    "interpretation": "crop, truth, and phase effects are deterministically coupled within a row and must not be interpreted as independent replicates",
+    "phase_randomisation_seed_offset": 8675309,
+    "protocol_seed": "the same declared seed controls injected truth and, through fixed offsets, crop selection and phase randomisation",
+    "truth_seed_offset": 0
+  },
+  "source_receipts": {
+    "background_data": {
+      "development": {
+        "bytes": 33396000,
+        "dataset": "zenodo-4501412-eb3-timelapse",
+        "filename": "eb3_timelapse.tif",
+        "registry_sha256": "4bd3f89107c9687d4584af1fb64ba726ffe6d3e9ff8f0f102626ef84adaeae82",
+        "sha256": "4bd3f89107c9687d4584af1fb64ba726ffe6d3e9ff8f0f102626ef84adaeae82"
+      },
+      "holdout": {
+        "bytes": 220472787,
+        "dataset": "zenodo-6850280-llcpk1-live",
+        "filename": "llcpk1_live.tif",
+        "registry_sha256": "4687ed4d8e2e16272a2a81f058835d9fc9c3bed69f161fbc96b86cabdff3a79a",
+        "sha256": "4687ed4d8e2e16272a2a81f058835d9fc9c3bed69f161fbc96b86cabdff3a79a"
+      }
+    },
+    "runtime_versions": {
+      "Pillow": "12.3.0",
+      "imageio": "2.37.0",
+      "numpy": "2.4.6",
+      "pandas": "3.0.5",
+      "python": "3.12.13",
+      "python_implementation": "CPython",
+      "scikit-image": "0.26.0",
+      "scipy": "1.18.0",
+      "tifffile": "2026.7.14"
+    },
+    "source_sha256": {
+      "python/src/mtrack/__init__.py": "63c57a2dad9ee703ceccd10355f11721d88d4db3670499b8f5ea1f051e78ebd9",
+      "python/src/mtrack/__main__.py": "9ca14fad05d9311fc78d07ef86e703fa3726e799a5692c1f69e4a7d487b52820",
+      "python/src/mtrack/_data/registry.json": "6a981715096806f2a2743d51df9a7bc240bf524fe1d53f536a02ebd39b8116da",
+      "python/src/mtrack/_kymograph_assets.py": "1bc69f387097407b341201a751e998a5cd3ba88e9349b682f319ff1224190438",
+      "python/src/mtrack/_viewer_assets.py": "3dea9fb20a54f023fd2ba4e227372045b334ef3eb18c9981fc2251b3bb603f2c",
+      "python/src/mtrack/cli.py": "b1a03cbd4382e55a2235fd5bf5264b7ab225edc8bfc35e15a8edac87c573fc2b",
+      "python/src/mtrack/curation.py": "1ae2485a3b514bd60583a6d3b18b4ee1f31524ebd0c1bb7bea99485b8e957e7c",
+      "python/src/mtrack/datasets.py": "abc812e90e7b3cc0ab433614a20b3b19bc1bd7adbd53e1e1bbcff024372a79b0",
+      "python/src/mtrack/detect.py": "4e516d6a9f3fd81a4ed6737337457556edc04ae79e5dc4c29dbf052e3b30d4f5",
+      "python/src/mtrack/dynamics.py": "43cc5366799393fc2b2e78952d7d7180e644e4afa1d64e342f09077141fbcc0e",
+      "python/src/mtrack/filaments.py": "93690b3d48b47475e0c15b508f329fd0b3159f6e25ca23178b0c7af1f7e6dbb4",
+      "python/src/mtrack/hybrid.py": "abc5d3c461b26e9ebe2d48785d51229ca92e4771e9e6a29f783228ce267b130f",
+      "python/src/mtrack/io.py": "d87297bb54ee354cd236f1e19af98646c2a8a3e75e9d4cbcdee1f65a190b793c",
+      "python/src/mtrack/isbi.py": "9581fcddcb6c07779fd565dd17c1b0d3200cbf0450dcea2c0fbce83d0f5e74ab",
+      "python/src/mtrack/kymograph.py": "e6b4dd444085913d5f0957df40757c0e583f963fed8b42ea239f9e485749f553",
+      "python/src/mtrack/link.py": "cad006b1e872714b77e3bdb7795eaa2b2ac16caf3dc795d854cc764156fda213",
+      "python/src/mtrack/preprocess.py": "c8a4becc8cb0cdba453157d2d8919c83198988f573ba006bb76af1aa912e9b8d",
+      "python/src/mtrack/qc.py": "821e4674c9c49b8af4f524a8badf724c2a8f002f7ca5d28b663870a10ccb8bda",
+      "python/src/mtrack/roundtrip.py": "47aa112b93a27b89e2f409f6cff3063f9608d18a5a8aa2005247e5c59e402552",
+      "python/src/mtrack/synth.py": "4134699f6d8450b8d81d3127b5aff3391811bd6b8832e959c29ac88845e9b37b",
+      "python/src/mtrack/types.py": "450a30c97ded7aff077d67afe9d0b6d92b0ff3a97569376af82d73611bfa8179",
+      "python/src/mtrack/validate.py": "e4d8bfd0ae7e133e4bceebc0815b9b7b29d7b6c2f531080a266452e223fcb1c2",
+      "python/src/mtrack/viewer.py": "16e78676ab09c4fe4942d71bee0a7dbfbde347ece88913e8d1f14d0981817386",
+      "scripts/benchmark_hybrid.py": "33841452ef55877ab666304c145e6115113187ca4d8595b761c2eb77dad82151"
+    }
+  },
+  "source_sha256": {
+    "python/src/mtrack/__init__.py": "63c57a2dad9ee703ceccd10355f11721d88d4db3670499b8f5ea1f051e78ebd9",
+    "python/src/mtrack/__main__.py": "9ca14fad05d9311fc78d07ef86e703fa3726e799a5692c1f69e4a7d487b52820",
+    "python/src/mtrack/_data/registry.json": "6a981715096806f2a2743d51df9a7bc240bf524fe1d53f536a02ebd39b8116da",
+    "python/src/mtrack/_kymograph_assets.py": "1bc69f387097407b341201a751e998a5cd3ba88e9349b682f319ff1224190438",
+    "python/src/mtrack/_viewer_assets.py": "3dea9fb20a54f023fd2ba4e227372045b334ef3eb18c9981fc2251b3bb603f2c",
+    "python/src/mtrack/cli.py": "b1a03cbd4382e55a2235fd5bf5264b7ab225edc8bfc35e15a8edac87c573fc2b",
+    "python/src/mtrack/curation.py": "1ae2485a3b514bd60583a6d3b18b4ee1f31524ebd0c1bb7bea99485b8e957e7c",
+    "python/src/mtrack/datasets.py": "abc812e90e7b3cc0ab433614a20b3b19bc1bd7adbd53e1e1bbcff024372a79b0",
+    "python/src/mtrack/detect.py": "4e516d6a9f3fd81a4ed6737337457556edc04ae79e5dc4c29dbf052e3b30d4f5",
+    "python/src/mtrack/dynamics.py": "43cc5366799393fc2b2e78952d7d7180e644e4afa1d64e342f09077141fbcc0e",
+    "python/src/mtrack/filaments.py": "93690b3d48b47475e0c15b508f329fd0b3159f6e25ca23178b0c7af1f7e6dbb4",
+    "python/src/mtrack/hybrid.py": "abc5d3c461b26e9ebe2d48785d51229ca92e4771e9e6a29f783228ce267b130f",
+    "python/src/mtrack/io.py": "d87297bb54ee354cd236f1e19af98646c2a8a3e75e9d4cbcdee1f65a190b793c",
+    "python/src/mtrack/isbi.py": "9581fcddcb6c07779fd565dd17c1b0d3200cbf0450dcea2c0fbce83d0f5e74ab",
+    "python/src/mtrack/kymograph.py": "e6b4dd444085913d5f0957df40757c0e583f963fed8b42ea239f9e485749f553",
+    "python/src/mtrack/link.py": "cad006b1e872714b77e3bdb7795eaa2b2ac16caf3dc795d854cc764156fda213",
+    "python/src/mtrack/preprocess.py": "c8a4becc8cb0cdba453157d2d8919c83198988f573ba006bb76af1aa912e9b8d",
+    "python/src/mtrack/qc.py": "821e4674c9c49b8af4f524a8badf724c2a8f002f7ca5d28b663870a10ccb8bda",
+    "python/src/mtrack/roundtrip.py": "47aa112b93a27b89e2f409f6cff3063f9608d18a5a8aa2005247e5c59e402552",
+    "python/src/mtrack/synth.py": "4134699f6d8450b8d81d3127b5aff3391811bd6b8832e959c29ac88845e9b37b",
+    "python/src/mtrack/types.py": "450a30c97ded7aff077d67afe9d0b6d92b0ff3a97569376af82d73611bfa8179",
+    "python/src/mtrack/validate.py": "e4d8bfd0ae7e133e4bceebc0815b9b7b29d7b6c2f531080a266452e223fcb1c2",
+    "python/src/mtrack/viewer.py": "16e78676ab09c4fe4942d71bee0a7dbfbde347ece88913e8d1f14d0981817386",
+    "scripts/benchmark_hybrid.py": "33841452ef55877ab666304c145e6115113187ca4d8595b761c2eb77dad82151"
+  },
+  "track_kwargs": {
+    "auto_params": true,
+    "background": "gaussian",
+    "compute_hash": false,
+    "correct_drift": false,
+    "min_track_length_frames": 5
+  }
+}

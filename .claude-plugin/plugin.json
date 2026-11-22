@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "mtrack",
+  "version": "0.1.1",
+  "description": "Measure microtubule growth and dynamics in time-lapse movies with your AI agent: growth rates with a verdict, tracks to check on the movie, kymographs, regions and comparisons.",
+  "author": {
+    "name": "Jacob Vogan"
+  },
+  "homepage": "https://github.com/jvogan/mtrack",
+  "repository": "https://github.com/jvogan/mtrack",
+  "license": "MIT",
+  "keywords": [
+    "microscopy",
+    "microtubule",
+    "EB-comet",
+    "tracking",
+    "science"
+  ],
+  "userConfig": {
+    "python_path": {
+      "type": "string",
+      "title": "Scientific Python interpreter",
+      "description": "Use \"auto\" to probe active environments, Claude Science, and standard PATH locations for Python 3.10+ with mtrack's runtime dependencies, or enter an absolute interpreter path (tested through Python 3.14).",
+      "default": "auto"
+    }
+  },
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}
