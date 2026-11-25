@@ -114,7 +114,7 @@ export function marksReplyText(
         '- Open these marks in the tracks viewer.',
         `  mt_export_viewer ${inlineReplyValue({ result_path: resultPath, marks_path: marksPath })}`,
       ]),
-      '- Copy this block into Marks > Paste marks.',
+      '- Copy this block into Marks > Clipboard > Paste marks.',
       hasPlanes ? '  The viewer finds track numbers for marks on the tracked plane.'
         : '  Track numbers are filled in when you paste the marks into the viewer.',
       '', '```text', clipboard, '```',

@@ -373,10 +373,11 @@ const MOVIE_EXTENSIONS = [
  * `run.viewer.tracks.marked.csv` can never replace `run.viewer.tracks.all.csv`
  * or the legacy `run.viewer.tracks.csv`.
  */
-type UnscopedSaveKind = 'curation' | 'groundtruth' | 'tracks_table_csv' | 'tracks_csv' | 'points_csv';
+type UnscopedSaveKind = 'marks' | 'curation' | 'groundtruth' | 'tracks_table_csv' | 'tracks_csv' | 'points_csv';
 type ScopedSaveKind = 'tracks_csv' | 'points_csv' | 'segments_csv' | 'summary_csv';
 
 const SAVE_SUFFIX = {
+  marks: '.marks.json',
   curation: '.curation.json',
   groundtruth: '.groundtruth.json',
   tracks_table_csv: '.tracks.csv',
@@ -953,7 +954,7 @@ function validateSavePayload(kind: MtrackSaveKind, text: string, scope?: MtrackS
   if (text.startsWith('\uFEFF')) {
     throw new Error(`The ${kind} text begins with a byte-order mark (U+FEFF), which the viewer never writes. Remove that first character and save again.`);
   }
-  if (kind !== 'curation' && kind !== 'groundtruth') {
+  if (kind !== 'curation' && kind !== 'groundtruth' && kind !== 'marks') {
     const blankLines = /(?:\r?\n)+$/u.exec(text)?.[0].split('\n').length ?? 1;
     if (blankLines > 2) {
       throw new Error(`The ${kind} text ends with ${blankLines - 2} blank line${blankLines - 2 === 1 ? '' : 's'} after the last row. Remove ${blankLines - 2 === 1 ? 'it' : 'them'} and save again.`);
@@ -979,7 +980,8 @@ function validateSavePayload(kind: MtrackSaveKind, text: string, scope?: MtrackS
   }
 
   if (kind === 'curation') validateCurationJson(text);
-  else validateGroundTruthJson(text);
+  else if (kind === 'groundtruth') validateGroundTruthJson(text);
+  // Marks use the Python reader and the retained movie context before writing.
   return bytes;
 }
 
@@ -10082,6 +10084,34 @@ export function createMtrackServer(options: MtrackServerOptions): McpServer {
       .describe('Exact text the viewer exported. It is checked before anything is written.'),
   }).strict();
 
+  async function checkViewerMarksSave(text: string, bundleBytes: Buffer, signal: AbortSignal): Promise<void> {
+    // The retained bytes identify the exact movie the person is viewing, even
+    // if the original viewer file has since been moved or replaced.
+    const result = JSON.parse(bundleBytes.toString('utf8')).result;
+    const doc = marksDocument.parse(parseJsonText(text, { label: 'Marks file' }, { maxBytes: MTRACK_LIMITS.maxSaveBytes }));
+    const name = clipboardMovieName(basename(String(result.source.filename ?? '').replaceAll('\\', '/')));
+    const checksum = result.source.sha256?.replace(/^sha256:/u, '');
+    if (doc.movie.name !== name || doc.movie.sha256 !== (checksum || undefined)) {
+      throw new Error('These marks belong to a different movie.');
+    }
+    if (doc.result_id !== result.result_id) throw new Error('These marks belong to a different tracking result.');
+    const interpreter = await resolveInterpreterForRequest(process.env, options.root, signal);
+    const dir = createTemporaryDirectory('mtrack-save-marks-');
+    try {
+      const file = join(dir, 'marks.json');
+      writeFileSync(file, text, { mode: 0o600, flag: 'wx' });
+      const outcome = await runPython(interpreter.path, buildPythonCodeArgv(viewerMarksReader, [file]), {
+        cwd: options.root, env: childEnvironment(options.root), signal,
+        timeoutMs: MTRACK_LIMITS.maxTrackTimeoutMs,
+        stdin: JSON.stringify([{ ...result.source, filename: name }, result.result_id ? [result.result_id] : [],
+          result.params?.load ?? {}, result.qc?.viewer_adaptation?.n_source_frames ?? null]),
+      });
+      if (outcome.exitCode !== 0) throw new Error(markRefusal(outcome) ?? 'mtrack could not validate the marks file.');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
   function replaceSaveAtomically(path: string, text: string): void {
     // A same-directory temporary file keeps rename atomic and avoids following
     // a symlink that appears at the leaf between validation and replacement:
@@ -10116,7 +10146,7 @@ export function createMtrackServer(options: MtrackServerOptions): McpServer {
       // would hide the confirmation and actual path from the conversation.
       _meta: { ui: { visibility: ['model', 'app'] } },
     },
-    async (args): Promise<CallToolResult> => timed('mt_save_curation', async () => {
+    async (args, extra): Promise<CallToolResult> => timed('mt_save_curation', async () => {
       try {
         // The retained handle is the sole authority for a destination. Resolve
         // it before any filesystem operation; every registry failure is a
@@ -10124,8 +10154,14 @@ export function createMtrackServer(options: MtrackServerOptions): McpServer {
         const target = bundles.saveTarget(args.bundle_id);
         const leaf = saveLeafName(target.stem, args.kind, args.scope);
         const bytes = validateSavePayload(args.kind, args.text, args.scope);
+        if (args.kind === 'marks') {
+          await checkViewerMarksSave(args.text, target.bundleBytes, extra.signal);
+          // Another tool call could have made the handle ambiguous during validation.
+          const current = bundles.saveTarget(args.bundle_id);
+          if (current.sourcePath !== target.sourcePath) throw new Error('The viewer source changed while saving. Open it and save again.');
+        }
         const derived = join(target.dir, leaf);
-        const path = args.kind === 'curation' || args.kind === 'groundtruth'
+        const path = args.kind === 'curation' || args.kind === 'groundtruth' || args.kind === 'marks'
           ? assertWritableJsonPath(derived, `${args.kind} destination`, true, `mtrack.${args.kind}.v1`)
           : assertWritableCsvPath(
             derived, `${args.kind} destination`, true, saveCsvHeader(args.kind, args.scope),

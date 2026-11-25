@@ -16,13 +16,13 @@
   "frame_caption_provenance": "Frame numbers come from the displayed playback counters.",
   "tool": "viewer/record-demo.mjs",
   "scenario": "tour",
-  "recorded_on": "2026-11-22",
+  "recorded_on": "2026-11-24",
   "source": {
     "file": "out/e2e/e2e_viewer.html",
-    "bytes": 3400412,
-    "sha256": "sha256:40a07a39db71932ce3472e23136b75d520cccce48a1f686ab6f7c51b3ff26fe1",
+    "bytes": 3408238,
+    "sha256": "sha256:d2e6b1ae8fb91c89aaab1add6cdf16403fc9c1b8a18c791c246f035fb12f9839",
     "execution_identity": {
-      "source_tree_sha256": "de28ded5d12ffab600008c361314382ba6f0d80618fc69b85ef51554ea135bcc",
+      "source_tree_sha256": "f2959619967b2d2f335b4c91e0cdda284ce2e73469f65d0a5e92ea1dd7744bda",
       "parameter_profile_sha256": "4ae48aae422fb5afa10b8cbb5ff9126910fcc0333ca483e63cb33d289a8f8005"
     }
   },
@@ -102,23 +102,23 @@
   ],
   "animation": {
     "file": "tour-hero.gif",
-    "bytes": 1934800,
-    "sha256": "sha256:17991219cf243b457b9a1ab29da08ecf808e7cc02751bd9eb1b669b3f5ca3635",
+    "bytes": 1975380,
+    "sha256": "sha256:35a39ea22c6e86cc7208ed260d3d7906bdf39d4bfafe1e42c69f0a8eda103915",
     "observed_frames": [
       21,
-      22,
       23,
-      25,
+      24,
       26,
-      28,
+      27,
       29,
       31,
+      32,
       33,
       34
     ],
-    "geometry": "960x508, 10 frames at requested 8 fps, 1.26 s by the sum of the GIF frame delays (130/120 ms, with final 130 ms), whole UI recorded at 1360x720 and scaled to 960 px.",
+    "geometry": "960x508, 10 frames at requested 8 fps, 1.26 s by the sum of the GIF frame delays, whole UI recorded at 1360x720 and scaled to 960 px.",
     "reproduce": "PYTHONPATH=python/src .venv/bin/python scripts/e2e_smoke.py && node viewer/record-demo.mjs out/e2e/e2e_viewer.html --scenario tour --out out/demo/hero-banner --width 1360 --height 720 --gif --play 20:34 --gif-crop full --gif-width 960 --gif-fps 8 --widths \"\" && cp out/demo/hero-banner/tour.gif examples/demo/synthetic-tour/tour-hero.gif",
-    "shows": "Playback starts after a seek to frame 20, with comet markers and trajectory tails. The counters read 21, 22, 23, 25, 26, 28, 29, 31, 33, 34.",
+    "shows": "Playback starts after a seek to frame 20, with comet markers and trajectory tails. The counters read 21, 23, 24, 26, 27, 29, 31, 32, 33, 34.",
     "not_byte_reproducible": "Screen-recording timing can vary intermediate frames and GIF bytes."
   }
 }

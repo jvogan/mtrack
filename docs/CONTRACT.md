@@ -1865,6 +1865,7 @@ bundle (`<stem>` is its file name without `.json`), and never accepts a path:
 |---|---|---|
 | `curation` | refused | `<stem>.curation.json` |
 | `groundtruth` | refused | `<stem>.groundtruth.json` |
+| `marks` | refused | `<stem>.marks.json` (all marks from this movie and result) |
 | `tracks_table_csv` | refused | `<stem>.tracks.csv` (older pages) |
 | `tracks_csv` | omitted | `<stem>.curated_tracks.csv` (older pages) |
 | `points_csv` | omitted | `<stem>.curated_points.csv` (older pages) |
@@ -3465,7 +3466,7 @@ adjacent *NAME_tracks.xml* identifies an mtrack export.
 On a rectangle exported by mtrack, a track number is recovered only for the
 same tracking result. The reply identifies skipped selections and reports
 line widths that the marks format cannot store. When at least one selection
-becomes a mark, it also includes one clipboard block for Marks > Paste marks.
+becomes a mark, it also includes one clipboard block for Marks > Clipboard > Paste marks.
 Track numbers are filled in when you paste the marks into the viewer.
 
 An all-frames point needs a frame for `mt_look`. With `track_id`, the PNG

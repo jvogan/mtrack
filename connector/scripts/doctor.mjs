@@ -2603,7 +2603,7 @@ async function checkProtocol(report, options, interpreter) {
       const kinds = saveTool.inputSchema?.properties?.kind?.enum;
       assert(
         JSON.stringify(kinds) === JSON.stringify([
-          'curation', 'groundtruth', 'tracks_table_csv', 'tracks_csv', 'points_csv',
+          'marks', 'curation', 'groundtruth', 'tracks_table_csv', 'tracks_csv', 'points_csv',
           'segments_csv', 'summary_csv',
         ]),
         `save kinds are not the closed allow-list: ${JSON.stringify(kinds)}`,

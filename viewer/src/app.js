@@ -421,15 +421,17 @@ export function mount(bundle, host, title, options, model = viewerModel(bundle, 
   growthBtn.addEventListener('click', () => showSummarySection('.result-block'));
   function refreshGrowth() {
     const g = growthHeadline(model);
+    const withheld = g.word === 'withheld';
     clear(growthBtn);
-    growthBtn.appendChild(el('span', { class: 'g-lbl', text: 'Growth' }));
+    growthBtn.appendChild(el('span', { class: 'g-lbl', text: withheld ? 'Growth rate' : 'Growth' }));
     if (g.value !== null) {
       growthBtn.appendChild(el('span', { class: 'g-num', text: g.value }));
       growthBtn.appendChild(el('span', { class: 'g-unit', text: g.unit }));
     }
     const word = g.word.charAt(0).toUpperCase() + g.word.slice(1);
     growthBtn.appendChild(el('span', { class: 'badge-pill' + (g.level ? ' ' + g.level : ''), text: word }));
-    const said = 'Growth rate ' + (g.value !== null ? g.value + ' ' + g.unit + ', ' : '') + g.word.toLowerCase();
+    const said = 'Growth rate ' + (g.value !== null ? g.value + ' ' + g.unit + ', ' : '') + g.word.toLowerCase()
+      + (withheld ? ' for this run' : '');
     growthBtn.title = said + '. Open Results.';
     growthBtn.setAttribute('aria-label', said + ': open Results');
   }
@@ -537,12 +539,23 @@ export function mount(bundle, host, title, options, model = viewerModel(bundle, 
    *  points at is collapsed. */
   function showFlags() { showSummarySection('.sec-flags'); }
 
+  function showGrowthChecks() {
+    const reason = trustEntry(model, 'growth')?.blocking[0];
+    const cards = statsHost.querySelectorAll('[data-growth-blocking-check]');
+    const card = [...cards].find((node) => node.dataset.growthBlockingCheck === reason?.code);
+    const detail = card?.querySelector('details');
+    if (detail) detail.open = true;
+    showSummarySection(card || '.sec-flags');
+  }
+
   /** The Stats tab at one section. */
   function showSummarySection(selector) {
     if (!drawerIsOpen()) setDrawer(true);
     selectTab('summary');
     const pane = panes.get('summary');
-    const sec = pane && (pane.querySelector(selector) || pane.querySelector('.sec-flags'));
+    const sec = typeof selector === 'string'
+      ? pane && (pane.querySelector(selector) || pane.querySelector('.sec-flags'))
+      : selector;
     if (!sec) return;
     if (statsSec.contains(sec)) statsSec.open = true;
     // Measured after the pane is displayed, or the boxes are all zero. Two
@@ -598,7 +611,7 @@ export function mount(bundle, host, title, options, model = viewerModel(bundle, 
    * 900 px, where the panel falls under the movie, the same element moves up
    * under the header: one live block, moved, never copied. It is rebuilt when
    * curation changes, because edits make its numbers the pre-edit ones. */
-  const resultBlock = el('section', { class: 'result-block', 'aria-label': 'Result' });
+  const resultBlock = el('section', { class: 'result-block', 'aria-label': 'Result', tabIndex: -1 });
   // Folded to its headline on request.
   // On a phone the block starts folded to its headline, so the movie is on the
   // first screen (61 px of it showed at 390 x 844 with the block open); from
@@ -613,7 +626,7 @@ export function mount(bundle, host, title, options, model = viewerModel(bundle, 
   const plotsSec = el('details', { class: 'sec drawer-sec plots-sec' }, [el('summary', { text: 'Plots' }), plotsHost]);
   function renderResults() {
     const pane = panes.get('summary');
-    renderSummary(statsHost, model);
+    renderSummary(statsHost, model, { showGrowthChecks });
     if (resultBlock.parentNode !== pane) pane.appendChild(resultBlock);
     pane.appendChild(statsSec);
     pane.appendChild(plotsSec);
@@ -621,7 +634,8 @@ export function mount(bundle, host, title, options, model = viewerModel(bundle, 
   function refreshResult() {
     refreshGrowth();
     renderResultBlock(resultBlock, model, {
-      showFlags: () => showFlags(),
+      showFlags,
+      showGrowthChecks,
       collapsed: resultCollapsed,
       copyRequest: (btn) => void copyOut('Request', recomputeRequest(), btn, 'Copied. Paste it into the chat.'),
     });
@@ -2245,6 +2259,7 @@ export function mount(bundle, host, title, options, model = viewerModel(bundle, 
   const HOST_SAVE_KINDS = new Set([
     'curation',
     'groundtruth',
+    'marks',
     'tracks_table_csv',
     'tracks_csv',
     'points_csv',
@@ -2535,7 +2550,10 @@ export function mount(bundle, host, title, options, model = viewerModel(bundle, 
   mountTools(toolMount, drawing, { undo: false });
   bindCopyButton(copyChatBtn, drawing);
   fillFijiMenu(fijiPop, drawing, () => closePop());
-  mountMarksPanel(panes.get('marks'), drawing, { tab: tabButtons.get('marks') });
+  mountMarksPanel(panes.get('marks'), drawing, {
+    tab: tabButtons.get('marks'),
+    saveFile: (text, button) => deliverText(text, baseName() + '.marks.json', 'application/json', button, 'marks'),
+  });
   drawing.registerMenu({
     close() { const had = !!openPop; closePop(); return had; },
     contains: (node) => !!openPop && (openPop.pop.contains(node) || openPop.btn.contains(node)),
@@ -3412,7 +3430,7 @@ export function mount(bundle, host, title, options, model = viewerModel(bundle, 
    * to request it. The host seam below handles in-place bundle replacement,
    * which never fires `beforeunload`. */
   function onBeforeUnload(ev) {
-    if (!curationDirty && !drawing.marks.length) return;
+    if (!curationDirty && !drawing.hasUnsavedMarks) return;
     ev.preventDefault();
     ev.returnValue = '';
     return '';
@@ -3438,6 +3456,7 @@ export function mount(bundle, host, title, options, model = viewerModel(bundle, 
     const loaded = drawing.load(JSON.stringify(bundle.marks), true);
     if (!loaded.ok) announce(loaded.message);
     else if (drawing.marks.length) {
+      drawing.recordSave(drawing.serialize());
       const mark = drawing.openingMark();
       drawing.show(mark.id);
       const absent = mark.frame !== null && timelineFrameAtSource(model, mark.frame) < 0;
@@ -3551,6 +3570,8 @@ export function mount(bundle, host, title, options, model = viewerModel(bundle, 
     restoreCuration,
     markCurationSaved,
     get nMarks() { return drawing.marks.length; },
+    get hasUnsavedMarks() { return drawing.hasUnsavedMarks; },
+    get savedMarksDocument() { return drawing.savedMarksDocument; },
     sameMovie(next, title) {
       const name = next.source.filename || (title || 'tracking result').replace(/^mtrack — /u, '');
       const checksum = sourceMovieChecksum(model.source);
@@ -3560,7 +3581,12 @@ export function mount(bundle, host, title, options, model = viewerModel(bundle, 
     },
     announce,
     serializeMarks: () => drawing.serialize(),
-    loadMarks: (text, restoring) => drawing.load(text, restoring),
+    loadMarks: (text) => drawing.load(text),
+    restoreMarks(text, saved) {
+      const loaded = drawing.load(text, true, false, true);
+      if (loaded.ok) drawing.recordSave(saved);
+      return loaded;
+    },
     hasUnsavedCuration() { return curationDirty; },
     get curationDirty() { return curationDirty; },
   };
@@ -3772,9 +3798,9 @@ if (typeof window !== 'undefined') {
     const state = currentCurationState();
     const incomingId = bundleResultId(bundle);
     const carry = state.resultId && state.resultId === incomingId ? state.text : null;
-    const nMarks = carryMarks ? 0 : instance?.nMarks || 0;
+    const losesMarks = !carryMarks && instance?.hasUnsavedMarks === true;
     const losesCuration = state.dirty && !carry;
-    if (!losesCuration && !nMarks) return { proceed: true, carry, state };
+    if (!losesCuration && !losesMarks) return { proceed: true, carry, state };
     if (options && options.discardUnsavedCuration === true) {
       return { proceed: true, carry, state };
     }
@@ -3784,12 +3810,11 @@ if (typeof window !== 'undefined') {
       window.self === window.top;
     if (mayPrompt && typeof window.confirm === 'function') {
       try {
-        const marks = nMarks + (nMarks === 1 ? ' mark' : ' marks');
         confirmed = window.confirm(
           (losesCuration ? 'This tracking result has ' + state.nOperations +
             ' unsaved curation operation(s). Replace it and discard those edits' +
-            (nMarks ? ' and ' + marks : '') + '?' :
-            'Replace this movie and discard ' + marks + '?')
+            (losesMarks ? ' and unsaved mark changes' : '') + '?' :
+            'Replace this movie and discard unsaved mark changes?')
         );
       } catch (err) {
         confirmed = false;
@@ -3798,13 +3823,13 @@ if (typeof window !== 'undefined') {
     return { proceed: confirmed, carry, state };
   }
 
-  function reportBlockedReplacement(state, issue, nMarks) {
+  function reportBlockedReplacement(state, issue, losesMarks) {
     const message = issue
       ? 'Replacement not loaded; the existing review was kept. ' + issue
       : state.dirty ? 'Update paused: ' + state.nOperations +
         ' unsaved curation operation(s). Save the curation log before replacing this result.' +
-        (nMarks ? ' Copy your marks for chat before replacing this movie.' : '')
-      : 'Update paused: Copy your marks for chat before replacing this movie.';
+        (losesMarks ? ' Save your marks before replacing this movie.' : '')
+      : 'Update paused: Save your marks before replacing this movie.';
     if (!statusEl) statusEl = el('div', { class: 'host-status', role: 'status' });
     statusEl.textContent = message;
     curationBlockStatus = true;
@@ -3830,10 +3855,13 @@ if (typeof window !== 'undefined') {
       const nMarks = previous?.nMarks || 0;
       let model;
       let carryMarks = null;
-      if (nMarks && bundle != null) {
+      if (previous && (nMarks || previous.hasUnsavedMarks || previous.savedMarksDocument !== null) && bundle != null) {
         try {
           model = viewerModel(bundle, options);
-          if (previous.sameMovie(model, title)) carryMarks = previous.serializeMarks();
+          if (previous.sameMovie(model, title) &&
+              (nMarks || previous.hasUnsavedMarks || previous.model.resultId === model.resultId)) {
+            carryMarks = previous.serializeMarks();
+          }
         } catch (err) {
           reportBlockedReplacement(currentCurationState(), String(err.message || err));
           throw err;
@@ -3841,7 +3869,7 @@ if (typeof window !== 'undefined') {
       }
       const decision = replacementDecision(bundle, options, carryMarks);
       if (!decision.proceed) {
-        reportBlockedReplacement(decision.state, null, carryMarks ? 0 : nMarks);
+        reportBlockedReplacement(decision.state, null, !carryMarks && previous?.hasUnsavedMarks);
         return hostEl || targetHost;
       }
       if (curationBlockStatus) {
@@ -3864,13 +3892,14 @@ if (typeof window !== 'undefined') {
       }
       let next = null;
       // Keep unsaved review work alive until the replacement accepts it.
-      const unsaved = decision.state.dirty || nMarks > 0;
+      const unsaved = decision.state.dirty || previous?.hasUnsavedMarks || !!carryMarks;
       if (!unsaved) release();
       try {
         next = mount(bundle, hostEl, title || null, options, model);
         if (decision.carry) next.restoreCuration(decision.carry);
         if (carryMarks) {
-          const loaded = next.loadMarks(carryMarks, true);
+          const sameResult = previous.model.resultId === next.model.resultId;
+          const loaded = next.restoreMarks(carryMarks, sameResult ? previous.savedMarksDocument : null);
           if (!loaded.ok) throw new ViewerError(loaded.message);
         } else if (nMarks) {
           next.announce(nMarks + (nMarks === 1 ? ' mark belonged to the previous movie and was removed.' :
@@ -3962,7 +3991,7 @@ if (typeof window !== 'undefined') {
     destroy(options) {
       const decision = replacementDecision(null, options);
       if (!decision.proceed) {
-        reportBlockedReplacement(decision.state, null, instance?.nMarks);
+        reportBlockedReplacement(decision.state, null, instance?.hasUnsavedMarks);
         return false;
       }
       release();

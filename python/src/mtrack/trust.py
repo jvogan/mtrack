@@ -1092,7 +1092,7 @@ def linking_rerun_px(qc: Mapping[str, Any]) -> Optional[float]:
     0.75x the gate, never below :func:`_narrowing_floor`, so the re-run
     neither piles the observed steps up against the gate nor refuses a fast
     comet's step. None when that floor leaves no narrower distance: then no
-    linking distance both keeps the spots apart and admits those steps.
+    narrower distance meets the floor for the current inputs.
     """
     gate = _finite(qc.get("linking_distance_px"))
     if gate is None or gate <= 0:
@@ -1135,8 +1135,7 @@ def _linking_line(text: str, qc: Mapping[str, Any]) -> str:
         )
     # No shorter distance is advised: the one-frame step of a fast comet (or
     # the observed steps, with the truncation margin) already reaches the
-    # current distance, so only a shorter frame interval, which shortens every
-    # step, can give a rate.
+    # current distance. This bounds the linking advice for the current inputs.
     if by_hint and hint is not None:
         step = (
             f"a {_fmt_value(hint[0])} µm/min comet moves {_distance(hint[1], scale)} "
@@ -1147,7 +1146,10 @@ def _linking_line(text: str, qc: Mapping[str, Any]) -> str:
             # rounded up to 0.1 px, which can exceed a step just below it.
             if crowding_fired(qc):
                 return f"{head}; shorten the frame interval: {step}, farther than many neighbouring spots are apart"
-            return f"{head}; shorten the frame interval: {step}, beyond any shorter linking distance"
+            return (
+                f"{head}; narrowing would miss a {_fmt_value(hint[0])} µm/min comet stepping "
+                f"{_distance(hint[1], scale)} per frame"
+            )
         evidence = step
     else:
         p95 = _finite(qc.get("p95_step_px"))
@@ -1157,8 +1159,7 @@ def _linking_line(text: str, qc: Mapping[str, Any]) -> str:
             else "steps between frames reach the linking distance"
         )
     return (
-        f"{head}; shorten the frame interval: {evidence}, so no shorter linking "
-        "distance is advised"
+        f"{head}; no narrower distance is advised given the step-size floor ({evidence})"
     )
 
 
@@ -2403,9 +2404,16 @@ def _next_step(
             if first == "linking_too_permissive" and (
                 crowding_fired(qc) or (gate is not None and gate > 0)
             ):
-                # The line's terminal case (no shorter distance is advised),
-                # crowded or merged: the same remedy as the line.
-                return "image faster (shorter frame interval): at this interval no shorter linking distance helps."
+                if crowding_fired(qc):
+                    return (
+                        "image faster (shorter frame interval): the current detections "
+                        "leave no narrower linking distance to recommend."
+                    )
+                return (
+                    "review the spots and tracks in the overlay; compare detection thresholds "
+                    "with the frame interval and region fixed. A shorter frame interval may "
+                    "help if real motion is too large between frames."
+                )
             suffix = " (--max-distance-px or --max-speed-um-min)" if first == "linking_too_permissive" else ""
             return remedy(str(blocking[0].get("reason", ""))) + suffix + "."
         if first == "implausible_speed":

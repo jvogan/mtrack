@@ -136,10 +136,14 @@ rates inside it (`mt_regions`). On a line's card, **Kymograph** copies a
 request for a kymograph along that line over every frame; the kymograph line
 keeps the mark's name and opens accepted.
 
+Use **Marks** to jump back to a mark's frame. **Save marks…** keeps a JSON
+file, and **Open marks…** restores it on the same movie. When a run withholds
+a growth rate, open **Results → Why?** to see the QC evidence.
+
 Selections you save in Fiji's ROI Manager come back the same way: **Fiji ›
 Copy request: bring from Fiji**, attach the file, and the assistant returns a
 viewer page that opens on a selection's frame with its card open, or
-mark text to paste under **Marks › Paste marks**
+mark text to paste under **Marks › Clipboard › Paste marks**
 ([ImageJ and Fiji](INTEROP.md#from-the-viewer-page)). mtrack skips the tracks,
 comets and other selections it exported itself.
 A line saved in Fiji becomes a kymograph from the kymograph page's **Fiji**

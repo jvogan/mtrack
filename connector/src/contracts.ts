@@ -1294,6 +1294,7 @@ export const mtrackDemoResultSchema = z.object({
 }).strict();
 
 export const mtrackSaveKindSchema = z.enum([
+  'marks',
   'curation',
   'groundtruth',
   'tracks_table_csv',

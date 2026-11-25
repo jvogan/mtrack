@@ -6,7 +6,7 @@ import { segmentColor } from './colors.js';
 import { endingRateUnit } from './events.js';
 import { STATUS_REJECTED, STATUS_VERIFIED } from './curate.js';
 import { reviewMark } from './table.js';
-import { PENDING_WORD, calibrationBlocked, flagOpening, groupFlags, hiddenWord, pathSpeedSummaryShown, quantityShown, rateScope, segmentRates, shownRateBlock, trustUnreadable } from './result.js';
+import { PENDING_WORD, calibrationBlocked, flagOpening, groupFlags, growthChecksButton, hiddenWord, lineAfterStatus, pathSpeedSummaryShown, quantityShown, rateScope, segmentRates, shownRateBlock, trustEntry, trustUnreadable } from './result.js';
 
 const COMET_FLAG = 'segments_from_comets';
 const NOISE_FLAG = 'noise_dominated_tracking';
@@ -297,7 +297,7 @@ function statusLevel(word) {
   return word === 'withheld' ? 'bad' : 'warn';
 }
 
-function renderStatsTable(root, model) {
+function renderStatsTable(root, model, hooks) {
   const cols = statColumns(model);
   const table = el('table', { class: 'dstat' });
   table.appendChild(el('caption', { class: 'sr-only', text: 'Descriptive statistics' }));
@@ -324,7 +324,18 @@ function renderStatsTable(root, model) {
   }
   table.appendChild(el('thead', {}, [head]));
   table.appendChild(body);
-  const children = [el('div', { class: 'st-scroll' }, [table])];
+  const children = [];
+  const growth = trustEntry(model, 'growth');
+  if (growth && growth.status === 'withheld') {
+    const cause = flagOpening(growth.blocking[0].reason).split('; ')[0].replace(/\.?$/, '.');
+    const status = pathSpeedSummaryShown(model)
+      ? 'Growth rate is withheld for this run.'
+      : 'Growth rate and summary path speed are withheld for this run.';
+    children.push(el('p', { class: 'st-foot st-withheld' }, [
+      el('strong', { text: status }), ' ' + cause + ' ', growthChecksButton(hooks),
+    ]));
+  }
+  children.push(el('div', { class: 'st-scroll' }, [table]));
   const report = model.pathSpeedReport;
   const scope = rateScope(model);
   if (scope === 'curated') {
@@ -538,7 +549,7 @@ function renderRun(root, model) {
  * The Stats tab: the descriptive-statistics table, the Events table, the Run
  * table, the flags, and the full QC verdict behind a closed disclosure.
  */
-export function renderSummary(root, model) {
+export function renderSummary(root, model, hooks) {
   clear(root);
   const copyBox = el('div', { class: 'copy-box', hidden: true }, [
     el('div', { class: 'copy-ttl', text: '' }),
@@ -562,7 +573,7 @@ export function renderSummary(root, model) {
 
   const grid = el('div', { class: 'stats-grid' });
   root.appendChild(grid);
-  renderStatsTable(grid, model);
+  renderStatsTable(grid, model, hooks);
   renderEvents(grid, model);
   if (model.cometMode === null) {
     grid.appendChild(section('Marker mode', [el('p', {
@@ -604,26 +615,37 @@ function codeWords(code) {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-/** One flag card: level and code, the opening sentence, the full text on demand. */
-function flagCard(item, quantityName, keepMore) {
+/** One flag card: level and code, the opening assessment, and details on demand. */
+function flagCard(item, quantityName, keepMore, assessment = '') {
   const f = item.flag;
   const cls = 'flag ' + (f ? f.level : 'check') + (item.blocking ? ' blocking' : '')
     + (f && f.code === COMET_FLAG ? ' headline' : '');
+  const code = f ? f.code : item.check.code;
+  const name = codeWords(code);
   const head = el('div', { class: 'flag-head' }, [
     el('span', { class: 'lvl', text: f ? f.level : 'check' }),
-    el('span', { class: 'code', text: codeWords(f ? f.code : item.check.code), title: f ? f.code : item.check.code }),
+    el('span', { class: 'code', text: name, title: code }),
     item.blocking ? el('span', { class: 'flag-tag', text: 'withholds the ' + quantityName }) : null,
   ]);
   const message = f ? (f.message || '(no message)') : item.check.reason;
-  const opening = flagOpening(message);
+  const flagLead = flagOpening(message);
+  const opening = assessment || flagLead;
   const body = [head, el('div', { class: 'msg', text: opening })];
-  if (keepMore && opening.length < message.trim().length) {
+  const evidence = assessment ? message.trim().replace(/\s+/gu, ' ').slice(flagLead.length).trim() : message;
+  if (keepMore && evidence && (assessment || flagLead.length < message.trim().length)) {
     body.push(el('details', { class: 'flag-more' }, [
-      el('summary', { text: 'More' }),
-      el('div', { class: 'msg', text: message }),
+      el('summary', { text: assessment ? 'Evidence' : 'More' }),
+      el('div', { class: 'msg', text: evidence }),
     ]));
   }
-  return el('div', { class: cls }, [el('div', {}, body)]);
+  const growthBlock = item.blocking && quantityName === 'growth rate';
+  return el('div', {
+    class: cls,
+    'data-growth-blocking-check': growthBlock ? code : null,
+    role: growthBlock ? 'group' : null,
+    'aria-label': growthBlock ? name + '. ' + opening : null,
+    tabIndex: growthBlock ? -1 : null,
+  }, [el('div', {}, body)]);
 }
 
 function renderFlags(root, model) {
@@ -639,7 +661,15 @@ function renderFlags(root, model) {
       const quantity = group.key === 'events' ? 'event rates' : 'growth rate';
       const shown = group.key === 'notes' || quantityShown(model, group.key === 'events' ? 'events' : 'growth');
       flagBox.appendChild(el('h3', { class: 'flag-group', text: group.title + ' · ' + group.items.length }));
-      for (const item of group.items) flagBox.appendChild(flagCard(item, quantity, shown || item.blocking));
+      for (const item of group.items) {
+        // The trust line assesses whether the current run admits a narrower
+        // linking distance. The flag's generic suggestion can contradict it.
+        const growth = model.trust.growth;
+        const assessedLinking = group.key === 'growth' && item.flag?.code === 'linking_too_permissive'
+          && growth.status === 'withheld' && growth.blocking[0]?.code === item.flag.code;
+        const assessment = assessedLinking ? lineAfterStatus(growth.line) : '';
+        flagBox.appendChild(flagCard(item, quantity, shown || item.blocking, assessment));
+      }
     }
     if (!cards) flagBox.appendChild(el('div', { class: 'hint', text: 'No flags; no check withholds a number.' }));
     heading = 'Flags (' + cards + ')';

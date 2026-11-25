@@ -6014,7 +6014,7 @@ async function testScopedSaves() {
     + `growth_rate_median_um_min,,um/min,12,python_run,${scope}\n`
     + `catastrophe_calibration_ratio,1.25,ratio,,python_run,${scope}\n`;
 
-  await withClient({}, async client => {
+  await withClient({ MTRACK_PYTHON: process.env.MTRACK_PYTHON || 'auto' }, async client => {
     const viewed = await client.callTool({ name: 'mt_view', arguments: { result_path: source } });
     assert.notEqual(viewed.isError, true, JSON.stringify(viewed.content));
     const bundleId = viewed.structuredContent.bundle.id;
@@ -6025,6 +6025,26 @@ async function testScopedSaves() {
         : { bundle_id: bundleId, kind, scope, text },
     });
 
+    const markFile = { schema: 'mtrack.marks.v1', movie: { name: bundle.result.source.filename },
+      result_id: bundle.result.result_id,
+      marks: [{ id: 'm1', kind: 'point', frame: 0, points_yx: [[1, 1]] }] };
+    const markText = JSON.stringify(markFile);
+    const savedMarks = await save('marks', markText);
+    assert.notEqual(savedMarks.isError, true, JSON.stringify(savedMarks.content));
+    const markPath = join(canonical, 'run.viewer.marks.json');
+    assert.equal(savedMarks.structuredContent.path, markPath);
+    for (const invalid of [
+      { ...markFile, movie: { name: 'another.tif' } },
+      { ...markFile, result_id: 'sha256:' + '0'.repeat(64) },
+      { ...markFile, marks: [{ ...markFile.marks[0], frame: 50000 }] },
+      { ...markFile, marks: [{ ...markFile.marks[0], kind: 'line' }] },
+    ]) {
+      const refused = await save('marks', JSON.stringify(invalid));
+      assert.equal(refused.isError, true, JSON.stringify(refused.content));
+      assert.equal(readFileSync(markPath, 'utf8'), markText);
+    }
+    const empty = await save('marks', JSON.stringify({ ...markFile, marks: [] }));
+    assert.equal(empty.structuredContent.replaced, true);
     const written = {};
     for (const [kind, scope, text, leaf] of [
       ['tracks_csv', 'all', tracks('all'), 'run.viewer.tracks.all.csv'],
@@ -10542,7 +10562,8 @@ async function testMarksFromFiji() {
     const stableSample = sample.content[0].text.replace(/^Marks file: .+$/mu, 'Marks file: <saved mark>')
       .replaceAll(movie, '<movie>');
     assert.equal(createHash('sha256').update(stableSample).digest('hex'),
-      '1b487cfa2fd57ff87d533b9994716b381223e0b5d9c5cb895eca55fa03c1a04b');
+      '51b6d67a3ba95f357176ffabbe851d02d43891e01ab34fa6206e5ea1c0de85c6');
+    assert.match(stableSample, /^- Copy this block into Marks > Clipboard > Paste marks\.$/mu);
     assert.ok(sample.content[0].text.includes(pasteCase.paste));
     assert.match(sample.content[0].text, /^- area \(rectangle\) rect_hyperpos, frame 10 \(Fiji 11\) · x 20–59, y 300–329 px$/mu);
     assert.match(sample.content[0].text, /Track numbers are filled in when you paste the marks into the viewer/u);

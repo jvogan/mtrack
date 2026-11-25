@@ -224,7 +224,7 @@ export class BundleRegistry {
    * default directory that would be right, and writing to a plausible-looking
    * wrong one is the failure this whole indirection exists to prevent.
    */
-  saveTarget(bundleId: string): BundleTarget {
+  saveTarget(bundleId: string): BundleTarget & { readonly bundleBytes: Buffer } {
     this.expire();
     const bundle = this.bundles.get(bundleId);
     if (!bundle) {
@@ -259,7 +259,7 @@ export class BundleRegistry {
     // when the next view crossed the retention limit.
     this.bundles.delete(bundleId);
     this.bundles.set(bundleId, bundle);
-    return bundle.target;
+    return { ...bundle.target, bundleBytes: bundle.bytes };
   }
 
   has(bundleId: string): boolean {

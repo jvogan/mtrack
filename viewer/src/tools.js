@@ -10,10 +10,8 @@
 // parts for a page that has none. The tools' hint and replies are events
 // (`on('hint')`, `on('reply')`), so a page can show them in its status line.
 //
-// Every route out is a copy: Claude Science runs this page in a frame that
-// allows clipboard writes and blocks downloads, so
-// nothing here saves a file or says it did. Where the clipboard is refused,
-// the text is shown in a box to copy by hand.
+// File delivery is supplied by the host page. Clipboard routes also offer
+// selectable text if the browser blocks copying.
 
 import { el, clear, assertSafeJsonText } from './util.js';
 import { MARKS_SCHEMA, MARKS_LIMITS, resultShort, marksText, marksMacro, marksJson, markBlock, readMarksPaste, movieBaseName, lineLengthPx, tracksInArea, tracksNearMarkPoint, areaGrowthRate, areaPixelCount, boundsOf, noteOneLine, driftShiftAt, snapMarkPoint } from './marks.js';
@@ -125,6 +123,7 @@ export function createMarks(ctx) {
   const listeners = { change: new Set(), tool: new Set(), pick: new Set(), hint: new Set(), reply: new Set() };
   const emit = (kind, arg) => { for (const fn of listeners[kind]) fn(arg); };
 
+  let savedDocument = null;
   let marks = [];
   layer.state.marks = marks;
   let pickedId = null;
@@ -528,7 +527,7 @@ export function createMarks(ctx) {
       ...(context.length ? context : ['Use the tracking result path or original movie path from this chat.']),
       'Open the Marks file it returns with mt_export_viewer using marks_path.',
       ...(viewer_path ? ['Pass ' + JSON.stringify(viewer_path) + ' as result_path to mt_export_viewer.'] : []),
-      'Also return the mark text for Marks > Paste marks.',
+      'Also return the mark text for Marks > Clipboard > Paste marks.',
     ]);
   }
 
@@ -599,6 +598,21 @@ export function createMarks(ctx) {
     ]);
     return copy(text, 'a kymograph request for ' + id, 'Copied. Paste it into the chat.');
   }
+  function copyGrowthRequest(id) {
+    const m = find(id);
+    if (!m || m.kind !== 'area' || !onPlane(m)) return;
+    const { result_path, movie_path } = ctx.markContext || {};
+    const paths = JSON.stringify({ result_path, movie_path });
+    const text = forAssistant('Check the growth rate inside my area ' + id + ' on ' + plainName + '.', [
+      'Read this mark with mt_marks and run the regional call it offers. The drawn frame locates the area. Measure growth across the movie.',
+      ...(paths === '{}' ? [] : ['Use these paths to locate the source run and movie. ' + paths]),
+      'If the run withholds growth, explain the cause and check suitable tracking settings in the same area when possible. Keep each run’s scope and quality status attached to its rate.',
+      'If a rerun is useful, export its viewer with marks_path from mt_marks so it opens back on this area.',
+      '',
+      chatText([id]),
+    ]);
+    return copy(text, 'a growth request for ' + id, 'Copied. Paste it into the chat.');
+  }
   function copyDocument() {
     return copy(serialize(), 'the marks document (' + scopeWords(null) + ')');
   }
@@ -615,12 +629,14 @@ export function createMarks(ctx) {
    * Other marks are added, with a free id if needed. One undo step.
    * Returns {ok, added, replaced, message}.
    */
-  function load(text, restoring) {
-    const next = marks.slice();
+  function load(text, restoring, fromFile = false, replace = false) {
+    const original = replace ? [] : marks;
+    const next = original.slice();
     let number = nextNumber;
     let added = 0;
     let replaced = 0;
     let other;
+    let fileDocument;
     try {
       const raw = String(text || '');
       if (raw.trim().startsWith('{')) assertSafeJsonText(raw, 'Marks file');
@@ -632,20 +648,22 @@ export function createMarks(ctx) {
         return { ok: false, message: movieChecksum ? 'These marks were drawn on another movie of the same name.' :
           'This page cannot confirm that these marks belong to its movie.' };
       }
+      if (fromFile) fileDocument = marksJson({ ...got, marks: got.marks.map(canonical) });
       const importedId = got.result_id?.replace(/^sha256:/, '');
       const hereId = model.resultId?.replace(/^sha256:/, '');
       const same = importedId && hereId && (importedId.length === 12 ? hereId.startsWith(importedId) : hereId === importedId);
       other = importedId && hereId && !same;
-      const ids = new Set([...marks, ...got.marks].map((m) => m.id));
+      const ids = new Set([...original, ...got.marks].map((m) => m.id));
       for (const m of got.marks) {
-        const at = marks.findIndex((k) => k.id === m.id);
-        const existing = marks[at];
+        const at = original.findIndex((k) => k.id === m.id);
+        const existing = original[at];
         // Use this movie's clock and pixel size for the labels.
         const local = derive({ ...m });
         if (!same || !m.track_ids?.length || !onPlane(m)) touch(local);
         markBlock(local, movieName, model.resultId);
         if (existing && existing.kind === m.kind && existing.frame === m.frame && existing.z_index === m.z_index &&
-            JSON.stringify(existing.points_yx) === JSON.stringify(m.points_yx)) {
+            JSON.stringify(existing.points_yx) === JSON.stringify(m.points_yx) &&
+            (!fromFile || JSON.stringify(canonical(existing)) === JSON.stringify(canonical(local)))) {
           next[at] = canonical(local);
           replaced++;
         } else {
@@ -666,8 +684,9 @@ export function createMarks(ctx) {
     }
     if (!restoring) remember();
     marks = next;
+    if (fromFile && fileDocument === serialize()) savedDocument = fileDocument;
     nextNumber = number;
-    if (!restoring) pickedId = null;
+    if (!restoring || (replace && !find(pickedId))) pickedId = null;
     changed();
     const message = 'Loaded ' + (added + replaced) + (added + replaced === 1 ? ' mark' : ' marks') +
       ' (' + added + ' added, ' + replaced + ' already there).' +
@@ -706,10 +725,15 @@ export function createMarks(ctx) {
     class: 'btn mt-card-kymo', type: 'button', text: 'Kymograph',
     title: 'Put this line on every frame and copy a kymograph request for the chat',
   });
+  const cardGrowth = el('button', {
+    class: 'btn', type: 'button', text: 'Ask in chat',
+    'aria-label': 'Ask in chat about growth',
+    title: 'Copy a request to check growth inside this area',
+  });
   // The buttons keep their places whatever is pressed: All frames (a fixed
   // width) and Kymograph in a row of their own, Delete at the left of the
   // last row and Copy for chat at its right.
-  const cardScope = el('div', { class: 'mt-card-row mt-card-scope' }, [everyBtn, cardKymo]);
+  const cardScope = el('div', { class: 'mt-card-row mt-card-scope' }, [everyBtn, cardKymo, cardGrowth]);
   const card = el('div', { class: 'mt-card', role: 'group', 'aria-label': 'Mark', hidden: true }, [
     el('div', { class: 'mt-card-head' }, [cardTitle, cardClose]),
     cardFacts,
@@ -760,6 +784,7 @@ export function createMarks(ctx) {
   });
   cardCopy.addEventListener('click', () => { if (cardFor) copyForChat([cardFor]); });
   cardKymo.addEventListener('click', () => { if (cardFor) copyKymograph(cardFor); });
+  cardGrowth.addEventListener('click', () => { if (cardFor) copyGrowthRequest(cardFor); });
   cardDelete.addEventListener('click', () => { if (cardFor) remove(cardFor); stageEl.focus({ preventScroll: true, focusVisible: false }); });
   cardClose.addEventListener('click', () => closeCard());
 
@@ -828,6 +853,7 @@ export function createMarks(ctx) {
       if (document.activeElement !== noteInput) noteInput.value = m.note || '';
       cardScope.hidden = m.kind === 'point';
       cardKymo.hidden = m.kind !== 'line';
+      cardGrowth.hidden = m.kind !== 'area';
       everyBtn.setAttribute('aria-pressed', m.frame === null ? 'true' : 'false');
     }
     card.hidden = false;
@@ -994,6 +1020,9 @@ export function createMarks(ctx) {
     model,
     movieName,
     get marks() { return marks; },
+    get hasUnsavedMarks() { return savedDocument === null ? marks.length > 0 : serialize() !== savedDocument; },
+    get savedMarksDocument() { return savedDocument; },
+    recordSave(text) { savedDocument = text; emit('change', marks); },
     get pickedId() { return pickedId; },
     get tool() { return stage.tool; },
     get hint() { return hint; },
@@ -1227,13 +1256,16 @@ export function mountFijiMenu(element, api) {
  *  frame), the copy routes, and a box to paste marks back. `options.tab`, the
  *  tab that opens the pane, gets the count (else the pane's aria-labelledby). */
 export function mountMarksPanel(element, api, options) {
-  const copyChat = el('button', { class: 'btn', type: 'button', text: 'Copy for chat', title: 'The picked mark, or every mark, as text for the chat' });
-  const copyIj = el('button', { class: 'btn', type: 'button', text: 'Copy for ImageJ', title: 'A macro that adds the marks to Fiji\'s ROI Manager' });
+  const save = el('button', { class: 'btn', type: 'button', text: 'Save marks…', title: 'Save all marks as a JSON file' });
+  const open = el('button', { class: 'btn', type: 'button', text: 'Open marks…', title: 'Add marks from a saved JSON file to this movie' });
+  const file = el('input', { type: 'file', accept: '.json,application/json', hidden: true, 'aria-label': 'Open marks file' });
   const copyJson = el('button', { class: 'btn', type: 'button', text: 'Copy marks file', title: 'Copy the file contents to save or paste back here' });
   const pasteBtn = el('button', { class: 'btn', type: 'button', text: 'Paste marks', 'aria-expanded': 'false', title: 'Load marks: a marks document, or copied mark text' });
+  const clipboard = el('button', {
+    class: 'btn', type: 'button', text: 'Clipboard', 'aria-expanded': 'false', 'aria-controls': 'mtrack-marks-clipboard',
+  });
+  const clipboardActions = el('div', { class: 'mt-marks-actions', id: 'mtrack-marks-clipboard', hidden: true }, [pasteBtn, copyJson]);
   const del = el('button', { class: 'btn quiet', type: 'button', text: 'Delete', title: 'Delete the picked mark (Delete)' });
-  copyChat.addEventListener('click', () => api.copyForChat());
-  copyIj.addEventListener('click', () => api.copyForImageJ());
   copyJson.addEventListener('click', () => api.copyDocument());
   del.addEventListener('click', () => { if (api.pickedId) api.remove(api.pickedId); });
 
@@ -1246,6 +1278,14 @@ export function mountMarksPanel(element, api, options) {
   const pasteCancel = el('button', { class: 'btn quiet', type: 'button', text: 'Cancel' });
   const pasteMsg = el('p', { class: 'mt-paste-msg', role: 'status' });
   const pasteBox = el('div', { class: 'mt-paste', hidden: true }, [pasteText, el('div', { class: 'mt-paste-row' }, [pasteLoad, pasteCancel]), pasteMsg]);
+  clipboard.addEventListener('click', () => {
+    clipboardActions.hidden = !clipboardActions.hidden;
+    clipboard.setAttribute('aria-expanded', String(!clipboardActions.hidden));
+    if (clipboardActions.hidden) {
+      pasteBox.hidden = true;
+      pasteBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
   pasteBtn.addEventListener('click', () => {
     pasteBox.hidden = !pasteBox.hidden;
     pasteBtn.setAttribute('aria-expanded', pasteBox.hidden ? 'false' : 'true');
@@ -1263,6 +1303,37 @@ export function mountMarksPanel(element, api, options) {
   const list = el('ul', { class: 'mt-mark-list', 'aria-label': 'Marks' });
   const empty = el('p', { class: 'mt-marks-empty', text: 'No marks yet. Choose Point, Line or Area in the tools and draw on the image.' });
   const loaded = el('p', { class: 'mt-marks-msg', role: 'status' });
+
+  const backup = el('p', { class: 'mt-marks-msg' });
+  let saving = false;
+  save.addEventListener('click', async () => {
+    if (saving || !options?.saveFile) return;
+    const text = api.serialize();
+    saving = true;
+    render();
+    try {
+      const result = await options.saveFile(text, save);
+      if (result.saved) api.recordSave(text);
+      loaded.textContent = result.sentence.trim();
+    } catch (err) {
+      loaded.textContent = 'Could not save marks. ' + err.message;
+    } finally {
+      saving = false;
+      render();
+    }
+  });
+  open.addEventListener('click', () => file.click());
+  file.addEventListener('change', async () => {
+    const selected = file.files?.[0];
+    if (!selected) return;
+    file.value = '';
+    try {
+      const result = api.load(await selected.text(), false, true);
+      loaded.textContent = result.message;
+    } catch (err) {
+      loaded.textContent = 'Could not read ' + selected.name + '. ' + err.message;
+    }
+  });
 
   // The tab that opens this pane carries the count.
   const tabId = element.getAttribute && element.getAttribute('aria-labelledby');
@@ -1285,7 +1356,8 @@ export function mountMarksPanel(element, api, options) {
       }, [
         el('span', { class: 'mt-c-id', text: m.id }),
         el('span', { class: 'mt-c-kind', text: kind }),
-        el('span', { class: 'mt-c-frame', text: m.frame === null ? 'all' : String(m.frame) }),
+        el('span', { class: 'mt-c-frame', text: m.frame === null ? 'Show mark' :
+          api.planeMessage(m) || timelineFrameAtSource(api.model, m.frame) < 0 ? 'Frame ' + m.frame + ' unavailable' : 'Go to frame ' + m.frame }),
         el('span', { class: 'mt-c-note', text: [plane, note].filter(Boolean).join(' · ') }),
         // The whole block, for a host's pointing tool that reads element text.
         el('span', { class: 'sr-only', text: '\n' + markBlock(m, api.movieName, api.model.resultId || null) }),
@@ -1295,7 +1367,11 @@ export function mountMarksPanel(element, api, options) {
     }
     empty.hidden = marks.length > 0;
     list.hidden = !marks.length;
-    for (const b of [copyChat, copyIj, copyJson]) b.disabled = !marks.length;
+    copyJson.disabled = !marks.length;
+    save.disabled = saving || (!marks.length && !api.hasUnsavedMarks);
+    backup.textContent = api.hasUnsavedMarks ? 'Unsaved changes' : marks.length ? 'Marks backed up' : '';
+    backup.hidden = !backup.textContent;
+    save.hidden = !options?.saveFile;
     del.disabled = !api.pickedId;
     if (badge) badge.textContent = String(marks.length);
   }
@@ -1307,8 +1383,8 @@ export function mountMarksPanel(element, api, options) {
     el('span', { class: 'mt-c-frame', text: 'Frame' }), el('span', { class: 'mt-c-note', text: 'Note' }),
   ]);
   const panel = el('div', { class: 'mt-marks-panel' }, [
-    el('div', { class: 'mt-marks-actions' }, [pasteBtn, copyJson, del]),
-    pasteBox, loaded, empty, head, list,
+    el('div', { class: 'mt-marks-actions' }, [save, open, file, clipboard, del]),
+    backup, clipboardActions, pasteBox, loaded, empty, head, list,
   ]);
   api.on('change', () => { head.hidden = !api.marks.length; });
   head.hidden = !api.marks.length;

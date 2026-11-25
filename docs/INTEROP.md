@@ -442,7 +442,7 @@ square pixels and tracks made without drift correction.
 ### From the viewer page
 
 The **Fiji** button in the viewer's tool strip holds three items. Each one
-copies text: the page cannot start Fiji or save a file.
+copies text for Fiji or chat.
 
 - **Copy for ImageJ** copies a macro that adds the picked mark, or every mark,
   to the ROI Manager. Open the movie in Fiji, then **Plugins › New › Macro**,
@@ -468,8 +468,8 @@ copies text: the page cannot start Fiji or save a file.
   with the returned marks file as `marks_path`: the tracks viewer opens on the
   frame of the first brought mark that has a rate (otherwise the first), with that mark picked and its card open, and the
   status line names what came in. You can also paste the returned text under
-  **Marks › Paste marks** and press **Load**. The reply names the movie it used
-  because Fiji selections carry no movie identity.
+  **Marks › Clipboard › Paste marks** and press **Load**. The reply names
+  the movie it used because Fiji selections carry no movie identity.
 
 The reply names the Fiji Z plane when the saved selection records it.
 A mark on the tracked plane appears on the image and can give a growth rate

@@ -1794,6 +1794,7 @@ input[type="range"].scrub { flex: 1 1 140px; min-width: 100px; }
   .dstat tr[data-stat="n"] td { white-space: normal; overflow-wrap: anywhere; }
 }
 .st-foot { margin: var(--mt-s2) 0 0; font-size: var(--mt-t-ui); color: var(--mt-ink-2); }
+.st-withheld { margin: 0 0 var(--mt-s2); }
 .sec-events > h2 { display: flex; align-items: center; gap: var(--mt-s2); }
 .evtab { min-width: 260px; }
 .evtab thead th { text-align: right; font-weight: 600; color: var(--mt-ink-2); border-bottom: 1px solid var(--mt-line-control); }
@@ -2744,6 +2745,7 @@ details.sec-verdict .verdict { margin: var(--mt-s2) 0 0; font-size: var(--mt-t-u
 /* The Marks panel. */
 .mt-marks-panel { display: grid; gap: 10px; padding: var(--mt-s3) var(--mt-gutter); }
 .mt-marks-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.mt-marks-actions > .btn { padding-inline: 8px; }
 .mt-paste { display: grid; gap: 6px; }
 .mt-paste[hidden], .mt-marks-panel [hidden] { display: none; }
 .mt-paste-msg, .mt-marks-msg { margin: 0; font-size: var(--mt-t-meta); color: var(--mt-ink-2); }
@@ -2751,7 +2753,7 @@ details.sec-verdict .verdict { margin: var(--mt-s2) 0 0; font-size: var(--mt-t-u
 .mt-marks-empty { margin: 0; font-size: var(--mt-t-ui); color: var(--mt-ink-2); }
 .mt-marks-head, .mt-mark-row {
   display: grid;
-  grid-template-columns: 2.8em 5.6em 3.2em minmax(0, 1fr);
+  grid-template-columns: minmax(2em, .5fr) minmax(3em, .8fr) minmax(6em, 1.25fr) minmax(0, 1.45fr);
   align-items: center;
   column-gap: 8px;
 }
@@ -2777,7 +2779,9 @@ details.sec-verdict .verdict { margin: var(--mt-s2) 0 0; font-size: var(--mt-t-u
 }
 .mt-mark-row:hover { background: var(--mt-surface); }
 .mt-mark-row[aria-pressed="true"] { background: var(--mt-surface-2); font-weight: 600; }
-.mt-c-frame { text-align: right; font-variant-numeric: tabular-nums; }
+.mt-c-frame { text-align: left; font-variant-numeric: tabular-nums; }
+.mt-mark-row .mt-c-frame { text-decoration: underline; text-underline-offset: 2px; }
+.mt-c-id { overflow-wrap: anywhere; }
 .mt-c-note { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--mt-ink-2); }
 .mt-mark-row[aria-pressed="true"] .mt-c-note { color: var(--mt-ink); }
 /* ══════════ end of lane marks ══════════ */

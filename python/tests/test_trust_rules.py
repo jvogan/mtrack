@@ -631,8 +631,7 @@ _LINKING_LINES = {
             fraction_detections_with_same_frame_neighbour_inside_gate=0.1,
             fraction_tracks_suspect_merge=0.3), [_MERGE]),
         "Growth rate withheld: some tracks look like two joined spots, inflating speeds; "
-        "shorten the frame interval: a 20 µm/min comet moves 12.5 px between frames, "
-        "beyond any shorter linking distance.",
+        "narrowing would miss a 20 µm/min comet stepping 12.5 px per frame.",
     ),
     "terminal_observed": (
         lambda: (_link_qc(linking_distance_px=9.0, p95_step_px=7.8,
@@ -714,16 +713,17 @@ def test_the_crowded_terminal_case_tells_the_user_to_shorten_the_frame_interval(
     assert trust.advised_linking_px(_nocodazole_qc(), block) is None
     for quantity in trust.QUANTITIES:
         assert block[quantity]["next_step"] == (
-            "image faster (shorter frame interval): at this interval no shorter "
-            "linking distance helps."
+            "image faster (shorter frame interval): the current detections leave "
+            "no narrower linking distance to recommend."
         )  # words, not the flag name
-    # A merged-track block that reaches the same terminal line gets the same
-    # remedy, not the merge flag's "re-run with a tighter linking distance".
+    # Merge-like geometry without a crowding failure warrants reviewing the
+    # detections before recommending different acquisition settings.
     merged = _nocodazole_qc(fraction_detections_with_same_frame_neighbour_inside_gate=0.1,
                             fraction_tracks_suspect_merge=0.3)
     entry = trust.assess_trust(merged, GROWTH, [_MERGE])["growth_rate"]
-    assert "shorten the frame interval" in entry["line"]
-    assert entry["next_step"].startswith("image faster (shorter frame interval):"), entry["next_step"]
+    assert "narrowing would miss" in entry["line"]
+    assert entry["next_step"].startswith("review the spots and tracks in the overlay; compare detection thresholds")
+    assert "if real motion is too large between frames" in entry["next_step"]
     crowded = _gate_qc(fraction_detections_with_same_frame_neighbour_inside_gate=0.4,
                        thresholds={"max_in_gate_competitor_fraction": 0.293})
     assert trust.assess_trust(crowded, GROWTH, [])["growth_rate"]["next_step"] == (

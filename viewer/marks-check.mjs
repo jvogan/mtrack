@@ -754,7 +754,7 @@ await page.keyboard.press('Escape');
 const plainMovie = doc.movie.name.replace(/(\.ome)?\.[^.]+$/i, '');
 for (const [label, re] of [
   ['Copy request: open in Fiji', /^Open .+ in Fiji with its tracks and my (mark m\d+|mark|\d+ marks)\.\n\n```text\nFor the assistant\n.*mt_export with to "imagej".*\n\nmtrack mark .*\n```$/s],
-  ['Copy request: bring from Fiji', /^Bring the selections I saved in Fiji's ROI Manager back into the viewer for [^\n]+\.\n\n```text\nFor the assistant\nMovie [^\n]+\.\nI will attach the RoiSet\.zip or \.roi file I saved from the ROI Manager\.\nBring back the selections I drew\. mtrack skips its exported tracks, comets, analysis regions and kymograph lines\.\nCall mt_marks with roi_file set to the attached file's path\.\n(?:Pass these file paths with the call\. [^\n]+|Use the tracking result path or original movie path from this chat\.)\nOpen the Marks file it returns with mt_export_viewer using marks_path\.\n(?:Pass [^\n]+ as result_path to mt_export_viewer\.\n)?Also return the mark text for Marks > Paste marks\.\n```$/],
+  ['Copy request: bring from Fiji', /^Bring the selections I saved in Fiji's ROI Manager back into the viewer for [^\n]+\.\n\n```text\nFor the assistant\nMovie [^\n]+\.\nI will attach the RoiSet\.zip or \.roi file I saved from the ROI Manager\.\nBring back the selections I drew\. mtrack skips its exported tracks, comets, analysis regions and kymograph lines\.\nCall mt_marks with roi_file set to the attached file's path\.\n(?:Pass these file paths with the call\. [^\n]+|Use the tracking result path or original movie path from this chat\.)\nOpen the Marks file it returns with mt_export_viewer using marks_path\.\n(?:Pass [^\n]+ as result_path to mt_export_viewer\.\n)?Also return the mark text for Marks > Clipboard > Paste marks\.\n```$/],
 ]) {
   await page.evaluate(() => { window.__copied.length = 0; });
   await fijiItem(`:has-text("${label}")`);
@@ -1036,6 +1036,65 @@ check(/^m\d+ deleted\./.test(shortReply), '604 × 429: Delete shows its reply ov
 }
 
 {
+  const savedArea = {
+    schema: 'mtrack.marks.v1',
+    movie: { name: bundle.result.source.filename },
+    marks: [{ id: 'm1', kind: 'area', shape: 'rectangle', frame: 2,
+      points_yx: [[1, 1], [1, 8], [8, 8], [8, 1]], note: 'growth rate here' }],
+  };
+  const markedBundle = { ...bundle, marks: savedArea };
+  await page.setViewportSize({ width: 660, height: 725 });
+  await page.evaluate((b) => window.mtrackViewer.update(b, null, { discardUnsavedCuration: true }), markedBundle);
+  await openMarks();
+  check(await page.getByRole('button', { name: /Go to frame 2/ }).count() === 1,
+    'the mark row names its frame action');
+  check(await page.getByText('Marks backed up', { exact: true }).count() === 1,
+    'a mark embedded in a saved viewer starts backed up');
+
+  await page.getByRole('button', { name: 'Ask in chat about growth', exact: true }).click();
+  const clipboard = await page.evaluate(() => window.__copied.at(-1));
+  check(clipboard.includes('Check the growth rate inside my area m1') &&
+    clipboard.includes('run the regional call') && clipboard.includes('marks_path') &&
+    clipboard.includes('note: growth rate here'),
+  'an area’s growth request carries its mark and asks to reopen it in the rerun', clipboard);
+
+  await page.locator('.mt-marks-actions').getByRole('button', { name: 'Delete', exact: true }).click();
+  check(await page.getByText('Unsaved changes', { exact: true }).count() === 1,
+    'deleting the last saved mark leaves an unsaved change');
+  const afterRefresh = await page.evaluate((b) => {
+    const runtime = window.mtrackViewer;
+    runtime.update(b);
+    const unload = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(unload);
+    return { remaining: JSON.parse(runtime.serializeMarks()).marks.length, warns: unload.defaultPrevented };
+  }, markedBundle);
+  check(afterRefresh.remaining === 0 && afterRefresh.warns,
+    'a same-result refresh preserves the deletion even when the bundle embeds the original mark', afterRefresh);
+  await openMarks();
+  await page.evaluate(() => {
+    window.addEventListener('mtrack:save', event => {
+      event.detail.claim();
+      event.detail.respond({ ok: true, path: 'empty.marks.json' });
+    }, { once: true });
+  });
+  await page.getByRole('button', { name: 'Save marks…', exact: true }).click();
+  await page.getByText('Saved to empty.marks.json.', { exact: true }).first().waitFor();
+  const afterEmptySave = await page.evaluate((b) => {
+    const runtime = window.mtrackViewer;
+    runtime.update(b);
+    const unload = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(unload);
+    return { remaining: JSON.parse(runtime.serializeMarks()).marks.length, warns: unload.defaultPrevented };
+  }, markedBundle);
+  check(afterEmptySave.remaining === 0 && !afterEmptySave.warns,
+    'a same-result refresh keeps a saved empty marks file empty and clean', afterEmptySave);
+  await page.evaluate((b) => {
+    window.mtrackViewer.destroy({ discardUnsavedCuration: true });
+    window.mtrackViewer.mount(document.getElementById('mtrack-root'), b);
+  }, bundle);
+}
+
+{
   const y = Math.floor(SRC_H / 2);
   const x = Math.floor(SRC_W / 2);
   const track = (id, frame, offset) => ({
@@ -1170,6 +1229,16 @@ check(/^m\d+ deleted\./.test(shortReply), '604 × 429: Delete shows its reply ov
   'a same-name marks file with a different movie checksum leaves the current marks untouched', refused);
 
   await openMarks();
+  const clipboardButton = page.getByRole('button', { name: 'Clipboard', exact: true });
+  check(await clipboardButton.getAttribute('aria-expanded') === 'false',
+    'clipboard alternatives start collapsed in the Marks tab');
+  const previousViewport = page.viewportSize();
+  await page.setViewportSize({ ...previousViewport, width: 420 });
+  const marksActionRows = await page.locator('.mt-marks-actions:visible > button').evaluateAll((buttons) =>
+    new Set(buttons.map((button) => button.getBoundingClientRect().top)).size);
+  check(marksActionRows === 1, 'the primary Marks actions fit on one row at 420 px', marksActionRows);
+  await page.setViewportSize(previousViewport);
+  await clipboardButton.click();
   await page.getByRole('button', { name: 'Copy marks file' }).click();
   const copied = await page.evaluate(() => window.__copied.at(-1));
   check(JSON.parse(copied).movie.sha256 === checksum, 'Copy JSON retains the source movie checksum');

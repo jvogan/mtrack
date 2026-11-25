@@ -193,7 +193,7 @@ test('R1 stores, displays, copies and seeks a mark in source frames', (t) => {
   assert.equal(layer.screenBox(mark.id), null);
   const panel = mountMarksPanel(new Element(), marks);
   const row = panel.find((el) => el.getAttribute('data-mt-mark-row') === mark.id);
-  assert.equal(row.find((el) => el.className === 'mt-c-frame').textContent, '4');
+  assert.equal(row.find((el) => el.className === 'mt-c-frame').textContent, 'Go to frame 4');
   row.listeners.click();
   assert.deepEqual(seeks, [1]);
   assert.equal(layer.visible(mark), true);
@@ -227,6 +227,38 @@ test('R1 uses the saved slice when a legacy result has no source frame map', (t)
   assert.equal(mark.frame, 4);
   assert.equal(mark.time_s, 4);
   assert.equal(layer.visible(mark), true);
+});
+
+test('marks files round-trip and concurrent edits stay unsaved', async (t) => {
+  const { marks } = page(t);
+  const point = { id: 'm1', kind: 'point', frame: 1, points_yx: [[3, 4]], note: 'original' };
+  marks.load(sidecar([point], currentId));
+  let sent;
+  let finish;
+  const panel = mountMarksPanel(new Element(), marks, { saveFile(text) {
+    sent = text;
+    return new Promise(resolve => { finish = resolve; });
+  } });
+  const button = panel.find(el => el.textContent === 'Save marks…');
+  const pending = button.listeners.click();
+  marks.load(sidecar([{ ...point, note: 'edited while saving' }], currentId));
+  finish({ saved: true, sentence: 'Downloaded marks.json.' });
+  await pending;
+  assert.equal(marks.hasUnsavedMarks, true);
+  assert.equal(marks.undo(), true);
+  assert.equal(marks.hasUnsavedMarks, false);
+
+  const fresh = page(t).marks;
+  const newPanel = mountMarksPanel(new Element(), fresh);
+  const file = newPanel.find(el => el.getAttribute('aria-label') === 'Open marks file');
+  file.files = [{ name: 'marks.json', text: async () => sent }];
+  await file.listeners.change();
+  assert.equal(fresh.serialize(), sent);
+  assert.equal(fresh.hasUnsavedMarks, false);
+  fresh.load(sidecar([{ ...point, note: 'my unsaved note' }], currentId));
+  await file.listeners.change();
+  assert.deepEqual(fresh.marks.map(m => m.note), ['my unsaved note', 'original']);
+  assert.equal(fresh.hasUnsavedMarks, true);
 });
 
 test('drawn and pasted marks use the recorded time of the original movie frame', (t) => {

@@ -454,7 +454,7 @@ reply that apply to any per-cell number.
   selection keeps a short plain Fiji name (a letter, then up to 15 letters,
   digits, `_` or `-`); others become `fiji1`, `fiji2` with the note
   `Fiji: <name>`. A Fiji file does not record its movie, so the reply names the
-  movie it used. It gives a mark block for Marks › Paste marks and an
+  movie it used. It gives a mark block for Marks › Clipboard › Paste marks and an
   `mt_export_viewer` call with `marks_path`, which opens the tracks viewer with
   those marks.
 - "Track with Trackastra": Trackastra links masks. Run it in its own

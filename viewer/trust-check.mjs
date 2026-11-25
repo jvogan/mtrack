@@ -73,7 +73,7 @@ import { loadPlaywright, noBrowser } from './lib/browser.mjs';
 import * as P from './lib/panel-drive-b.mjs';
 import { DETECTION_COLOR } from './src/colors.js';
 import { fmtSig } from './src/util.js';
-import { pathSpeedSummaryShown } from './src/result.js';
+import { lineAfterStatus, pathSpeedSummaryShown } from './src/result.js';
 
 const argv = process.argv.slice(2);
 const allowSkip = argv.includes('--allow-skip');
@@ -460,6 +460,11 @@ for (const { kind, path } of pages) {
     }
     // The accessible name carries every visible word, in order.
     const aria = chip.aria.toLowerCase();
+    if (kind === 'withheld') {
+      const roomForLabel = chip.innerWidth >= 580 && chip.innerHeight >= 560;
+      check(!!chip.label?.shown === roomForLabel && aria.startsWith('growth rate withheld for this run'),
+        at + ': the withheld chip does not preserve the compact header and its full accessible name', chip);
+    }
     const words = [chip.label && chip.label.shown ? chip.label.text : '', chip.num && chip.num.shown ? chip.num.text : '',
       chip.unit && chip.unit.shown ? chip.unit.text : '', chip.pill ? chip.pill.text : ''].filter(Boolean);
     let from = 0;
@@ -674,8 +679,15 @@ for (const { kind, path } of pages) {
     // The reason is clamped to two lines, so the block may take four.
     check(seen.blockLines <= 4, label + ': the withheld block is more than four lines at 1280x720', seen.blockLines);
     const after = trust.growth_rate.line.slice(trust.growth_rate.line.indexOf(': ') + 2);
-    check(seen.block.toLowerCase().includes(after.toLowerCase().slice(0, 60)),
+    const lead = kind === 'withheld' ? after.split('; ', 1)[0] : after;
+    check(seen.block.toLowerCase().includes(lead.toLowerCase().slice(0, 60)),
       label + ': the trust line is not in the block', seen.block);
+    if (kind === 'withheld') {
+      check(seen.block.includes('for this run'), label + ': the withheld status has no run scope');
+      const link = page.locator('.result-block').getByRole('button', { name: 'Why? Growth rate QC details', exact: true });
+      check(await link.count() === 1 && await link.innerText() === 'Why?',
+        label + ': the result has no compact link to the growth checks');
+    }
   }
 
   // The Results tab: the statistics and flags (a section), the verdict behind
@@ -735,6 +747,29 @@ for (const { kind, path } of pages) {
     };
   });
   check(summary.hasTable, label + ': the Stats tab has no descriptive-statistics table');
+  if (kind === 'withheld') {
+    const explanation = page.locator('.sec-desc .st-withheld');
+    const metrics = speedHidden ? 'Growth rate and summary path speed' : 'Growth rate';
+    check((await explanation.innerText()).includes(metrics + ' ' + (speedHidden ? 'are' : 'is') + ' withheld for this run.'),
+      label + ': the Statistics explanation does not say which summaries are withheld');
+    await explanation.getByRole('button', { name: 'Growth rate QC details' }).press('Enter');
+    await page.waitForFunction(() => document.activeElement.matches('[data-growth-blocking-check], .sec-flags'));
+    const focused = await page.evaluate(() => ({
+      code: document.activeElement.dataset.growthBlockingCheck,
+      detail: document.activeElement.querySelector('details')?.open,
+      assessment: document.activeElement.querySelector('.msg')?.textContent,
+      evidence: document.activeElement.querySelector('details summary')?.textContent,
+    }));
+    const first = trust.growth_rate.blocking[0];
+    if (first.source !== 'flag' || qc.flags?.some((flag) => flag.code === first.code)) {
+      check(focused.code === first.code && focused.detail !== false,
+        label + ': the first growth blocking check is not focused and expanded', focused);
+    }
+    if (first.code === 'linking_too_permissive' && qc.flags?.some((flag) => flag.code === first.code)) {
+      check(focused.assessment === lineAfterStatus(trust.growth_rate.line) && focused.evidence === 'Evidence',
+        label + ': the linking check does not show the run-specific assessment above its evidence', focused);
+    }
+  }
   check(summary.cols[0] && summary.cols[0].name === 'Growth rate', label + ': Growth rate is not the first column', summary.cols);
   check(!summary.glosses, label + ': a gloss sentence is back on the Stats tab', summary.glosses);
   check(!summary.untitled.length, label + ': a table label has no tooltip', summary.untitled);
@@ -1127,7 +1162,9 @@ for (const { kind, path } of pages) {
         check(/µm\/min/.test(afterBlock) && afterBlock.includes(wantPill),
           label + ': after a Reject the block lost its number or its trust word', afterBlock);
       } else {
-        check(!/\d\s*µm\/min/.test(afterBlock), label + ': after a Reject the block prints a number beside a "' + wantPill + '" growth rate', afterBlock);
+        // A diagnostic may cite a reference speed without reporting the run's median.
+        check(await page.locator('.result-block .rb-num').count() === 0,
+          label + ': after a Reject the block prints a number beside a "' + wantPill + '" growth rate', afterBlock);
         if (kind === 'withheld' || kind === 'notmeasured') {
           check(new RegExp('^' + WORDS[status] + '$', 'm').test(afterBlock), label + ': after a Reject the block headline is not the status word', afterBlock);
         }

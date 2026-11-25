@@ -185,6 +185,17 @@ function dotLine(cls, parts) {
   return line;
 }
 
+export function growthChecksButton(hooks, short = false) {
+  if (!hooks || typeof hooks.showGrowthChecks !== 'function') return null;
+  const button = el('button', {
+    class: 'rb-link growth-checks-link', type: 'button',
+    text: short ? 'Why?' : 'Growth rate QC details',
+    'aria-label': short ? 'Why? Growth rate QC details' : null,
+  });
+  button.addEventListener('click', hooks.showGrowthChecks);
+  return button;
+}
+
 /**
  * The result block, at most three lines:
  *
@@ -254,6 +265,11 @@ export function renderResultBlock(root, model, hooks) {
       text: pending ? PENDING_WORD : TRUST_WORDS[growth.status],
     }));
   }
+  if (growth.status === 'withheld') {
+    head.appendChild(el('span', { class: 'rb-line', text: 'for this run' }));
+    const checks = growthChecksButton(hooks, true);
+    if (checks) head.appendChild(checks);
+  }
   // On the headline, outside the fold: Curate folds the block, and the
   // headline alone would not say which tracks it describes.
   if (scope === 'curated') {
@@ -306,14 +322,18 @@ export function renderResultBlock(root, model, hooks) {
       bodyBox.appendChild(el('p', { class: 'rb-line rb-ask' }, [ask]));
     }
   } else {
-    const why = el('p', { class: 'rb-line rb-why rb-clamp', text: lineAfterStatus(growth.line) });
+    const details = lineAfterStatus(growth.line);
+    const firstClause = growth.status === 'withheld' ? details.split('; ', 1)[0] : details;
+    const brief = firstClause === details ? details : firstClause + '.';
+    const why = el('p', { class: 'rb-line rb-why rb-clamp', text: brief });
     bodyBox.appendChild(why);
     const others = growth.blocking.length > 1 ? reasonList(growth.blocking.slice(1)) : null;
-    if (others || why.textContent.length > 90) {
+    if (others || details !== brief || details.length > 90) {
       const more = el('button', { class: 'rb-link rb-more-btn', type: 'button', text: 'more', 'aria-expanded': 'false' });
       if (others) { others.hidden = true; }
       more.addEventListener('click', () => {
         const open = why.classList.toggle('open');
+        why.textContent = open ? details : brief;
         if (others) others.hidden = !open;
         more.textContent = open ? 'less' : 'more';
         more.setAttribute('aria-expanded', open ? 'true' : 'false');

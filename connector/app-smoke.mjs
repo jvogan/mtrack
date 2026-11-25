@@ -198,7 +198,8 @@ window.addEventListener('message', (event) => {
           schema: 'mtrack.mcp.save.v1',
           bundleId: saveArgs.bundle_id,
           kind: saveArgs.kind,
-          path: saveArgs.kind === 'tracks_csv' ? '/fake/host/run_tracks.csv' : '/fake/host/run_curation.json',
+          path: saveArgs.kind === 'tracks_csv' ? '/fake/host/run_tracks.csv'
+            : saveArgs.kind === 'marks' ? '/fake/host/run.marks.json' : '/fake/host/run_curation.json',
           bytes: (saveArgs.text || '').length,
           replaced: false,
         },
@@ -952,11 +953,17 @@ try {
   check('an unsaved mark alone keeps the visible result during a movie-only open',
     marksOnly.dirtyCuration === false && marksOnly.marks === 1 &&
     afterMarksBlockedOpen.state === 'ready' && afterMarksBlockedOpen.identity === ready.identity &&
-    afterMarksBlockedOpen.message.includes('unsaved edits') && afterMarksBlockedOpen.hostStatus.includes('Copy your marks'),
+    afterMarksBlockedOpen.message.includes('unsaved edits') && afterMarksBlockedOpen.hostStatus.includes('Save your marks'),
     JSON.stringify({ marksOnly, afterMarksBlockedOpen }));
   await appFrame.locator('#tab-marks').click(actionTimeout);
-  await appFrame.locator('[data-mt-mark-row="m1"]').click(actionTimeout);
-  await appFrame.locator('#mtrack-root .stage').press('Delete', actionTimeout);
+  await appFrame.getByRole('button', { name: 'Save marks…', exact: true }).click(actionTimeout);
+  await appFrame.getByText('Saved to /fake/host/run.marks.json.', { exact: true }).waitFor(actionTimeout);
+  const markSave = await page.evaluate(() => window.__saveCalls.at(-1));
+  check('the Marks tab saves the current sidecar through the host',
+    markSave.kind === 'marks' && markSave.bundle_id === handleId
+      && JSON.parse(markSave.text).marks[0]?.id === 'm1'
+      && await appFrame.getByText('Marks backed up', { exact: true }).isVisible(),
+    `kind=${markSave.kind}, bundle=${markSave.bundle_id}`);
 
   // Opening a movie is an explicit context switch. It has no result bundle yet,
   // so the old result must disappear rather than remain behind a status line

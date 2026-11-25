@@ -291,7 +291,7 @@ const importOwnership = await page.evaluate(async (bundle) => {
       this.onabort?.();
     }
   };
-  const input = document.querySelector('input[type="file"]');
+  const input = document.querySelector('.file-log input[type="file"]');
   const choose = (name, text) => {
     const transfer = new DataTransfer();
     transfer.items.add(new File([text], name, { type: 'application/json' }));

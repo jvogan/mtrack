@@ -311,7 +311,7 @@ type SaveRequest = {
 };
 
 const SAVE_KINDS = new Set([
-  'curation', 'groundtruth', 'tracks_table_csv', 'tracks_csv', 'points_csv',
+  'curation', 'groundtruth', 'marks', 'tracks_table_csv', 'tracks_csv', 'points_csv',
   'segments_csv', 'summary_csv',
 ]);
 const SAVE_SCOPES = new Set(['all', 'non_rejected', 'marked']);

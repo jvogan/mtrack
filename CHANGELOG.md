@@ -19,7 +19,9 @@ The first public release. mtrack:
 - Opens an offline viewer for each result: play the movie, check a track, and
   join, split or reject tracks; the numbers and the methods paragraph follow
   your edits. **Copy for chat** sends a point, box or line you mark to your
-  assistant, and `mt_look` shows close-ups of a spot or a track.
+  assistant, and `mt_look` shows close-ups of a spot or a track. Save marks
+  to reopen them on the same movie. In Results, **Why?** opens the QC
+  evidence when a run withholds its growth rate.
 - Puts many movies on one gallery page, with every track coloured on one
   growth-speed scale.
 - Writes a folder that opens in ImageJ or Fiji with the movie, the tracks and a

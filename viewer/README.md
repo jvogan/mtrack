@@ -45,16 +45,28 @@ A refresh carrying the same `result_id` replays dirty curation into the new
 instance. Replacing it with a different result requires confirmation at top
 level; an embedded host keeps the current result mounted, receives the
 `mtrack:unsaved-curation` event, and can retry with
-`{discardUnsavedCuration: true}` only after its own confirmation. Marks are
-unsaved work too: a refresh of the same movie (file name, size and frame
-count) keeps them, and replacing the movie follows the same confirmation
-before it removes them. Standalone navigation uses `beforeunload`. Each mount registers a document-level
+`{discardUnsavedCuration: true}` only after its own confirmation. A refresh
+of the same movie keeps the active set of marks, including unsaved deletions.
+Replacing the movie asks before discarding unsaved mark changes. Standalone
+navigation uses `beforeunload`. Each mount registers a document-level
 `keydown` handler, two `ResizeObserver`s and decoded `ImageBitmap`s. The bridge
 calls `update()` once per tool result. `viewer/seam.mjs` checks that four
 alternating updates leave one live handler and that `destroy()` leaves none.
 
 Self-boot only fires when `#mtrack-bundle` exists, so the App page does not trip
 it, and a page with no bundle shows the quiet idle panel rather than an error.
+
+## Return to a mark
+
+Open **Marks** and choose the row for your mark. **Go to frame** seeks to the
+source frame and selects the mark. **All frames** on a line or area keeps the
+shape visible as you scrub.
+
+Use **Save marks…** to keep a JSON file and **Open marks…** to add its marks
+back to the movie. If the viewer cannot confirm delivery, copy the text it
+shows, save it as JSON, and use **Open marks…** or **Clipboard → Paste marks**
+later. The Marks tab reports whether the active set is backed up. **Ask in chat** on
+an area copies a chat request to measure it and reopen the same area on a rerun.
 
 ## Build
 
