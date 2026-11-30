@@ -6,6 +6,8 @@ All notable changes are recorded here. The project follows semantic versioning.
 
 The first public release. mtrack:
 
+- Saves marks for named and unnamed results, and opens new saved marks in the
+  live viewer with protection for unsaved edits and concurrent saves.
 - Measures microtubule growth and dynamics in time-lapse movies. It detects
   comets frame by frame, links them into tracks, splits each track into growth
   segments, the stretches where the comet moves steadily forward, and reports

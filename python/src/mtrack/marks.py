@@ -245,14 +245,21 @@ def load_for_movie(
     """Read marks and check the movie and optional result they identify."""
     document = load(path)
     movie = document["movie"]
+    result_digest = document.get("result_id", "").removeprefix("sha256:")
     if "sha256" in movie:
         if movie["sha256"] != (sha256 or "").removeprefix("sha256:"):
             raise ValueError(f"{label} belongs to a different movie (SHA-256 mismatch)")
     elif name and movie["name"] != name:
-        raise ValueError(f"{label} names a different movie")
+        # A viewer normalizes its clipboard caption in both text and saved
+        # sidecars. Without a movie checksum, only the exact result can prove
+        # that this normalized name refers to the expected source.
+        same_result = len(result_digest) == 64 and any(
+            (result_id or "").removeprefix("sha256:") == result_digest for result_id in result_ids
+        )
+        if not same_result or movie["name"] != _clipboard_name(name):
+            raise ValueError(f"{label} names a different movie")
     if "result_id" in document:
-        digest = document["result_id"].removeprefix("sha256:")
-        if not any((result_id or "").removeprefix("sha256:").startswith(digest)
+        if not any((result_id or "").removeprefix("sha256:").startswith(result_digest)
                    for result_id in result_ids):
             if rebind_to is None or "sha256" not in movie:
                 raise ValueError(f"{label} belongs to another tracking result")

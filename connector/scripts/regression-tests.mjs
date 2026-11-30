@@ -5987,7 +5987,7 @@ cp '${sourceResult}' "$output"
  * server-derived name, every row must carry it, and no scoped save can reach
  * the all-tracks file or the legacy unscoped files.
  */
-async function testScopedSaves() {
+async function testScopedSaves(document, python) {
   const directory = join(scratch, 'scoped-saves');
   mkdirSync(directory);
   const source = join(directory, 'run.viewer.json');
@@ -6045,6 +6045,40 @@ async function testScopedSaves() {
     }
     const empty = await save('marks', JSON.stringify({ ...markFile, marks: [] }));
     assert.equal(empty.structuredContent.replaced, true);
+    const unnamed = structuredClone(bundle.result);
+    unnamed.source.filename = null;
+    stampResultIdentity(document, unnamed, 'unnamed-marks');
+    const unnamedPath = join(directory, 'unnamed.result.json');
+    writeFileSync(unnamedPath, JSON.stringify(unnamed));
+    const unnamedView = await client.callTool({ name: 'mt_view', arguments: { result_path: unnamedPath } });
+    assert.notEqual(unnamedView.isError, true, JSON.stringify(unnamedView.content));
+    const unnamedMarks = await client.callTool({
+      name: 'mt_save_curation',
+      arguments: {
+        bundle_id: unnamedView.structuredContent.bundle.id,
+        kind: 'marks',
+        text: JSON.stringify({ ...markFile, movie: { name: 'tracking result' }, result_id: unnamed.result_id }),
+      },
+    });
+    assert.notEqual(unnamedMarks.isError, true, JSON.stringify(unnamedMarks.content));
+    assert.equal(unnamedMarks.structuredContent.kind, 'marks');
+    const renamed = structuredClone(bundle.result);
+    renamed.source.filename = 'cell  A.npy';
+    stampResultIdentity(document, renamed, 'normalized-marks');
+    const renamedPath = join(directory, 'renamed.result.json');
+    const normalizedMarksPath = join(directory, 'normalized.marks.json');
+    writeFileSync(renamedPath, JSON.stringify(renamed));
+    writeFileSync(normalizedMarksPath, JSON.stringify({ ...markFile, movie: { name: 'cell A.npy' }, result_id: renamed.result_id }));
+    for (const [path, result_path] of [[unnamedMarks.structuredContent.path, unnamedPath], [normalizedMarksPath, renamedPath]]) {
+      const read = await client.callTool({ name: 'mt_marks', arguments: { path, result_path } });
+      assert.notEqual(read.isError, true, JSON.stringify(read.content));
+      assert.equal(read.structuredContent.document.marks[0].id, 'm1');
+    }
+    const wrongCaption = await client.callTool({
+      name: 'mt_marks', arguments: { path: unnamedMarks.structuredContent.path, result_path: renamedPath },
+    });
+    assert.equal(wrongCaption.isError, true);
+    assert.match(wrongCaption.content[0].text, /identify different movies/u);
     const written = {};
     for (const [kind, scope, text, leaf] of [
       ['tracks_csv', 'all', tracks('all'), 'run.viewer.tracks.all.csv'],
@@ -6136,7 +6170,65 @@ async function testScopedSaves() {
     assert.equal(readFileSync(written['tracks_csv:all'], 'utf8'), tracks('all'),
       'a refused save changed the all-tracks file');
   });
+  const realPython = (await python.resolveInterpreterForRequest(process.env, repositoryRoot)).path;
+  const slowPython = join(directory, 'slow-mark-validator');
+  const waiting = join(directory, 'validating');
+  const release = join(directory, 'release');
+  const validationLog = join(directory, 'validation.log');
+  writeExecutable(slowPython, [
+    `#!${process.execPath}`,
+    'const { existsSync, readFileSync, writeFileSync } = require("node:fs");',
+    'const { spawnSync } = require("node:child_process");',
+    'const args = process.argv.slice(2);',
+    'async function main() {',
+    '  const chunks = [];',
+    '  if (args.some(arg => arg.includes("load_viewer_marks"))) {',
+    '    for await (const chunk of process.stdin) chunks.push(chunk);',
+    '    if (readFileSync(args.at(-1), "utf8").includes("first edit")) {',
+    `      writeFileSync(${JSON.stringify(waiting)}, "");`,
+    `      while (!existsSync(${JSON.stringify(release)})) await new Promise(resolve => setTimeout(resolve, 20));`,
+    '    }',
+    '  }',
+    `  const child = spawnSync(${JSON.stringify(realPython)}, args, { input: Buffer.concat(chunks) });`,
+    `  if (child.status !== 0) writeFileSync(${JSON.stringify(validationLog)}, child.stderr || String(child.error));`,
+    '  if (child.stdout) process.stdout.write(child.stdout);',
+    '  if (child.stderr) process.stderr.write(child.stderr);',
+    '  process.exitCode = child.status ?? 1;',
+    '}',
+    'void main();',
+  ].join('\n'));
+  await withClient({ MTRACK_PYTHON: slowPython }, async client => {
+    const viewed = await client.callTool({ name: 'mt_view', arguments: { result_path: source } });
+    assert.notEqual(viewed.isError, true, JSON.stringify(viewed.content));
+    const save = note => client.callTool({
+      name: 'mt_save_curation',
+      arguments: {
+        bundle_id: viewed.structuredContent.bundle.id, kind: 'marks',
+        text: JSON.stringify({ schema: 'mtrack.marks.v1', movie: { name: bundle.result.source.filename },
+          result_id: bundle.result.result_id, marks: [{ id: 'm1', kind: 'point', frame: 0, points_yx: [[1, 1]], note }] }),
+      },
+    });
+    const first = save('first edit');
+    let saved;
+    try {
+      for (let n = 0; n < 500 && !existsSync(waiting); n++) {
+        await new Promise(resolve => setTimeout(resolve, 20));
+      }
+      assert.equal(existsSync(waiting), true, 'the first marks save never entered Python validation');
+      const overlapping = await save('second edit');
+      assert.equal(overlapping.isError, true, JSON.stringify(overlapping.content));
+      assert.match(overlapping.content[0].text, /busy: another mt_save_curation call/u);
+    } finally {
+      writeFileSync(release, '');
+      saved = await first;
+    }
+    assert.notEqual(saved.isError, true, existsSync(validationLog) ? readFileSync(validationLog, 'utf8') : JSON.stringify(saved.content));
+    const retried = await save('second edit');
+    assert.notEqual(retried.isError, true, JSON.stringify(retried.content));
+    assert.equal(JSON.parse(readFileSync(retried.structuredContent.path, 'utf8')).marks[0].note, 'second edit');
+  });
   pass('scoped viewer saves name their scope, bind every row to it, and never reach the all-tracks or legacy files');
+  pass('marks saves hold their destination throughout asynchronous validation');
 }
 
 function kymographFixture(moviePath) {
@@ -11067,7 +11159,7 @@ try {
     ['testConfiguration', () => testConfiguration()],
     ['testChunkCrossLimit', () => testChunkCrossLimit()],
     ['testPairingAndSave', () => testPairingAndSave(modules.document)],
-    ['testScopedSaves', () => testScopedSaves()],
+    ['testScopedSaves', () => testScopedSaves(modules.document, modules.python)],
     ['testKymographArtifactAcceptance', () => testKymographArtifactAcceptance(modules.artifact, modules.kymographDocument)],
     ['testKymographConnectorContracts', () => testKymographConnectorContracts(modules.python, modules.kymographDocument)],
     ['testRegionsTool', () => testRegionsTool(modules.python, modules.regionsDocument, modules.regionsReply)],

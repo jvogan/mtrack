@@ -22,7 +22,7 @@ import { resetCurationTheme } from './overlay.js';
 // this is a convention with a guard behind it, not a convention on trust.
 import { createCuration, groundTruthDoc, operationTrackId, STATUS_REJECTED, STATUS_VERIFIED } from './curate.js';
 import { createMarks, mountTools, bindCopyButton, fillFijiMenu, mountMarksPanel } from './tools.js';
-import { sourceMovieChecksum } from './marks.js';
+import { sourceMovieChecksum, validateMarks } from './marks.js';
 import { EXPORT_SCOPES, EXPORT_COLUMNS, scopeInfo, scopedTracks, segmentsUnavailableReason, blankedColumns, scopedTracksCsv, scopedPointsCsv, scopedSegmentsCsv, scopedSummaryCsv, segmentRowCount, summaryRowCount, modelCsvPreamble } from './exports.js';
 
 const MAX_CURATION_LOG_FILE_BYTES = 16 * 1024 * 1024;
@@ -2542,7 +2542,7 @@ export function mount(bundle, host, title, options, model = viewerModel(bundle, 
    * popover, the marks list in the drawer's Marks tab, the tool's hint and
    * the replies in the status line. Esc closes an open popover first. */
   drawing = createMarks({
-    model, stage, stageEl, movieName: model.source.filename || headingText,
+    model, stage, stageEl, movieName: model.source.filename,
     markContext: bundle.mark_context,
     seek: (f) => { player.pause(); player.seek(f); }, togglePlay: () => player.toggle(),
     curationUndoDepth: () => curation.undoDepth, shownWidth, closeHelp,
@@ -2550,9 +2550,11 @@ export function mount(bundle, host, title, options, model = viewerModel(bundle, 
   mountTools(toolMount, drawing, { undo: false });
   bindCopyButton(copyChatBtn, drawing);
   fillFijiMenu(fijiPop, drawing, () => closePop());
+  let readingMarksFile = false;
   mountMarksPanel(panes.get('marks'), drawing, {
     tab: tabButtons.get('marks'),
     saveFile: (text, button) => deliverText(text, baseName() + '.marks.json', 'application/json', button, 'marks'),
+    onFileRead: (pending) => { readingMarksFile = pending; },
   });
   drawing.registerMenu({
     close() { const had = !!openPop; closePop(); return had; },
@@ -3452,17 +3454,24 @@ export function mount(bundle, host, title, options, model = viewerModel(bundle, 
 
   onFrame(player.frame);
 
+  let marksLoadError = null;
   if (bundle.marks !== undefined) {
     const loaded = drawing.load(JSON.stringify(bundle.marks), true);
-    if (!loaded.ok) announce(loaded.message);
-    else if (drawing.marks.length) {
+    if (!loaded.ok) {
+      marksLoadError = loaded.message;
+      announce(loaded.message);
+    } else {
       drawing.recordSave(drawing.serialize());
       const mark = drawing.openingMark();
-      drawing.show(mark.id);
-      const absent = mark.frame !== null && timelineFrameAtSource(model, mark.frame) < 0;
-      const plane = drawing.planeMessage(mark);
-      announce('Imported ' + drawing.marks.map((mark) => mark.id).join(', ') +
-        (plane ? ' · ' + plane : absent ? ' · frame ' + mark.frame + ' is outside this view' : ''));
+      if (mark) {
+        drawing.show(mark.id);
+        const absent = mark.frame !== null && timelineFrameAtSource(model, mark.frame) < 0;
+        const plane = drawing.planeMessage(mark);
+        announce('Imported ' + drawing.marks.map((mark) => mark.id).join(', ') +
+          (plane ? ' · ' + plane : absent ? ' · frame ' + mark.frame + ' is outside this view' : ''));
+      } else {
+        announce('Opened an empty marks file.');
+      }
     }
   }
 
@@ -3571,11 +3580,14 @@ export function mount(bundle, host, title, options, model = viewerModel(bundle, 
     markCurationSaved,
     get nMarks() { return drawing.marks.length; },
     get hasUnsavedMarks() { return drawing.hasUnsavedMarks; },
+    get readingMarksFile() { return readingMarksFile; },
     get savedMarksDocument() { return drawing.savedMarksDocument; },
-    sameMovie(next, title) {
-      const name = next.source.filename || (title || 'tracking result').replace(/^mtrack — /u, '');
+    marksLoadError,
+    sameMovie(next) {
+      const name = model.source.filename || '';
       const checksum = sourceMovieChecksum(model.source);
-      return (model.source.filename || headingText) === name && model.width === next.width &&
+      const sameResult = model.resultId && model.resultId === next.resultId;
+      return Boolean(name || checksum || sameResult) && name === (next.source.filename || '') && model.width === next.width &&
         model.height === next.height && model.sourceMovieFrames === next.sourceMovieFrames &&
         (!checksum || checksum === sourceMovieChecksum(next.source));
     },
@@ -3691,6 +3703,8 @@ function bundleResultId(bundle) {
 if (typeof window !== 'undefined') {
   let hostEl = null;
   let instance = null;
+  let mountedMarks = null;
+  let mountRevision = 0;
   let statusEl = null;
   let curationBlockStatus = false;
 
@@ -3703,6 +3717,7 @@ if (typeof window !== 'undefined') {
       // A teardown failure must never block the next mount.
     }
     instance = null;
+    mountedMarks = null;
   }
 
   function resolveHost(rootEl) {
@@ -3852,14 +3867,33 @@ if (typeof window !== 'undefined') {
     mount(rootEl, bundle, title, options) {
       const targetHost = resolveHost(rootEl);
       const previous = instance;
+      if (previous?.readingMarksFile) {
+        reportBlockedReplacement(currentCurationState(), 'Wait for the marks file to finish opening, then try again.');
+        return hostEl || targetHost;
+      }
       const nMarks = previous?.nMarks || 0;
+      let incomingMarks = null;
+      if (bundle?.marks !== undefined) {
+        try {
+          // validateMarks gives equal documents the same key order.
+          incomingMarks = JSON.stringify(validateMarks(bundle.marks));
+        } catch (err) {
+          if (previous) {
+            reportBlockedReplacement(currentCurationState(), String(err.message || err));
+            return hostEl || targetHost;
+          }
+        }
+      }
+      const replaceMarks = incomingMarks !== null && incomingMarks !== mountedMarks;
       let model;
       let carryMarks = null;
-      if (previous && (nMarks || previous.hasUnsavedMarks || previous.savedMarksDocument !== null) && bundle != null) {
+      if (previous && !replaceMarks && bundle != null &&
+          (nMarks || previous.hasUnsavedMarks || previous.savedMarksDocument !== null)) {
         try {
           model = viewerModel(bundle, options);
-          if (previous.sameMovie(model, title) &&
-              (nMarks || previous.hasUnsavedMarks || previous.model.resultId === model.resultId)) {
+          // An empty dirty list is a deletion to save against the old result.
+          if (previous.sameMovie(model) &&
+              (nMarks || previous.model.resultId === model.resultId)) {
             carryMarks = previous.serializeMarks();
           }
         } catch (err) {
@@ -3888,20 +3922,22 @@ if (typeof window !== 'undefined') {
         release();
         showIdle(hostEl);
         reattachStatus(hostEl);
+        mountRevision++;
         return hostEl;
       }
       let next = null;
-      // Keep unsaved review work alive until the replacement accepts it.
-      const unsaved = decision.state.dirty || previous?.hasUnsavedMarks || !!carryMarks;
-      if (!unsaved) release();
+      // Keep the existing review until a replacement marks file has loaded.
+      const keepPrevious = decision.state.dirty || previous?.hasUnsavedMarks || carryMarks !== null || replaceMarks;
+      if (!keepPrevious) release();
       try {
         next = mount(bundle, hostEl, title || null, options, model);
+        if (previous && replaceMarks && next.marksLoadError) throw new ViewerError(next.marksLoadError);
         if (decision.carry) next.restoreCuration(decision.carry);
         if (carryMarks) {
           const sameResult = previous.model.resultId === next.model.resultId;
           const loaded = next.restoreMarks(carryMarks, sameResult ? previous.savedMarksDocument : null);
           if (!loaded.ok) throw new ViewerError(loaded.message);
-        } else if (nMarks) {
+        } else if (nMarks && !replaceMarks) {
           next.announce(nMarks + (nMarks === 1 ? ' mark belonged to the previous movie and was removed.' :
             ' marks belonged to the previous movie and were removed.'));
         }
@@ -3909,7 +3945,7 @@ if (typeof window !== 'undefined') {
         if (next) {
           try { next.destroy(); } catch (destroyError) { /* best-effort cleanup */ }
         }
-        if (unsaved && previous) {
+        if (keepPrevious && previous) {
           clear(hostEl);
           hostEl.appendChild(previous.root);
           instance = previous;
@@ -3923,10 +3959,12 @@ if (typeof window !== 'undefined') {
         }
         throw err;
       }
-      if (unsaved && previous) {
+      if (keepPrevious && previous) {
         try { previous.destroy(); } catch (err) { /* replacement is already live */ }
       }
       instance = next;
+      mountedMarks = next.marksLoadError ? null : incomingMarks ?? (carryMarks ? mountedMarks : null);
+      mountRevision++;
       restoreFocus(next?.root, bookmark);
       reattachStatus(hostEl);
       return hostEl;
@@ -3939,6 +3977,10 @@ if (typeof window !== 'undefined') {
     update(bundle, title, options) {
       return window.mtrackViewer.mount(resolveHost(null), bundle, title, options);
     },
+
+    // The bridge uses this to distinguish a refused update from a new mount
+    // of the same tracking result with a different marks file.
+    get mountRevision() { return mountRevision; },
 
     /** Dirty state and an immutable recovery payload for the bridge. These are
      * intentionally callable before deciding whether to replace the viewer. */

@@ -101,7 +101,7 @@ function copyByCommand(text) {
 export function createMarks(ctx) {
   const { model, stage, stageEl } = ctx;
   const layer = stage.marks;
-  const movieName = movieBaseName(ctx.movieName || (model.source && model.source.filename) || 'movie');
+  const movieName = movieBaseName(ctx.movieName || model.source?.filename) || 'tracking result';
   const movieChecksum = sourceMovieChecksum(model.source);
   const loadParams = model.params?.load;
   const zReduction = model.sourceInterpretation?.zReduction;
@@ -653,7 +653,17 @@ export function createMarks(ctx) {
       const hereId = model.resultId?.replace(/^sha256:/, '');
       const same = importedId && hereId && (importedId.length === 12 ? hereId.startsWith(importedId) : hereId === importedId);
       other = importedId && hereId && !same;
-      const ids = new Set([...original, ...got.marks].map((m) => m.id));
+      const incomingIds = new Set(got.marks.map((m) => m.id));
+      const ids = new Set([...original.map((m) => m.id), ...incomingIds]);
+      const remapped = new Map();
+      const contentKey = (mark) => JSON.stringify(canonical({ ...mark, id: '' }));
+      if (fromFile) {
+        for (const mark of original) {
+          if (incomingIds.has(mark.id)) continue;
+          const key = contentKey(mark);
+          remapped.set(key, (remapped.get(key) || 0) + 1);
+        }
+      }
       for (const m of got.marks) {
         const at = original.findIndex((k) => k.id === m.id);
         const existing = original[at];
@@ -661,13 +671,21 @@ export function createMarks(ctx) {
         const local = derive({ ...m });
         if (!same || !m.track_ids?.length || !onPlane(m)) touch(local);
         markBlock(local, movieName, model.resultId);
+        const content = fromFile ? contentKey(local) : null;
         if (existing && existing.kind === m.kind && existing.frame === m.frame && existing.z_index === m.z_index &&
             JSON.stringify(existing.points_yx) === JSON.stringify(m.points_yx) &&
-            (!fromFile || JSON.stringify(canonical(existing)) === JSON.stringify(canonical(local)))) {
+            (!fromFile || contentKey(existing) === content)) {
           next[at] = canonical(local);
           replaced++;
         } else {
           if (existing) {
+            // A previous open may have assigned this mark a free ID.
+            const imported = remapped.get(content);
+            if (imported) {
+              remapped.set(content, imported - 1);
+              replaced++;
+              continue;
+            }
             number = freeMarkNumber(number, ids);
             local.id = 'm' + number++;
             ids.add(local.id);
@@ -1323,15 +1341,25 @@ export function mountMarksPanel(element, api, options) {
     }
   });
   open.addEventListener('click', () => file.click());
+  let readGeneration = 0;
   file.addEventListener('change', async () => {
     const selected = file.files?.[0];
     if (!selected) return;
     file.value = '';
+    const generation = ++readGeneration;
+    options?.onFileRead?.(true);
+    loaded.textContent = 'Opening marks…';
     try {
-      const result = api.load(await selected.text(), false, true);
+      const text = await selected.text();
+      if (generation !== readGeneration || file.isConnected === false) return;
+      const result = api.load(text, false, true);
       loaded.textContent = result.message;
     } catch (err) {
-      loaded.textContent = 'Could not read ' + selected.name + '. ' + err.message;
+      if (generation === readGeneration) {
+        loaded.textContent = 'Could not read ' + selected.name + '. ' + err.message;
+      }
+    } finally {
+      if (generation === readGeneration) options?.onFileRead?.(false);
     }
   });
 

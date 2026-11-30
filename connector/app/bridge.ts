@@ -27,9 +27,7 @@ import { MTRACK_VERSION } from '../src/version.js';
 type MtrackViewerRuntime = {
   mount(rootEl: HTMLElement, bundle: unknown, title?: string, options?: { identityVerified?: boolean }): void;
   update(bundle: unknown, title?: string, options?: { identityVerified?: boolean }): void;
-  /** The result identity currently mounted, even when an update was refused
-   *  to protect an unsaved curation session. */
-  curationState(): { resultId: string | null };
+  readonly mountRevision: number;
   setStatus?(text: string): void;
   destroy?(): void;
 };
@@ -111,7 +109,7 @@ function waitForRuntime(): Promise<MtrackViewerRuntime> {
         runtime
         && typeof runtime.update === 'function'
         && typeof runtime.mount === 'function'
-        && typeof runtime.curationState === 'function'
+        && typeof runtime.mountRevision === 'number'
       ) {
         resolvePromise(runtime);
         return;
@@ -266,28 +264,6 @@ function isDisplayableResult(value: unknown): value is DisplayableStructuredCont
   return Boolean((value as { bundle?: unknown }).bundle);
 }
 
-function bundleResultId(bundle: unknown): string | null {
-  if (!bundle || typeof bundle !== 'object' || Array.isArray(bundle)) return null;
-  const result = 'result' in bundle && bundle.result && typeof bundle.result === 'object'
-    ? bundle.result
-    : bundle;
-  return 'result_id' in result && typeof result.result_id === 'string' && result.result_id
-    ? result.result_id
-    : null;
-}
-
-/**
- * `mtrackViewer.update()` deliberately returns the host element for backwards
- * compatibility, not an "accepted" bit. A dirty viewer may therefore keep
- * the old instance when the host asks for a replacement. Read the public
- * curation state after the call so the save destination follows what is
- * actually on screen rather than what the host most recently requested.
- */
-function mountedResultId(runtime: MtrackViewerRuntime): string | null {
-  const state = runtime.curationState();
-  return typeof state.resultId === 'string' && state.resultId ? state.resultId : null;
-}
-
 /**
  * The id of the bundle currently on screen, which is the only thing that says
  * where a save belongs.
@@ -385,8 +361,9 @@ export async function applyToolResult(result: CallToolResult): Promise<void> {
       // tracks look as though they belong to the new input.
       // Clearing the id matters: a save must never land beside the previous
       // result once the viewer has stopped showing it.
+      const revision = runtime.mountRevision;
       runtime.update(null);
-      if (mountedResultId(runtime) === null) {
+      if (runtime.mountRevision !== revision) {
         currentBundleId = null;
       } else {
         // A dirty viewer can refuse the idle-state replacement. Keep the old
@@ -408,14 +385,15 @@ export async function applyToolResult(result: CallToolResult): Promise<void> {
     // view-only — it must reach that state as a boolean `false`, not as a
     // truthy string, because the flag is read as a trust decision.
     const identityVerified = verification === 'verified';
+    const revision = runtime.mountRevision;
     runtime.update(bundle, undefined, { identityVerified });
     // Set only after the bundle is on screen, so a save cannot be answered with
     // the id of a result the user is not looking at.
-    if (mountedResultId(runtime) !== bundleResultId(bundle)) {
+    if (runtime.mountRevision === revision) {
       // `mount()` can keep the previous instance when it would otherwise
       // discard unsaved edits. Do not retarget saves or clear the bridge's
       // status in that case; the visible result is still the old one.
-      setState('ready', 'The new result was not loaded because the current review has unsaved edits.');
+      setState('ready', 'The new review was not opened. See the viewer status.');
       return;
     }
     currentBundleId = structured.bundle.id;

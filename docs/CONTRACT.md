@@ -3363,6 +3363,10 @@ Use `mtrack.marks.load`, `save` and `validate` to work with the sidecar.
 `movie.name` is a file name. `movie.sha256` is optional and carries the
 movie's 64-digit hex digest. `result_id` is optional and carries the result's
 identity or its 12-digit digest prefix from a paste. Mark IDs are unique.
+The viewer saves the normalized movie caption as `movie.name`, or
+`tracking result` for an unnamed source. A normalized caption without a
+movie checksum can substitute for the full filename when the full result
+identity matches.
 Each mark has a zero-based source `frame` or `null` for all frames. A mark on a
 single frame may carry `time_s`, a finite number of seconds. Optional
 `z_index` is the zero-based source plane. When absent, the mark follows
@@ -3432,6 +3436,9 @@ every mark fits the source image, from −0.5 through the last pixel centre plus
 0.5 on each axis, and that its source frame is below the movie's frame count.
 Marks from an earlier result are accepted when the movie checksums agree. The
 page finds their tracks again from their shapes and frames.
+In the live viewer, opening a different embedded marks document replaces the
+visible marks, including when the incoming document is empty. The viewer
+protects unsaved changes and preserves them on a refresh of the same document.
 
 To import Fiji selections, pass an absolute `roi_file` (.roi or RoiSet.zip)
 in place of `text` or `path`, together with `result_path` or `movie_path`.

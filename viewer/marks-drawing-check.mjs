@@ -259,6 +259,8 @@ test('marks files round-trip and concurrent edits stay unsaved', async (t) => {
   await file.listeners.change();
   assert.deepEqual(fresh.marks.map(m => m.note), ['my unsaved note', 'original']);
   assert.equal(fresh.hasUnsavedMarks, true);
+  await file.listeners.change();
+  assert.deepEqual(fresh.marks.map(m => m.note), ['my unsaved note', 'original']);
 });
 
 test('drawn and pasted marks use the recorded time of the original movie frame', (t) => {

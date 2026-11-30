@@ -82,6 +82,14 @@ function bundleSourceName() {
   const name = bundleParsed.result?.source?.filename;
   return typeof name === 'string' && name.length > 0 ? name : null;
 }
+const markedBytes = Buffer.from(JSON.stringify({
+  ...bundleParsed,
+  marks: {
+    schema: 'mtrack.marks.v1',
+    movie: { name: bundleSourceName() || 'tracking result' },
+    marks: [{ id: 'm2', kind: 'point', frame: 0, points_yx: [[0, 0]] }],
+  },
+}));
 // Always several chunks, so the real reassembly loop runs, but never more than the
 // bridge's own MAX_CHUNKS ceiling of 512 — a 13 MiB bundle at a fixed 2 KiB would
 // be rejected for chunk count and prove nothing about reassembly.
@@ -104,6 +112,11 @@ for (let offset = 0; offset < bundleBytes.byteLength; offset += CHUNK_BYTES) {
   const slice = bundleBytes.subarray(offset, offset + CHUNK_BYTES);
   chunks.push({ sourceBytes: slice.byteLength, data: slice.toString('base64') });
 }
+const markedHandle = {
+  ...handle, id: 'b'.repeat(64), bytes: markedBytes.length,
+  sha256: createHash('sha256').update(markedBytes).digest('hex'),
+  nChunks: Math.ceil(markedBytes.length / CHUNK_BYTES),
+};
 
 /**
  * The fake host. It implements only what the bridge uses: the handshake, the
@@ -164,7 +177,7 @@ window.addEventListener('message', (event) => {
       // tens of megabytes, and inlining it here made the host document so large
       // that the app could not even complete its handshake — which would have
       // looked like a bridge failure.
-      window.__chunkFromNode(index).then(function (chunk) {
+      window.__chunkFromNode(index, args.bundle_id).then(function (chunk) {
         send({ jsonrpc: '2.0', id: message.id, result: {
           content: [{ type: 'text', text: 'chunk ' + index }],
           structuredContent: {
@@ -526,7 +539,12 @@ const movieOpenResult = {
 const READY_TIMEOUT_MS = Math.max(20_000, Math.round((bundleBytes.byteLength / 1_048_576) * 12_000));
 
 try {
-  await page.exposeFunction('__chunkFromNode', (index) => chunks[index]);
+  await page.exposeFunction('__chunkFromNode', (index, id) => {
+    if (id !== markedHandle.id) return chunks[index];
+    const start = index * CHUNK_BYTES;
+    const slice = markedBytes.subarray(start, start + CHUNK_BYTES);
+    return { sourceBytes: slice.length, data: slice.toString('base64') };
+  });
   await page.goto(HOST_URL, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__initialized === true, null, { timeout: 30_000 });
   check('handshake', true, 'the app completed ui/initialize against a fake host');
@@ -955,6 +973,14 @@ try {
     afterMarksBlockedOpen.state === 'ready' && afterMarksBlockedOpen.identity === ready.identity &&
     afterMarksBlockedOpen.message.includes('unsaved edits') && afterMarksBlockedOpen.hostStatus.includes('Save your marks'),
     JSON.stringify({ marksOnly, afterMarksBlockedOpen }));
+  await page.evaluate((result) => {
+    window.__handle = result.structuredContent.bundle;
+    window.__sendToolResult(result);
+  }, trackResult(markedHandle));
+  await appFrame.getByText('The new review was not opened. See the viewer status.', { exact: true }).waitFor(actionTimeout);
+  const activeMarks = await appFrame.evaluate(() => JSON.parse(window.mtrackViewer.serializeMarks()).marks);
+  check('unsaved marks block a different marks file for the same result',
+    activeMarks.length === 1 && activeMarks[0].id === 'm1', JSON.stringify(activeMarks.map(mark => mark.id)));
   await appFrame.locator('#tab-marks').click(actionTimeout);
   await appFrame.getByRole('button', { name: 'Save marks…', exact: true }).click(actionTimeout);
   await appFrame.getByText('Saved to /fake/host/run.marks.json.', { exact: true }).waitFor(actionTimeout);

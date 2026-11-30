@@ -426,10 +426,10 @@ sandboxed in Claude Science.** A sandboxed iframe without `allow-downloads`
 discards an `<a download>` click *silently*: nothing throws, no event fires, and
 `window.frameElement` is `null` — measured identical whether downloads are
 permitted or not (`viewer/src/util.js` `downloadSupport`, table in the
-docstring). So the page genuinely cannot know, and until this was fixed it
-announced "Curation log downloaded" over work the browser had thrown away.
+docstring). So the page cannot know whether the file arrived, and it does not
+report a save it cannot confirm.
 
-What the viewer does now, per outcome:
+When no host answers the save, the page attempts a download:
 
 | where it is running | what happens |
 |---|---|
@@ -437,17 +437,25 @@ What the viewer does now, per outcome:
 | sandboxed, downloads permitted | file saved; unconfirmable, so it says so |
 | sandboxed, downloads blocked | download refused, text offered for copying |
 
-Inside Claude Science the connector answers the save instead: the page names a
-kind and, for a table, a scope, and `mt_save_curation` writes the file beside
-the result it loaded and reports the path (see `docs/CONTRACT.md` §3,
-*Viewer saves*). A scoped table is named `<stem>.<table>.<scope>.csv`, for
-example `run.viewer.tracks.marked.csv`, so a subset never replaces
+In a host that shows MCP Apps, `mt_view` mounts the viewer as a live panel and
+the connector answers the save instead: the page names a kind and, for a table,
+a scope, and `mt_save_curation` writes the file beside the result it loaded and
+reports the path (see `docs/CONTRACT.md` §3, *Viewer exports and saves*). A
+scoped table is named `<stem>.<table>.<scope>.csv`, for example
+`run.viewer.tracks.marked.csv`, so a subset never replaces
 `run.viewer.tracks.all.csv`. When the connector refuses or does not answer in
-20 s, the page falls back to the routes below.
+20 s, the page offers the text for copying without attempting a download.
 
-For the two unconfirmed cases a panel opens at the bottom of the viewer holding
-the exact file contents, with **Copy**. Without the connector, that is the
-reliable route:
+Claude Science does not mount the live panel: there `mt_view` writes the page
+to a file and reports `delivery: "file"`. Claude Science shows the page
+`mt_export_viewer` writes as a card that opens in a side panel. The side panel
+blocks downloads, so a save there offers the text for copying.
+
+In the two unconfirmed cases, a panel holding the exact file contents, with
+**Copy**, opens under that file's row in **File**. **Copy** on a row puts the
+same text on the clipboard; where the clipboard is refused, **File** closes and
+the panel opens over the image. Where the connector does not answer the save,
+as in Claude Science, copying is the reliable route:
 
 1. In **File**, open **More** and press **Copy** on the **Curation log** row.
 2. Paste into a Python cell and write it where the connector can read it:
@@ -459,11 +467,9 @@ Path("~/work/eb3_curation.json").expanduser().write_text(r'''<paste>''')
 
 3. Replay it against the same result — §5 — and the session is durable.
 
-Check the byte count in the panel header against the file you wrote. Copying a
-4 kB log through a chat window is not something to assume worked either.
-
-`out/e2e` artifacts opened from the filesystem take the first row and download
-normally; this only bites inside the app.
+Compare the size in the panel header, or in the message after a copy, with the
+file you wrote. Copying a 4 kB log through a chat window is not something to
+assume worked either.
 
 ---
 
@@ -568,9 +574,8 @@ reason before/after coordinates are in the log at all.
 
 `author` is optional: `{"kind": "human" | "assistant", "name": "…"}` with
 exactly those two keys. An operation without one belongs to the document
-`curator`, as a human; every log written before the field existed reads that
-way. Replay reads `author.kind`, because an assistant's edit is never a
-person's review:
+`curator`, as a human. Replay reads `author.kind`, because an assistant's edit
+is never a person's review:
 
 | assistant operation | effect |
 |---|---|
@@ -630,6 +635,17 @@ could tell. It also refuses an `author` that is not exactly `{kind, name}` with
 a known kind and a non-empty name of at most 200 characters, and a `selection`
 that is not a flat object of finite JSON values. The viewer refuses the same
 `author` and `selection` values when it opens a log.
+
+The id and frame fields (`track_id`, `new_track_id`, `from_track_id`, `frame`,
+`at_frame`) must be whole numbers no larger in magnitude than 2^53 − 1,
+JavaScript's `Number.MAX_SAFE_INTEGER`: `5.0` reads as 5, and `1.7`, `true` and
+`"4"` are refused. `y_px` and `x_px` on `add_point`, `move_point` and
+`new_track`, and `from_y_px` and `from_x_px` on `move_point` when present, must
+be finite numbers. The viewer applies the same checks. Before it reads any
+operation, it also refuses a log that has an object key `__proto__`,
+`constructor` or `prototype`, an unpaired Unicode surrogate, more than 64
+levels of nesting, more than 3,000,000 JSON values, or a string longer than
+65,536 characters.
 
 Operations that are *well-formed but inapplicable* (naming a track that no
 longer exists at that point in the log, splitting into an empty half, merging
@@ -887,8 +903,8 @@ viewer's exact nested curation provenance against Python's reader/writer round
 trip. `python/tests/test_viewer_authorship.py` compares the two coverage blocks
 for the same log, including `verdict_population` and the note's last sentence;
 `test_coverage_survives_the_json_round_trip` covers only Python's own
-producer/reader round trip. A file with no `coverage` block predates it and
-reads back as `None` — **unknown coverage, not a clean bill of health.**
+producer/reader round trip. A file with no `coverage` block reads back as
+`None` — **unknown coverage, not a clean bill of health.**
 
 **The `peak_*` / `centroid_* `/ `tip_*` columns the simulator emits are
 deliberately absent.** A human clicking a comet head has not measured a plus
@@ -900,10 +916,11 @@ outcome rather than a silently wrong number.
 
 ### Reading it back
 
-Use `mtrack.curation.read_groundtruth`, **not** `mtrack.synth.read_groundtruth`.
-The synth reader is stricter than the contract documents: it requires the
-simulator's extra position columns, which no human curator can supply. See
-§8.
+`mtrack.curation.read_groundtruth` takes a path or an already-parsed document,
+so the JSON the viewer saves can be passed in directly.
+`mtrack.synth.read_groundtruth` takes a path and reads both simulated and
+curated ground truth: it passes a curated file to the curation reader, and the
+result has none of the simulator's `peak_*`, `centroid_*` or `tip_*` columns.
 
 ### The round trip
 
@@ -995,52 +1012,15 @@ support a 100 nm accuracy claim, however well a tracker scores against it.
    differs between a snapped point and a raw one; `snap_distance_px` in the log
    is the only trace of it, and the ground-truth document does not carry it.
 
-2. **Standalone HTML may need copy-out when downloads are blocked.** Inside
-   Claude Science, the viewer sends a typed save event to the MCP App bridge.
-   The bridge calls `mt_save_curation`, which validates the payload and writes
-   a fixed sibling file beside the source bundle: curation JSON, ground-truth
-   JSON, or one of the four Export-tab tables named by its scope, such as
-   `run.viewer.points.non_rejected.csv`. The original unscoped names remain for
-   older pages.
+2. **Standalone HTML may need copy-out when downloads are blocked.** In a host
+   that shows MCP Apps, the live panel's viewer sends a typed save event to the
+   MCP App bridge. The bridge calls `mt_save_curation`, which validates the
+   payload and writes a fixed sibling file beside the source bundle: curation
+   JSON, ground-truth JSON, marks JSON, or one of the four Export-tab tables
+   named by its scope, such as `run.viewer.points.non_rejected.csv`. The
+   original unscoped names remain for older pages.
 
-   A standalone exported HTML file has no connector host. It first attempts a
-   normal browser download and keeps the complete text available for copying
-   when the embedding sandbox blocks that download.
-
-### Fixed
-
-These corrected defects remain listed because their regression tests define
-parts of the supported workflow.
-
-- **The viewer did not read `author`.** It showed an assistant's proposal as
-  verified, saved it in `track_status` as verified, and Python's strict replay
-  refused the re-saved log. The viewer now replays authorship as Python does
-  (§4); `python/tests/test_viewer_authorship.py` and
-  `viewer/assistant-review-check.mjs` hold the two together.
-
-- **`validate_curation` accepted logs that could not be replayed.** A
-  `reject_track` with `"track_id": "not-an-int"` now fails validation with the
-  whole-number error before replay starts; ids and frames must be JavaScript-safe
-  whole numbers (absolute value ≤ 2^53−1), coordinates must be finite numbers,
-  and every operation must be dateable. The viewer also rejects unsafe JSON
-  keys, custom prototypes, lone Unicode surrogates, and documents over its
-  depth/entry/string budgets before replay.
-- **`mtrack.synth.read_groundtruth` could not read a curated ground truth**, the
-  obvious call after following this document to the end. It raised `KeyError:
-  ['peak_y_px', …] not in index`, because a simulator writes per-point
-  `peak_*`/`centroid_*`/`tip_*`/`length_um`/`speed_um_min` and a human curator
-  cannot. It now dispatches on which keys the file actually carries.
-- **`import mtrack; mtrack.curation` raised `AttributeError`** — two modules were
-  missing from `_SUBMODULES`, `curation` and `datasets`. `from mtrack import
-  curation` worked — and that is the form every doc and test happened to use, so
-  nothing noticed; nothing tested the package surface at all.
-  `python/tests/test_package.py` now enumerates the directory, and on its first
-  run it found `datasets`, the registry behind `docs/DATA_WORKFLOW.md` §1.
-- **`viewer/build.mjs` silently mis-handled a wrapped `import`.** The regex is
-  per-line, so a multi-line statement was neither stripped nor followed: the
-  build reported success and the page died at load. It is now rejected by file
-  and line number.
-- **Inter-curator agreement was not computed.** `curation.agreement` now does it
-  (§7). The pieces existed; what was missing was the two things easy to get
-  wrong — comparing verdicts by track id across logs that split or merged, and
-  counting a curator's unfinished frames as disagreement.
+   A standalone exported HTML file, the page Claude Science shows, has no
+   connector host. It first attempts a normal browser download and keeps the
+   complete text available for copying when the embedding sandbox blocks that
+   download.

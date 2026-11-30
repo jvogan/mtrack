@@ -10084,12 +10084,16 @@ export function createMtrackServer(options: MtrackServerOptions): McpServer {
       .describe('Exact text the viewer exported. It is checked before anything is written.'),
   }).strict();
 
+  function viewerMarksMovieName(filename: string | null | undefined): string {
+    return clipboardMovieName(basename((filename ?? '').replaceAll('\\', '/'))) || 'tracking result';
+  }
+
   async function checkViewerMarksSave(text: string, bundleBytes: Buffer, signal: AbortSignal): Promise<void> {
     // The retained bytes identify the exact movie the person is viewing, even
     // if the original viewer file has since been moved or replaced.
     const result = JSON.parse(bundleBytes.toString('utf8')).result;
     const doc = marksDocument.parse(parseJsonText(text, { label: 'Marks file' }, { maxBytes: MTRACK_LIMITS.maxSaveBytes }));
-    const name = clipboardMovieName(basename(String(result.source.filename ?? '').replaceAll('\\', '/')));
+    const name = viewerMarksMovieName(result.source.filename);
     const checksum = result.source.sha256?.replace(/^sha256:/u, '');
     if (doc.movie.name !== name || doc.movie.sha256 !== (checksum || undefined)) {
       throw new Error('These marks belong to a different movie.');
@@ -10154,13 +10158,16 @@ export function createMtrackServer(options: MtrackServerOptions): McpServer {
         const target = bundles.saveTarget(args.bundle_id);
         const leaf = saveLeafName(target.stem, args.kind, args.scope);
         const bytes = validateSavePayload(args.kind, args.text, args.scope);
+        const derived = join(target.dir, leaf);
         if (args.kind === 'marks') {
+          // Reserve the destination before Python yields, so a later save
+          // cannot finish first and be overwritten by this one.
+          assertWritableJsonPath(derived, 'marks destination', true, 'mtrack.marks.v1');
           await checkViewerMarksSave(args.text, target.bundleBytes, extra.signal);
           // Another tool call could have made the handle ambiguous during validation.
           const current = bundles.saveTarget(args.bundle_id);
           if (current.sourcePath !== target.sourcePath) throw new Error('The viewer source changed while saving. Open it and save again.');
         }
-        const derived = join(target.dir, leaf);
         const path = args.kind === 'curation' || args.kind === 'groundtruth' || args.kind === 'marks'
           ? assertWritableJsonPath(derived, `${args.kind} destination`, true, `mtrack.${args.kind}.v1`)
           : assertWritableCsvPath(
@@ -11009,6 +11016,7 @@ export function createMtrackServer(options: MtrackServerOptions): McpServer {
         let expectedHash = document.movie.sha256 ?? null;
         let resultMovieHash: string | null = null;
         let resultMovieName: string | undefined;
+        let exactCaptionSourceName: string | undefined;
         let recordedMovie: string | null = null;
         let movieNameBesideResult = document.movie.name;
         const differentMovie = 'The marks and tracking result identify different movies. Give the result for the original movie or copy the marks from the viewer for this movie.';
@@ -11022,12 +11030,15 @@ export function createMtrackServer(options: MtrackServerOptions): McpServer {
           if (typeof filename === 'string') resultMovieName = filename;
           if (roiFile !== undefined && typeof filename === 'string' && filename) document.movie.name = filename;
           const filenameMatches = typeof filename === 'string' && matchesName(filename);
+          resultId = parsed.computedResultId;
+          const exactCaption = digest?.length === 64 && resultId === `sha256:${digest}`
+            && viewerMarksMovieName(resultMovieName) === document.movie.name;
+          const unnamedChecksum = resultMovieName === undefined && expectedHash !== null && expectedHash === origin.movieSha256;
           if (roiFile === undefined && ((expectedHash !== null && origin.movieSha256 !== null && expectedHash !== origin.movieSha256)
-              || (typeof filename === 'string' ? !filenameMatches : !(expectedHash !== null && expectedHash === origin.movieSha256)))) {
+              || !(filenameMatches || exactCaption || unnamedChecksum))) {
             throw new Error(differentMovie);
           }
           resultPath = result.path;
-          resultId = parsed.computedResultId;
           otherRun = digest !== undefined && !resultId.slice('sha256:'.length).startsWith(digest);
           if (otherRun) {
             const originalHash = originalResult?.movieHash ?? document.movie.sha256;
@@ -11041,7 +11052,10 @@ export function createMtrackServer(options: MtrackServerOptions): McpServer {
             document = { ...document, marks: document.marks.map(({ track_ids: _tracks, ...mark }) => mark) };
           }
           recordedMovie = typeof source?.path === 'string' ? source.path : null;
-          if (filenameMatches && basename(filename) === filename) movieNameBesideResult = filename;
+          if (typeof filename === 'string' && (filenameMatches || exactCaption) && basename(filename) === filename) {
+            movieNameBesideResult = filename;
+            if (exactCaption && filename !== document.movie.name) exactCaptionSourceName = filename;
+          }
           expectedHash ??= origin.movieSha256;
           selection = recordedLoad(parsed.result);
           const params = objectValue(parsed.result.params);
@@ -11102,7 +11116,8 @@ export function createMtrackServer(options: MtrackServerOptions): McpServer {
           if (expectedHash !== null) {
             const checked = await checkRecordedMovie(candidate, expectedHash, extra.signal, deadline.at);
             if ('path' in checked) { moviePath = checked.path; break; }
-          } else if (existsSync(candidate) && matchesName(basename(candidate))) {
+          } else if (existsSync(candidate) && (exactCaptionSourceName === undefined
+            ? matchesName(basename(candidate)) : basename(candidate) === exactCaptionSourceName)) {
             moviePath = resolveExistingFile(candidate, 'The source movie path').path;
             break;
           }

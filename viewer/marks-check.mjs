@@ -1070,6 +1070,22 @@ check(/^m\d+ deleted\./.test(shortReply), '604 × 429: Delete shows its reply ov
   }, markedBundle);
   check(afterRefresh.remaining === 0 && afterRefresh.warns,
     'a same-result refresh preserves the deletion even when the bundle embeds the original mark', afterRefresh);
+  const deletionKept = await page.evaluate((b) => {
+    const runtime = window.mtrackViewer;
+    const before = runtime.serializeMarks();
+    const confirm = window.confirm;
+    window.confirm = () => false;
+    try {
+      const { marks, ...rerun } = b;
+      rerun.result = { ...b.result, result_id: 'sha256:' + 'e'.repeat(64) };
+      runtime.update(rerun);
+      return runtime.serializeMarks() === before
+        && document.querySelector('.host-status')?.textContent.includes('Save your marks');
+    } finally {
+      window.confirm = confirm;
+    }
+  }, markedBundle);
+  check(deletionKept, 'a rerun cannot discard an unsaved deletion of the last mark', deletionKept);
   await openMarks();
   await page.evaluate(() => {
     window.addEventListener('mtrack:save', event => {
@@ -1088,6 +1104,40 @@ check(/^m\d+ deleted\./.test(shortReply), '604 × 429: Delete shows its reply ov
   }, markedBundle);
   check(afterEmptySave.remaining === 0 && !afterEmptySave.warns,
     'a same-result refresh keeps a saved empty marks file empty and clean', afterEmptySave);
+  const opened = await page.evaluate((b) => {
+    const runtime = window.mtrackViewer;
+    const ids = () => JSON.parse(runtime.serializeMarks()).marks.map(m => m.id);
+    runtime.update({ ...b, marks: { ...b.marks, marks: [{ ...b.marks.marks[0], id: 'm2' }] } });
+    const replacement = ids();
+    runtime.update({ ...b, marks: { ...b.marks, marks: [] } });
+    return { replacement, empty: ids() };
+  }, markedBundle);
+  check(JSON.stringify(opened) === '{"replacement":["m2"],"empty":[]}',
+    'a different saved marks document replaces the previous one, including an empty document', opened);
+  await openMarks();
+  await page.evaluate(() => {
+    const original = File.prototype.text;
+    File.prototype.text = function () {
+      return new Promise((resolve) => {
+        window.__finishMarksRead = () => {
+          File.prototype.text = original;
+          resolve(original.call(this));
+        };
+      });
+    };
+  });
+  await page.getByLabel('Open marks file').setInputFiles({
+    name: 'saved.marks.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(savedArea)),
+  });
+  const pending = await page.evaluate((b) => {
+    window.mtrackViewer.update(b);
+    const message = document.querySelector('.host-status')?.textContent;
+    window.__finishMarksRead();
+    return message;
+  }, bundle);
+  await page.waitForFunction(() => JSON.parse(window.mtrackViewer.serializeMarks()).marks.length === 1);
+  check(pending?.includes('Wait for the marks file to finish opening'),
+    'a live refresh leaves the pending marks import on screen', pending);
   await page.evaluate((b) => {
     window.mtrackViewer.destroy({ discardUnsavedCuration: true });
     window.mtrackViewer.mount(document.getElementById('mtrack-root'), b);

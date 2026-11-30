@@ -364,7 +364,7 @@
    "semantic_version": "0.1.1",
    "source_revision": null,
    "source_dirty": null,
-   "source_tree_sha256": "f2959619967b2d2f335b4c91e0cdda284ce2e73469f65d0a5e92ea1dd7744bda",
+   "source_tree_sha256": "58e6c02fe04d2cfcb373dc1fb0823d504a47d6f047a6f27e7bd173b0d8b6642c",
    "python_version": "3.12.13",
    "platform": "macOS-27.2.1-arm64-arm-64bit",
    "implementation": "cpython",

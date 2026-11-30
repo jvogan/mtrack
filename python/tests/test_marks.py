@@ -13,7 +13,7 @@ import pytest
 
 from mtrack.events import polygon_mask
 from mtrack.imagej import Roi, decode_roi, encode_roi, read_rois, roi_mask, write_bundle
-from mtrack.marks import format_text, import_rois, load, parse_text, save, validate
+from mtrack.marks import format_text, import_rois, load, load_for_movie, parse_text, save, validate
 from mtrack.types import Result, SourceMeta
 
 
@@ -32,6 +32,20 @@ CONTROLS = "".join(map(chr, range(32))) + "\x7f\x85\u2028\u2029"
 FIJI = Path(__file__).with_name("data") / "imagej"
 ROI_MOVIE = dict(movie={"name": "cells.ome.tif"}, height=512, width=512, frames=32,
                  stack_channels=1, stack_planes=1)
+
+
+def test_normalized_sidecar_name_binds_to_the_exact_result(tmp_path):
+    path = tmp_path / "marks.json"
+    result_id = "sha256:" + "a" * 64
+    document = parse_text(POINT.replace("movie.tif", "cell A.tif"))
+    document["result_id"] = result_id
+    save(document, path)
+    assert load_for_movie(path, name="cell  A.tif", sha256=None,
+                          result_ids=[result_id], label="The marks file") == document
+    for result_ids in (["sha256:" + "b" * 64], []):
+        with pytest.raises(ValueError, match="names a different movie"):
+            load_for_movie(path, name="cell  A.tif", sha256=None,
+                           result_ids=result_ids, label="The marks file")
 
 
 def test_fiji_hyperstack_import_matches_the_shared_paste():

@@ -245,9 +245,11 @@ rates inside it (`mt_regions`). On a line's card, **Kymograph** copies a
 request for a kymograph along that line over every frame; the kymograph line
 keeps the mark's name and opens accepted.
 
-Use **Marks** to jump back to a mark's frame. **Save marks…** keeps a JSON
-file, and **Open marks…** restores it on the same movie. When a run withholds
-a growth rate, open **Results → Why?** to see the QC evidence.
+Use **Marks** to jump back to a mark's frame. Claude Science opens the viewer
+in a panel that blocks downloads, so **Save marks…** shows the marks as text
+to copy. To bring them back on the same movie, paste that text under
+**Marks › Clipboard › Paste marks** and press **Load**. When a run withholds a
+growth rate, open **Results → Why?** to see the QC evidence.
 
 Selections you save in Fiji's ROI Manager come back the same way: **Fiji ›
 Copy request: bring from Fiji**, attach the file, and the assistant returns a

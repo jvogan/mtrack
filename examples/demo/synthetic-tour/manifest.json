@@ -16,13 +16,13 @@
   "frame_caption_provenance": "Frame numbers come from the displayed playback counters.",
   "tool": "viewer/record-demo.mjs",
   "scenario": "tour",
-  "recorded_on": "2026-11-24",
+  "recorded_on": "2026-11-30",
   "source": {
     "file": "out/e2e/e2e_viewer.html",
-    "bytes": 3408238,
-    "sha256": "sha256:d2e6b1ae8fb91c89aaab1add6cdf16403fc9c1b8a18c791c246f035fb12f9839",
+    "bytes": 3410698,
+    "sha256": "sha256:8a3cff8028856daa4fad382d9297e453562d34fbf0f9c37bf6780dc458181fa6",
     "execution_identity": {
-      "source_tree_sha256": "f2959619967b2d2f335b4c91e0cdda284ce2e73469f65d0a5e92ea1dd7744bda",
+      "source_tree_sha256": "58e6c02fe04d2cfcb373dc1fb0823d504a47d6f047a6f27e7bd173b0d8b6642c",
       "parameter_profile_sha256": "4ae48aae422fb5afa10b8cbb5ff9126910fcc0333ca483e63cb33d289a8f8005"
     }
   },
@@ -102,23 +102,23 @@
   ],
   "animation": {
     "file": "tour-hero.gif",
-    "bytes": 1975380,
-    "sha256": "sha256:35a39ea22c6e86cc7208ed260d3d7906bdf39d4bfafe1e42c69f0a8eda103915",
+    "bytes": 1910069,
+    "sha256": "sha256:047f6d66b47c78339b940ec123fe9ba1ece5fadc1507b68f10b968632587681b",
     "observed_frames": [
       21,
       23,
-      24,
+      25,
       26,
       27,
       29,
-      31,
+      30,
       32,
       33,
       34
     ],
     "geometry": "960x508, 10 frames at requested 8 fps, 1.26 s by the sum of the GIF frame delays, whole UI recorded at 1360x720 and scaled to 960 px.",
     "reproduce": "PYTHONPATH=python/src .venv/bin/python scripts/e2e_smoke.py && node viewer/record-demo.mjs out/e2e/e2e_viewer.html --scenario tour --out out/demo/hero-banner --width 1360 --height 720 --gif --play 20:34 --gif-crop full --gif-width 960 --gif-fps 8 --widths \"\" && cp out/demo/hero-banner/tour.gif examples/demo/synthetic-tour/tour-hero.gif",
-    "shows": "Playback starts after a seek to frame 20, with comet markers and trajectory tails. The counters read 21, 23, 24, 26, 27, 29, 31, 32, 33, 34.",
+    "shows": "Playback starts after a seek to frame 20, with comet markers and trajectory tails. The counters read 21, 23, 25, 26, 27, 29, 30, 32, 33, 34.",
     "not_byte_reproducible": "Screen-recording timing can vary intermediate frames and GIF bytes."
   }
 }
