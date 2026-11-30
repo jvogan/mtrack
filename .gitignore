@@ -75,17 +75,11 @@ benchmark_results.csv
 .playwright-mcp/
 scratchpad/
 
-# Agent-harness state. `settings.local.json` is one machine's accumulated
-# permission grants, and `worktrees/` holds entire nested checkouts of this
-# repository that a background agent works in. Committing either would be bad
-# in a different way: the first leaks local configuration into a public
-# snapshot, the second commits a copy of the repository into itself.
+# Agent-harness state. `settings.local.json` holds one machine's permission
+# grants, and `worktrees/` holds nested checkouts of this repository.
 .claude/
 
-# Agent scratch probes. Twice an agent left an untracked and
-# unignored `*.scratch.mjs` under connector/scripts/ with an absolute home
-# path baked into it — one `git add -A` from committing it to a public repo.
-# Both were cleaned up by hand; this makes the next one harmless.
+# Scratch probes written beside the connector scripts.
 *.scratch.mjs
 
 # OS

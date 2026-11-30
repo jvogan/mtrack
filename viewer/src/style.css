@@ -2789,7 +2789,7 @@ details.sec-verdict .verdict { margin: var(--mt-s2) 0 0; font-size: var(--mt-t-u
 .mt-c-id { overflow-wrap: anywhere; }
 .mt-c-note { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--mt-ink-2); }
 .mt-mark-row[aria-pressed="true"] .mt-c-note { color: var(--mt-ink); }
-/* ══════════ end of lane marks ══════════ */
+/* ══════════ end of drawing tools and marks ══════════ */
 
 /* A rail shorter than its nine buttons (a warning line and the assistant's
    review above a short image): the buttons shrink rather than run off the

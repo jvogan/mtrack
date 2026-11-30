@@ -57,7 +57,7 @@ def test_positions_match_fiji_roi_manager_stack_and_hyperstack():
     (Roi("rectangle", ((60, 40), (300, 220)), "mark m3", frame=30), 43_621),
     (Roi("polygon", ((300, 300), (320, 420), (420, 440), (450, 330), (380, 310)), "mark m4"), 14_986),
 ])
-def test_referee_area_outlines_cover_exact_tracking_pixels(area, count):
+def test_area_outlines_cover_exact_tracking_pixels(area, count):
     shape = (512, 512)
     region = AnalysisRegion.from_spec(roi_polygon(area))
     y, x = np.indices(shape)
@@ -105,7 +105,7 @@ def test_pixel_outline_keeps_holes_and_corner_touching_parts():
     np.testing.assert_array_equal(roi_mask(decode_roi(raw), mask.shape), mask)
 
 
-def test_referee_m4_matches_the_real_fiji_mask():
+def test_mark_m4_matches_the_real_fiji_mask():
     roi, = read_rois(FIJI / "mark_m4.roi")
     assert roi.kind == "composite"
     assert roi.name == "mark m4"
@@ -193,17 +193,17 @@ def test_random_polygon_masks_roundtrip_through_zip_and_regions(tmp_path, monkey
             np.testing.assert_array_equal(labels, mask, err_msg=roi.name)
 
 
-def test_regions_export_uses_its_own_referee_rectangle_count(tmp_path):
+def test_regions_export_uses_its_own_rectangle_count(tmp_path):
     from mtrack.events import part_labels
     from mtrack.imagej import write_region_roi_set
 
     corners = ((50, 60), (50, 250), (200, 250), (200, 60))
-    labels, names = part_labels((512, 512), polygons=[("referee rectangle", corners)])
+    labels, names = part_labels((512, 512), polygons=[("check rectangle", corners)])
     assert np.count_nonzero(labels) == 28_650
     output = tmp_path / "regions.zip"
     write_region_roi_set(output, labels, names)
     with zipfile.ZipFile(output) as archive:
-        raw = archive.read("referee rectangle.roi")
+        raw = archive.read("check rectangle.roi")
     np.testing.assert_array_equal(_rasterize_roi(raw, labels.shape), labels != 0)
 
 
@@ -356,7 +356,7 @@ def test_real_fiji_results_convert_calibrated_xy_and_slice(tmp_path, capsys):
 @pytest.mark.parametrize("fixture,units", [
     ("results_rownumbers_off.csv", "um"), ("results_uncalibrated.csv", "px"),
 ])
-def test_referee_results_require_units_and_link_the_same_pixel(tmp_path, capsys, fixture, units):
+def test_fiji_results_require_units_and_link_the_same_pixel(tmp_path, capsys, fixture, units):
     csv = FIJI / fixture
     movie = tmp_path / "results_movie.tif"
     tifffile.imwrite(movie, np.zeros((12, 360, 300), dtype=np.uint8), imagej=True,

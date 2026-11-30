@@ -1205,7 +1205,7 @@ async function testExportViewerMarksAndNamedLine() {
     const boundary = { ...mark, frame: 19, points_yx: [[-0.5, 139.5]], track_ids: [], note: 'x'.repeat(2000) };
     const edge = save('edge', { ...sidecar, marks: [boundary] });
     assert.deepEqual(embedded(await exportWith(firstResult, edge)).marks.marks, [boundary]);
-    pass('marks file rules reject the referee’s note, frame, coordinate and null track list before export');
+    pass('marks file rules reject a bad note, frame, coordinate and null track list before export');
 
     const rebound = embedded(await exportWith(nextResult, good));
     assert.equal(rebound.marks.result_id, current.result_id);
@@ -10316,9 +10316,9 @@ async function testMarksPasteAndSibling() {
   pass('mt_marks agrees with the shared clipboard and sidecar cases and confines discovered siblings after symlink resolution');
 }
 
-async function testMarksReferee() {
+async function testMarksConfinePaths() {
   const interpreter = process.env.MTRACK_PYTHON?.trim() || defaultPythonPath(repositoryRoot);
-  const allowed = join(scratch, 'marks-referee');
+  const allowed = join(scratch, 'marks-confined');
   const elsewhere = join(scratch, 'other-movie');
   const originalDirectory = join(allowed, 'original');
   mkdirSync(originalDirectory, { recursive: true });
@@ -11218,7 +11218,7 @@ try {
     ['testTextBudgets', () => testTextBudgets()],
     ['testMarksAndSpot', () => testMarksAndSpot()],
     ['testMarksPasteAndSibling', () => testMarksPasteAndSibling()],
-    ['testMarksReferee', () => testMarksReferee()],
+    ['testMarksConfinePaths', () => testMarksConfinePaths()],
     ['testLookFindsTrackedMovie', () => testLookFindsTrackedMovie()],
     ['testMarksFindTrackedMovie', () => testMarksFindTrackedMovie()],
     ['testMarksFromFiji', () => testMarksFromFiji()],

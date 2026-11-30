@@ -262,7 +262,7 @@ def test_fiji_multipoint_import_uses_each_points_frame_and_keeps_file_order():
 
 @pytest.mark.parametrize("layout, channels", [("plain", 1), ("zstack", 1), ("hyper", 2)])
 def test_fiji_manager_points_inherit_the_selection_frame(layout, channels):
-    # The referee opened the same 61 timepoints as T, as Z slices, and as C/T.
+    # Fiji opened the same 61 timepoints as T, as Z slices, and as C/T.
     imported = import_rois(FIJI / f"drawn_{layout}.zip", **(ROI_MOVIE | {
         "frames": 61, "stack_channels": channels,
     }))

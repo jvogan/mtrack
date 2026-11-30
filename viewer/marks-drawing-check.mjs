@@ -439,7 +439,7 @@ for (const { name, shape, points_yx, mask, macro_rectangle } of cases) {
   });
 }
 
-test('the Fiji referee rectangle includes the final row and column', () => {
+test('the Fiji rectangle includes the final row and column', () => {
   const mark = { kind: 'area', shape: 'rectangle', points_yx: [[60, 40], [60, 220], [300, 220], [300, 40]] };
   assert.equal(macroSelection(mark), 'makeRectangle(40, 60, 181, 241);');
   assert.equal(181 * 241, 43621);
