@@ -251,14 +251,12 @@ If either value is missing, mtrack reports pixels and frames and withholds the
 rate in µm/min rather than guessing. Comet movies need frames seconds apart,
 not tens of seconds.
 
-### Input formats
-
-mtrack reads `.tif`, `.tiff`, `.ome.tif`, `.ome.tiff`, `.stk`, `.lsm`, and
-`.npy` directly. The `[microscope]` install adds readers for `.nd2`, `.czi`,
-`.lif`, `.oib`, and `.oif`; `.czi`, `.lif`, `.oib`, and `.oif` need Python 3.12
-or newer. For a TIFF stack or `.npy` file that does not record its axes, pass
-`--axes TYX` for a time series. Videos (`.mp4`, `.avi`, `.mov`, `.mkv`, `.m4v`,
-`.wmv`) open with the `video` extra
+**Input formats.** mtrack reads `.tif`, `.tiff`, `.ome.tif`, `.ome.tiff`,
+`.stk`, `.lsm`, and `.npy` directly. The `[microscope]` install adds readers
+for `.nd2`, `.czi`, `.lif`, `.oib`, and `.oif`; `.czi`, `.lif`, `.oib`, and
+`.oif` need Python 3.12 or newer. For a TIFF stack or `.npy` file that does not
+record its axes, pass `--axes TYX` for a time series. Videos (`.mp4`, `.avi`,
+`.mov`, `.mkv`, `.m4v`, `.wmv`) open with the `video` extra
 ([optional extras](docs/INSTALL.md#optional-extras)). Their compression changes
 intensities, so use them to look, not to measure.
 
