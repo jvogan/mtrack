@@ -137,6 +137,8 @@ node viewer/precision-check.mjs
 node viewer/fmtsig-twins-check.mjs
 node viewer/plots-check.mjs examples/viewer-demo.html
 node viewer/controls-check.mjs examples/viewer-demo.html
+node viewer/marks-check.mjs --python "$(command -v python)" examples/viewer-demo.html
+node --test viewer/marks-drawing-check.mjs
 python -m mtrack synth --preset crowded --frame-interval-s 6 -o /tmp/mtrack-trust-crowded --html /tmp/mtrack-trust-withheld.html
 python scripts/write_old_format_page.py /tmp/mtrack-trust-old.html
 python -m mtrack synth --preset easy -o /tmp/mtrack-trust-easy

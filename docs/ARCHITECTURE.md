@@ -93,7 +93,7 @@ A Node MCP server that:
   result/viewer pair; `mt_demo`
   may populate a dedicated cache (`${CLAUDE_PLUGIN_DATA}/demo` for a native
   plugin, `out/mt-demo` for a source-checkout connector); and
-  `mt_save_curation` writes one of seven fixed, validated exports beside the
+  `mt_save_curation` writes one of eight fixed, validated exports beside the
   source bundle. `mt_kymograph` validates a generated
   `mtrack.kymograph.v1` record, writes its self-contained page beside the record
   and names the file. `mt_apply_kymograph_review` invokes Python to verify a browser
@@ -140,9 +140,10 @@ parameters so the user can inspect and edit the analysis. The connector offers
 bounded one-call forms after those inputs are known.
 
 Bounded connector projections preserve threshold-selection provenance. When a
-result written by an earlier version records that auto-selection found no
-plateau, the connector presents that caveat before the counts or dynamics
-instead of making a starting threshold read like a clean measurement.
+result records that auto-selection found no plateau (a `static_background`
+threshold source, which this version reads and does not write), the connector
+presents that caveat before the counts or dynamics instead of making a
+starting threshold read like a clean measurement.
 
 ## Component map
 

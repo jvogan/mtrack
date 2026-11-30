@@ -145,8 +145,8 @@ overlay before a count.
   when the count itself is the quantity, or the line says no other threshold
   gave a rate; then set `threshold_snr` to the value whose detections match.
   A picture a tool returns shows one crop or frame; mtrack's counts cover
-  every frame. For a result
-  written by an earlier version whose sweep found no plateau, the connector's
+  every frame. For a result whose sweep found no plateau (a `static_background`
+  threshold source, which this version reads and does not write), the connector's
   reply carries a `THRESHOLD CAVEAT` line with the `threshold_snr` the run used,
   and the sweep's suggestion beside it when they differ. Every summary carries a
   `Detection threshold: threshold_snr=<value> (<who chose it>)` line: that
@@ -981,8 +981,8 @@ Applying the log recomputes the rates: edited tracks are re-segmented with the
 recorded settings and untouched tracks keep theirs. The new growth rate comes
 with its status and the `human_curated` caveat that N edited tracks (and their
 hand-placed points) contribute. If the result still withholds them
-(`dynamics_stale_after_curation`, an older result or a missing recorded
-setting), the reply gives the reason; rates rebuilt in a cell skip mtrack's
+(`dynamics_stale_after_curation`, for example when the result lacks a
+recorded setting), the reply gives the reason; rates rebuilt in a cell skip mtrack's
 checks.
 
 The curated bundle reuses the recorded axes, Z, channel, frame window,
@@ -1251,8 +1251,8 @@ What the trust lines mean:
    on the command line's `notes` row, lists flags such as
    `many_short_tracks`, which fires on most movies.
 
-A result written before `qc.trust` existed is reported as before by the pages
-and the connector, with one sentence saying it predates the trust status. Read
+When a result has no `qc.trust` key, the pages and the connector add one
+sentence saying it predates the trust status. Read
 its flags as below; in a cell, `mtrack.trust.trust_for_result`
 gives such a result its status by the current rule.
 
@@ -1277,7 +1277,7 @@ is the flag's effect on the two trust quantities (`mtrack.trust.FLAG_EFFECTS`).
 | `orientation_unresolved` | withholds both | labelled-tip polarity was not established | Supply a reviewed minus-to-plus `growth_direction_yx`; otherwise directional dynamics remain withheld. |
 | `many_short_tracks` | routine note | >25% of tracks below the length filter; short tracks are removed before any fit | A routine note: it changes no reported number. Raise `threshold_snr` only if the detection overlay shows noise detections. |
 | `linking_too_permissive` | withholds both when detections crowd inside the gate or many tracks reverse at an outlier step; caveat on both when only the gate is wide | the linking gate is wide relative to observed steps or to any microtubule speed, detections are crowded inside the gate, or many tracks reverse at an outlier step; the message names which | The growth-rate trust line names a linking distance to try when one exists: one run with that `max_distance_px` gives the new trust line. A gate narrowed below the observed steps cuts comets off: a run whose 95th-percentile step reaches 80% of the gate is withheld for cutting comets off. Compare narrower and wider gates and a frame-shuffle control (`mt_check` runs the gate comparison, §3); if the numbers move, or the line says to image faster (shorter frame interval), only detection counts are reliable at this frame interval. The line says to image faster only when detections crowd inside the gate. When the rate is withheld without crowding and no narrower distance is left, the line says that narrowing would miss a fast comet's step, or that no narrower distance is advised given the step-size floor: review the spots and tracks in the overlay, and compare detection thresholds with the frame interval and region fixed. |
-| `detection_count_threshold_dependent` | caveat on both | the detection count changes sharply with the auto-chosen threshold (`qc.detection_count_log_slope` > 2.5), or the result records a no-plateau selection (`qc.detection_threshold_source` is `static_background` or `static_background_unresolved`, as an earlier version wrote it), so the frame window can move that version's choice | Inspect the overlay and count comets. Sweep `threshold_snr` and set the value whose detections match the visible comets; the suggested range may contain no workable value. Do not switch detector as the remedy (strategy guide, stage 2). |
+| `detection_count_threshold_dependent` | caveat on both | the detection count changes sharply with the auto-chosen threshold (`qc.detection_count_log_slope` > 2.5), or the result records a no-plateau selection (`qc.detection_threshold_source` is `static_background` or `static_background_unresolved`, sources this version reads and does not write), so the frame window can move the chosen threshold | Inspect the overlay and count comets. Sweep `threshold_snr` and set the value whose detections match the visible comets; the suggested range may contain no workable value. Do not switch detector as the remedy (strategy guide, stage 2). |
 | `no_detections` | withholds both | the detector produced zero detections, so downstream nulls are missing data rather than measured zeros | Read the full flag message in the result file, because the reply prints only its opening sentence: it records whether a supplied threshold overrode the movie-derived suggestion, the suggestion itself found nothing, or no suggestion was recorded. Fix that upstream case before linking or pooling fields. |
 | `low_snr` | caveat on both | mean SNR < 3 | Detection is unreliable; parameters tuned to force more tracks out of it do not raise the SNR. |
 | `drift_uncorrected` | withholds growth (caveat with fewer than 20 tracks); caveat on events | drift **reliably estimated**, >0.5 px/frame, correction off | Re-run with `correct_drift=True`. Uncorrected stage drift adds a common velocity to every track. `correct_drift` is refused together with `roi`, so on a region run the re-run covers the whole field, without `roi`. |

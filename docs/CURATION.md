@@ -740,7 +740,7 @@ IDs and counts surviving hand-placed points on the recomputed tracks. When
 one of those tracks contributes a phase measurement, the growth and event
 quantities carry one curation caveat giving the track and point counts.
 
-An older result may lack a required setting, and a manually placed point may
+A result may lack a required setting, and a manually placed point may
 lack the tip coordinate used by the original fit. If replay cannot reproduce
 the fitting convention, Python withholds segments and phase quantities, records
 `dynamics.status = "stale_after_geometry_curation"`, sets
@@ -1016,7 +1016,7 @@ support a 100 nm accuracy claim, however well a tracker scores against it.
    that shows MCP Apps, the live panel's viewer sends a typed save event to the
    MCP App bridge. The bridge calls `mt_save_curation`, which validates the
    payload and writes a fixed sibling file beside the source bundle: curation
-   JSON, ground-truth JSON, marks JSON, or one of the four Export-tab tables
+   JSON, ground-truth JSON, marks JSON, or one of the four File-menu tables
    named by its scope, such as `run.viewer.points.non_rejected.csv`. The
    original unscoped names remain for older pages.
 

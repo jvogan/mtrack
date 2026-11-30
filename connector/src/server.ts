@@ -10136,7 +10136,7 @@ export function createMtrackServer(options: MtrackServerOptions): McpServer {
     {
       title: 'Save validated microtubule curation output',
       description:
-        `Used by the docked viewer panel when a person presses Save or Save log; do not call it yourself. Saves one checked viewer export, corrections log or table beside the tracking file the viewer shows, under a fixed name, replacing an earlier save of the same kind.`,
+        `Used by the docked viewer panel when a person presses Save for a table, the curation log or ground truth in the File menu, or Save marks… in the Marks tab; do not call it yourself. Saves the checked file beside the tracking file the viewer shows, under a fixed name, replacing an earlier save of that kind.`,
       inputSchema: saveInput,
       outputSchema: mtrackSaveResultSchema,
       annotations: {

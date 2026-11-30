@@ -125,7 +125,7 @@
     "theme": "light",
     "gallery_id": "sha256:6b3d134ffbdd96cf779a8a02b91012824760c285f3c032bbe598e53f3c995afc",
     "template_sha256": "d818f14c931189f4107f110b5335592cda6644c0eebdd30c38a38ce1a6ed9f31",
-    "generated_at": "2026-11-30T16:50:14Z",
+    "generated_at": "2026-11-30T19:31:29Z",
     "items": [
       {
         "id": "item-01",
@@ -305,7 +305,7 @@
     "semantic_version": "0.1.1",
     "source_revision": null,
     "source_dirty": null,
-    "source_tree_sha256": "58e6c02fe04d2cfcb373dc1fb0823d504a47d6f047a6f27e7bd173b0d8b6642c",
+    "source_tree_sha256": "cf56c9bb875996a8cf265c8c17d8469c75c1577ed874a3ec91e2e9b65bb4ebeb",
     "python_version": "3.12.13",
     "platform": "macOS-27.2.1-arm64-arm-64bit",
     "implementation": "cpython",
@@ -325,7 +325,7 @@
     "README.md": 3980
   },
   "file_sha256": {
-    "review-gallery.html": "d16c0759036c2513ba0379fd90dda06f8cd5bf3e5eb7685bfd6fad5e00769a54",
+    "review-gallery.html": "4ad6dbfea53280e60d94993c143001682a716291597eb2bd4514d56de424c958",
     "README.md": "8d5b68fe9448b79a009ecc9436d56e61bea08db3f070d8c0ca75ee9cffeab603"
   }
 }

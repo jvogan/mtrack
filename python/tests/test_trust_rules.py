@@ -229,6 +229,63 @@ def test_the_narrower_distance_never_piles_the_steps_up() -> None:
     assert line == "Growth rate withheld: comets are too close together to follow from frame to frame; image faster (shorter frame interval)."
 
 
+# The opening QC writes when the gate is over twice the 95th-percentile step.
+_WIDE = Flag("warn", "linking_too_permissive",
+             "The linking distance far exceeds the observed steps; compare results at a "
+             "narrower distance. Detail.")
+
+
+def _no_narrower_qc(**overrides):
+    # A 20 µm/min comet steps 18 px, past the 17.7 px distance, so no narrower
+    # distance meets the step-size floor.
+    return _link_qc(expected_step_px_at_20um_min=18.0,
+                    linking_gate_vs_expected_step=17.7 / 18.0, **overrides)
+
+
+def test_a_wide_gate_caveat_advises_narrowing_only_when_a_narrower_distance_exists() -> None:
+    qc = _no_narrower_qc()
+    assert trust.linking_triggers(qc) == {"gate_wide"}
+    assert trust.linking_rerun_px(qc) is None
+    block = trust.assess_trust(qc, GROWTH, [_WIDE])
+    for quantity in trust.QUANTITIES:
+        entry = block[quantity]
+        assert entry["status"] == "usable_with_caveats"
+        assert [r["code"] for r in entry["blocking"]] == []
+        reason = entry["caveats"][0]
+        assert reason["code"] == "linking_too_permissive"
+        # A caveat keeps the cause alone, so the line stays within its word budget.
+        assert reason["reason"] == "The linking distance far exceeds the observed steps."
+        assert len(entry["line"].split()) <= trust.LINE_MAX_WORDS, entry["line"]
+        for text in (reason["reason"], entry["line"], entry["next_step"]):
+            assert "narrower distance" not in text and "tighter" not in text, text
+    # With a narrower distance above the floor, the flag's advice stands.
+    wide = _link_qc()
+    assert trust.linking_rerun_px(wide) == pytest.approx(13.3)
+    caveat = trust.assess_trust(wide, GROWTH, [_WIDE])["growth_rate"]["caveats"][0]
+    assert caveat["reason"] == (
+        "The linking distance far exceeds the observed steps; compare results at a "
+        "narrower distance.")
+
+
+def test_a_withheld_rate_gives_no_tighter_distance_than_the_floor_allows() -> None:
+    qc = _no_narrower_qc(fraction_tracks_suspect_merge=0.3)
+    assert trust.linking_rerun_px(qc) is None
+    block = trust.assess_trust(qc, GROWTH, [_MERGE])
+    clause = ("some tracks look like two joined spots, inflating speeds; narrowing would "
+              "miss a 20 µm/min comet stepping 18.0 px per frame")
+    for quantity in trust.QUANTITIES:
+        entry = block[quantity]
+        assert entry["status"] == "withheld"
+        assert [r["code"] for r in entry["blocking"]] == ["linking_too_permissive"]
+        assert entry["blocking"][0]["reason"] == clause[:1].upper() + clause[1:] + "."
+        assert entry["line"].endswith(f" withheld: {clause}.")
+    # A narrower distance above the floor keeps the flag's advice in the reason.
+    narrower = trust.assess_trust(_link_qc(fraction_tracks_suspect_merge=0.3), GROWTH, [_MERGE])
+    assert narrower["growth_rate"]["blocking"][0]["reason"] == (
+        "Some tracks look like two joined spots, inflating speeds; re-run with a "
+        "tighter linking distance.")
+
+
 # --------------------------------------------------------------------------- #
 # Drift (S1)
 # --------------------------------------------------------------------------- #

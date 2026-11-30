@@ -2746,6 +2746,11 @@ details.sec-verdict .verdict { margin: var(--mt-s2) 0 0; font-size: var(--mt-t-u
 .mt-marks-panel { display: grid; gap: 10px; padding: var(--mt-s3) var(--mt-gutter); }
 .mt-marks-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .mt-marks-actions > .btn { padding-inline: 8px; }
+/* A wider sans font (DejaVu Sans on Linux) needs this to keep the four
+   actions on one row in a 420 px window. */
+@media (max-width: 619px) {
+  .mt-marks-actions > .btn { padding-inline: 6px; }
+}
 .mt-paste { display: grid; gap: 6px; }
 .mt-paste[hidden], .mt-marks-panel [hidden] { display: none; }
 .mt-paste-msg, .mt-marks-msg { margin: 0; font-size: var(--mt-t-meta); color: var(--mt-ink-2); }

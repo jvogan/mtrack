@@ -1163,6 +1163,26 @@ def _linking_line(text: str, qc: Mapping[str, Any]) -> str:
     )
 
 
+def _linking_reason(opening: str, qc: Mapping[str, Any], blocks: bool) -> str:
+    """The ``linking_too_permissive`` reason, advising narrowing only when it is possible.
+
+    The flag's opening names its cause, then advice that narrows the linking
+    distance ("compare results at a narrower distance", "re-run with a tighter
+    linking distance"). When a distance is recorded and :func:`linking_rerun_px`
+    finds no narrower one, a withheld quantity's reason takes the clause
+    :func:`_linking_line` gives its line instead, so the two agree, and a
+    caveat keeps the cause alone. An opening with no advice clause, or a
+    narrower distance that exists, leaves the opening as it is.
+    """
+    head, separator, _advice = opening.partition("; ")
+    gate = _finite(qc.get("linking_distance_px"))
+    if not separator or gate is None or gate <= 0 or linking_rerun_px(qc) is not None:
+        return opening
+    if not blocks:
+        return head + "."
+    return _linking_line(_clause(opening), qc) + "."
+
+
 def advised_linking_px(
     qc: Mapping[str, Any], block: Optional[Mapping[str, Any]] = None
 ) -> Optional[float]:
@@ -2609,6 +2629,7 @@ def assess_trust(
             # crowding and merge measures, which would show mislinking, are
             # clear.
             effects = {quantity: CAVEAT for quantity in QUANTITIES}
+            reason = _reason(code, "flag", _linking_reason(reason["reason"], qc, False))
         elif code == "linking_too_permissive":
             linking_blocked = True
             if crowding_fired(qc):
@@ -2617,6 +2638,8 @@ def assess_trust(
                 # older opening ("Withhold speeds/rates; sweep wider gates"),
                 # which a reassessment would otherwise repeat.
                 reason = _reason(code, "flag", CROWDING_OPENING)
+            else:
+                reason = _reason(code, "flag", _linking_reason(reason["reason"], qc, True))
         elif code == "drift_uncorrected" and drift_explains_motion(qc) is not None:
             # Every track moves with the measured shift: the reason that says
             # so (motion_explained_by_drift) names both causes and advises no

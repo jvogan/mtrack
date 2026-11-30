@@ -368,10 +368,16 @@ jobs:
           node viewer/precision-check.mjs
           node viewer/fmtsig-twins-check.mjs
           # The viewer's numbers and plots after a rejection, then its display
-          # controls, narrow layouts and pixel readout. Both read the committed
-          # demo, which python/tests/test_viewer_demo.py holds to this build.
+          # controls, narrow layouts and pixel readout, then its marks: drawn,
+          # copied, saved, reopened and read by both languages. All three read
+          # the committed demo, which python/tests/test_viewer_demo.py holds to
+          # this build.
           node viewer/plots-check.mjs examples/viewer-demo.html
           node viewer/controls-check.mjs examples/viewer-demo.html
+          node viewer/marks-check.mjs --python "$(command -v python)" examples/viewer-demo.html
+          # Marks in source frames and pixels, their files and the tracks they
+          # find, without a browser.
+          node --test viewer/marks-drawing-check.mjs
           # Exercise growth-rate display for usable, withheld and legacy results.
           python -m mtrack synth --preset crowded --frame-interval-s 6 \
             -o "${RUNNER_TEMP}/trust-crowded" \
@@ -428,6 +434,8 @@ jobs:
           node viewer/pixel-centre-check.mjs --python "$(command -v python)"
           # Check detection marks, per-track direction colours and CSV calibration.
           node viewer/comet-key-check.mjs --python "$(command -v python)"
+          # The caveat ring's key counts the tracks its words are true of.
+          node viewer/ring-label-check.mjs
           # The two committed offline review pages. python/tests holds each
           # page's bytes to its generator; these prove the pages work in a
           # browser: tiles, shared playback, cell filters, no network.

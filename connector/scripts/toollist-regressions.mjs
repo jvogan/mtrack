@@ -169,13 +169,20 @@ export async function testWhatTheAssistantIsHanded({ modules, withClient, pass }
   const whole = modules.trackReply.trackReplyText(printed, undefined, 'Files', []);
   assert.match(whole, /^Region: 1 shape/mu, 'without the region sentence the command line\'s region line was dropped');
   // The plane line in fewer words, and a step line 1 already gives is not said again.
+  // What `mtrack track` prints on plane 25 of the lattice light-sheet z-stack (the movie path shortened).
   const plane = modules.trackReply.trackReplyText([
-    'Growth rate withheld (221 segments in 217 of 340 tracks): comets are too close to follow; image faster (shorter frame interval).',
+    'Growth rate withheld (221 segments in 217 of 340 tracks). Comets are too close to follow and may leave this plane between frames; image faster (shorter frame interval).',
     'Z: plane 25 of 51 (planes count from 0); a comet leaving this plane ends its track there.',
-    'Next: Image faster (shorter frame interval): at this interval no shorter linking distance helps; --verbose prints every measurement.',
+    "Next: Image faster (shorter frame interval): the current detections leave no narrower linking distance to recommend; for each measurement's spread, run mtrack track /data/demo/zstack/hela_eb3_lattice_lightsheet.ome.tif --z=25 --orientation-source=net_displacement --verbose",
   ].join('\n'), undefined, 'Files', [], 'viewer.json');
-  assert.match(plane, /^Z: plane 25 of 51, counted from 0; leaving it ends a track\.$/mu, plane);
+  assert.match(plane, /^Z: plane 25 of 51, counted from 0\.$/mu, plane);
   assert.match(plane, /^Next: mt_export_viewer on viewer\.json \(below\) shows the tracks\.$/mu, plane);
+  // When line 1 does not say a comet may leave the plane, the plane line says it: the same plane at --max-distance-px 6.
+  const gate = modules.trackReply.trackReplyText([
+    'Growth rate withheld (183 segments in 179 of 314 tracks). Steps between frames reach the 0.60 µm (6.00 px) linking distance: 95th percentile at 86% of it (bound 80%). Re-run with ≥ 0.90 µm (9.0 px).',
+    'Z: plane 25 of 51 (planes count from 0); a comet leaving this plane ends its track there.',
+  ].join('\n'), undefined, 'Files', []);
+  assert.match(gate, /^Z: plane 25 of 51, counted from 0; leaving it ends a track\.$/mu, gate);
   // K4: a movie count shared by every biology row is said once.
   const single = modules.replyText.biologyBlock({ lines: ['Tracked growth lifetime: 8.0 s (1).', 'Comet density: 33.5 per 100 µm² (1).', 'Comet density usable with caveats: up to 41% of marks are noise.'], shown: 2 });
   assert.deepEqual(single, ['Values for this movie:', 'Tracked growth lifetime: 8.0 s.', 'Comet density: 33.5 per 100 µm².', 'Comet density usable with caveats: up to 41% of marks are noise.']);

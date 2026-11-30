@@ -3731,12 +3731,17 @@ def write_groundtruth(gt: GroundTruth, path: str | os.PathLike[str]) -> Path:
 
 
 def read_groundtruth(path_or_doc: Any) -> GroundTruth:
-    """Read a ``mtrack.groundtruth.v1`` document in the **documented** shape.
+    """Read a ``mtrack.groundtruth.v1`` document from a path or a parsed dict.
 
-    Accepts a path or an already-parsed dict, so the JSON the viewer downloads
-    can be fed straight in. Unlike :func:`mtrack.synth.read_groundtruth` this
-    does not require the simulator's extra position columns, which a human
-    curator cannot produce — those exist only for synthetic movies.
+    Taking an already-parsed dict lets the JSON the viewer saves be passed in
+    directly. The document must pass the checks both shapes share
+    (:func:`_validate_groundtruth_document`). The reader keeps one position
+    per point (``y_px``, ``x_px``); a simulated document's ``peak_*``,
+    ``centroid_*`` and ``tip_*`` columns and ``microtubules`` block are not
+    read. :func:`mtrack.synth.read_groundtruth` takes a path only and reads
+    both shapes: it passes a document with no simulator point columns,
+    ``params`` or ``microtubules`` to this reader, so that result has none of
+    the simulator's columns, and it keeps them for a simulated document.
     """
     if isinstance(path_or_doc, dict):
         doc = path_or_doc

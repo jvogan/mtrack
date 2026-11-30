@@ -312,7 +312,8 @@ Each item starts with what you will see.
    $PY viewer/make_demo.py
    $PY scripts/demo_review_gallery.py
    $PY scripts/demo_region_context.py
-   $PY scripts/demo_eb3_kymograph.py   # needs data/eb3_timelapse.tif
+   $PY scripts/demo_eb3_kymograph.py       # needs data/eb3_timelapse.tif
+   $PY scripts/demo_lattice_kymograph.py   # needs data/elife-51992-video1.mp4
    $PY connector/fixtures/make-curated-unknown-count-fixture.py
    ```
 
@@ -322,8 +323,14 @@ Each item starts with what you will see.
    or the release workflow finds it stale.
 
    `test_the_tour_manifest_pin_is_verifiable` passes again only after
-   `viewer/record-demo.mjs` rewrites `examples/demo/synthetic-tour/manifest.json`,
-   and that script needs Playwright (`docs/RELEASE.md` §2).
+   `examples/demo/synthetic-tour/manifest.json` records the new source page,
+   and no script writes that file. Run the commands in its `reproduce` and
+   `animation.reproduce` fields; `viewer/record-demo.mjs` records into
+   `out/demo/` and needs Playwright (`docs/RELEASE.md` §2). Copy the five
+   listed stills from `out/demo/synthetic-tour/stills/`, then edit the
+   manifest's pins: the source page's bytes and hash, its
+   `source_tree_sha256`, and the bytes and hash of each still and of the GIF
+   that changed, with the GIF's observed frames.
 3. **`node viewer/build.mjs --check` prints `stale
    python/src/mtrack/_viewer_assets.py`.** The viewer source changed without a
    rebuild. Run `node viewer/build.mjs`.

@@ -450,9 +450,9 @@ Temporary files remain owner-only while their data is written.
     //
     // `detection_threshold_source` copies `params.detect_suggestion.
     // threshold_source`. `suggest_params` writes "null_floor": the
-    // simulated-noise floor chooses (SCIENCE.md §5.5). A result written by an
-    // earlier version can hold "knee", "static_background" or
-    // "static_background_unresolved". The two `static_background*` values mean
+    // simulated-noise floor chooses (SCIENCE.md §5.5). A result file can also
+    // hold "knee", "static_background" or "static_background_unresolved",
+    // which this version reads and does not write. The two `static_background*` values mean
     // the count-versus-threshold sweep ran and never plateaued, so a proxy
     // chose the threshold; the `detection_count_threshold_dependent` flag fires
     // for them whatever the slope. Values below are the `realistic_tirf` preset.
@@ -694,11 +694,9 @@ declared Y outside the plausible range is a contradiction: the metadata pixel
 size is withheld and `no_calibration` raised. A reader must never adopt the X
 spacing for both axes of a file that declares a different Y. Doing so
 reports every distance, speed and per-length frequency wrong by the pixel aspect
-ratio, silently and with metadata-grade provenance. All three TIFF readers did
-exactly that until 2026-08-02, because none of them read `YResolution`,
-`PhysicalSizeY` or `YCalibration` at all, and the fixture that should have caught
-it wrote Y equal to X. Resampling keeps this field a scalar and every consumer
-correct; carrying two sizes would widen it to a pair and every consumer with it.
+ratio, silently and with metadata-grade provenance. The three TIFF readers take
+Y from `YResolution`, `PhysicalSizeY` or `YCalibration`. Resampling keeps this
+field a scalar and every consumer correct; carrying two sizes would widen it to a pair and every consumer with it.
 Note "per-axis provenance" elsewhere in this document means **spatial versus
 temporal** — `pixel_size_source` and `frame_interval_source` — and never X versus Y.
 `z_reduction` records the load-time Z policy as null, `max`, `mean`, `middle`,
@@ -1233,9 +1231,8 @@ recomputes the summary with it.
 again when curation adds its flags), and writes it into the result. Every
 surface prints what it says and decides nothing for itself. Withholding governs
 what a surface prints, not what is stored: a withheld `growth_rate_um_min`
-stays in `summary`. A result written before `qc.trust` existed has no such
-key. The pages and the connector report it as before, with one sentence saying
-it predates the trust status. In Python, `mtrack.trust.trust_for_result` gives
+stays in `summary`. When a result has no `qc.trust` key, the pages and the
+connector add one sentence saying it predates the trust status. In Python, `mtrack.trust.trust_for_result` gives
 it a status by the current rule, and `mtrack table` uses that. A `qc.trust` of
 the wrong shape (§8.1 lists the checks) is unreadable: the tracking page, the
 gallery and the region page print no number for it and say "status
@@ -1364,7 +1361,7 @@ samples omitted from the slope do not count. Reversals confined to other
 tracks or fitted phases do not affect a clean growth fit. Curation keeps
 the original fit-noise parameter for this screen while clearing pooled gap
 counts. The boolean and growth counts are null when the reversal check cannot
-run. When an older result records a collapse but lacks the boolean or counts,
+run. When a result records a collapse but lacks the boolean or counts,
 reassessment rebuilds them from saved points, segments and fitting parameters;
 if reconstruction is unavailable, the growth rate is withheld.
 
@@ -1379,7 +1376,8 @@ of the named assay's band, or 20 µm/min). The second floor is an assumption
 that governs only the advice: on the real EB3 movie, whose steps fill any
 distance set, repeated narrowing otherwise cleared every check at 7 px, a
 third of a 20 µm/min step. When a floor reaches the gate, the reason is
-terminal.
+terminal: a withheld rate's reason and line say why no narrower distance is
+advised, and a caveat names the wide gate alone.
 `few_tracks` withholds the growth rate only when its median rests on fewer than
 12 growth segments; from 12 to 29 it is a caveat whose opening names the count.
 The count is of segments, the values the median is taken over, so a labelled
@@ -1456,7 +1454,7 @@ not a validation against ground truth.
 | `orientation_unresolved` | `warn` | Labelled-tip dynamics were requested without a biological minus-to-plus direction. Segmentation and every direction-dependent rate or transition were withheld because the first observed phase could be shrinkage and silently invert all labels. Supply a reviewed `growth_direction_yx`, or explicitly opt into the documented `first_phase` convention. |
 | `many_short_tracks` | `warn` | >25% of tracks have fewer real detections than the min-length filter |
 | `linking_too_permissive` | `warn` | too many detections have a same-frame competitor inside the gate; the gate is >2× observed step p95 or >3× the 20 µm/min physical anchor; or >15% of tracks show an outlier step coincident with a >90° reversal |
-| `detection_count_threshold_dependent` | `warn` | the detection count moves faster than the threshold that produced it: `detection_count_log_slope` exceeds `thresholds.max_detection_count_log_slope` (2.5). The count is set by the threshold rather than by the movie, so every quantity derived from those detections is too. The message quotes the count at the chosen threshold and at a lower rung, and says to read the overlay before quoting any derived number. Also raised, with its own message, when `detection_threshold_source` is `static_background` or `static_background_unresolved` (an earlier version's no-plateau selection, which the frame window can move), whatever the local slope, including when that slope is `null`. Raised only when `suggest_params` chose the threshold the detector used (SCIENCE.md §5.5) |
+| `detection_count_threshold_dependent` | `warn` | the detection count moves faster than the threshold that produced it: `detection_count_log_slope` exceeds `thresholds.max_detection_count_log_slope` (2.5). The count is set by the threshold rather than by the movie, so every quantity derived from those detections is too. The message quotes the count at the chosen threshold and at a lower rung, and says to read the overlay before quoting any derived number. Also raised, with its own message, when `detection_threshold_source` is `static_background` or `static_background_unresolved` (a no-plateau selection, which the frame window can move; this version reads these sources and does not write them), whatever the local slope, including when that slope is `null`. Raised only when `suggest_params` chose the threshold the detector used (SCIENCE.md §5.5) |
 | `no_detections` | `warn` | the run has zero detections to link (the detector fired zero times, a region of interest excluded every detection, or supplied detections have no row on an analysed frame) and nothing downstream survived, so every count, rate and frequency in the result is the absence of data, not a measurement of zero. Raised only when the count is *known* to be zero: a result whose detection table was never written records `n_detections: null` and does not raise it. **The message carries the remedy and a consumer must reproduce it, not summarise it** — the remedy depends on how the threshold was chosen, which `params.detect.threshold_snr_source` and `params.detect_suggestion` record, and only the message turns that into an action. Seven branches. When a region of interest excluded every detection the field had: under a supplied `threshold_snr` that differs from the auto-selected one, the message quotes both and says to re-run at the measured value and to check the region's vertices; when no suggestion was recorded and `threshold_snr_source` is `user` or `detector_default`, it says the threshold was not measured on this movie, to run `mtrack suggest` or re-run with `auto_params` on and no `threshold_snr`, and to check the vertices; otherwise it says the detector is not what to change and to check the vertices or analyse the whole field. When the detections were supplied by another tool and none lies on an analysed frame, the message says to check that tool's output and threshold. Otherwise: a supplied `threshold_snr` overrode the auto-selected one (re-run at the measured value, quoted with its plausible range and noise-only floor); the auto-selected threshold was the one used and still found nothing (**the threshold is not what to change** — check the channel, the z-plane and the background, because lowering it further has little room before it admits noise); no suggestion was recorded (there is no measured range to quote — run `mtrack suggest`). Every branch states that pooling more cells or more fields of view cannot help. Each branch's action falls inside the first 399 characters, which is all a consumer reproducing the message under a 400-character bound will show |
 | `low_snr` | `warn` | mean SNR < 3 |
 | `drift_uncorrected` | `warn` | drift was **reliably estimated**, exceeds 0.5 px/frame, and correction was off |
@@ -1486,27 +1484,24 @@ not a validation against ground truth.
 | `dynamics_stale_after_curation` | `warn` | one or more geometry operations changed a track, so original phase boundaries and rates were withheld. Run full dynamics over the curated points before quoting phases, transitions, frequencies, or dynamicity |
 | `curation_log_inconsistent` | `warn` | the curation log does not describe the curated result. Two causes, each named in the message: one or more well-formed operations could not be applied at their place in the log and were skipped, so the curated tracks are not what the log describes; or, under non-strict replay (`strict=False`, `apply-curation --permissive`), the log's `track_status` map disagrees with the verdicts its operations produce, and every status and verdict count comes from the operations (strict replay refuses such a log). Read the message before using the result |
 
-Four rules govern this table, all learned the hard way:
+Four rules govern this table:
 
-1. **A flag may not quote a number that has not been bounds-checked.** `drift_uncorrected` once reported a fabricated 9.5 px/frame drift — derived from phase correlation on a movie with nothing correlatable — and advised a correction that would have shifted frames off the field. Hence the split into `drift_uncorrected` (estimate trusted) and `drift_not_estimable` (estimate rejected). QC validates its own inputs against physical bounds before quoting them.
+1. **A flag may not quote a number that has not been bounds-checked.** Phase correlation on a movie with nothing correlatable can return a drift that is not there, and correcting by it would shift frames off the field. So `drift_uncorrected` quotes an estimate that passed its bounds, and `drift_not_estimable` reports one that failed them. QC validates its own inputs against physical bounds before quoting them.
 2. **Flags describe the analysis, not the biology.** `implausible_speed` identifies a value outside the assay reference band. That alone establishes neither tracking error nor a biological discovery; inspect the source and context before interpreting it.
 3. **A flag may not assert a measurement that did not happen, and may not offer advice that
-   cannot help.** A run at `threshold_snr=100` detected nothing and still reported
-   `segments_from_comets` — "Dynamics were measured from EB-comet tracks" — beside `few_tracks`,
-   whose only advice was "Pool more cells or more fields of view". Every message that presupposes
-   a population now reads `n_detections`, `n_tracks`, `n_tracks_analysed` and the segment count
+   cannot help.** Every message that presupposes
+   a population reads `n_detections`, `n_tracks`, `n_tracks_analysed` and the segment count
    first, and names the stage that emptied rather than the last one. The rule binds readers as
-   well as authors: a consumer that paraphrases a flag's remedy into advice of its own will
-   eventually paraphrase the wrong branch. `connector/src/text.ts` summarised `no_detections` as
-   "the detection threshold is what to change" and thereby told a reader to lower an
-   auto-selected threshold until it admitted noise.
+   well as authors: a consumer that paraphrases a flag's remedy into advice of its own can
+   paraphrase the wrong branch, for example by telling a reader to lower an auto-selected
+   detection threshold until it admits noise.
 4. **A message opens with one plain sentence in a biologist's words.** The sentence describes
    the finding in at most 15 words, and the explanation follows. When the opening contains
    advice, the trust line uses the semicolon to separate it from the cause. A flag with
    several causes gets one opening per cause, each true on
    its own path. `python/tests/test_flag_messages_open_with_one_plain_sentence.py` walks every
-   flag and holds each opening to this. A first-time reader reads the first sentence and stops;
-   before this rule the action arrived after 80 to 200 words of detail.
+   flag and holds each opening to this. A first-time reader reads the first sentence and stops,
+   so that sentence carries the finding and any action, ahead of the detail.
 
 ---
 
@@ -2126,14 +2121,16 @@ null. When
 ```
 
 `kneeFound` is true when the floor was measured from the movie's noise
-(SCIENCE.md §5.5). A result written by an earlier version can carry
-`"source": "knee"` with a `knee` value, or a `static_background` source.
+(SCIENCE.md §5.5). A result file can also carry `"source": "knee"` with a
+`knee` value, or a `static_background` source; this version reads both and
+writes neither.
 
 `thresholdSnr` is not necessarily the value the run used: a person's
 `threshold_snr` or the detector's default can replace it, and
 `appliedThresholdSource` then reads `user` or `detector_default`. When a
-result written by an earlier version records a no-plateau selection, the reply
-carries a `THRESHOLD CAVEAT` line. It calls
+result records a no-plateau selection (a `static_background` source, which
+this version reads and does not write), the reply carries a `THRESHOLD CAVEAT`
+line. It calls
 the value "the selected threshold" only when `appliedThresholdSource` is
 `suggested`, or when it is null and `appliedThresholdSnr` equals `thresholdSnr`
 or is null. When `appliedThresholdSource` is null and the two values differ,
@@ -2180,8 +2177,7 @@ sentence, and `flagsNote` says the full messages are in the result file.
 
 This is deliberately narrower than forwarding `params`: arbitrary nested
 configuration remains outside the MCP projection. If `kneeFound` is false and
-the source or note identifies a no-plateau static-background selection (a
-result written by an earlier version), every
+the source or note identifies a no-plateau static-background selection, every
 connector text surface that presents the document prepends a `THRESHOLD
 CAVEAT` before counts or dynamics. The caveat names the selected starting
 value, preserves the plausible range when available, and says how to override
@@ -2912,8 +2908,8 @@ first-occurrence order, independent of the track table's row limit. A value
 is the median fitted speed in µm/min of that track's growth segments marked
 `counts_for_growth_rate`. An excluded track has a null value. The column is
 omitted when the movie has no eligible tracks or its growth rate cannot be
-used. For older results with the recorded fit and minimum, the producer can
-recover missing eligibility flags from the acquired-frame detections.
+used. For a result that lacks the eligibility flags but records the fit and
+minimum, the producer can recover the flags from the acquired-frame detections.
 
 `trust` copies each `status` and `line` from the result's `qc.trust`
 (§1, "Trust per quantity"); `gallery.build_payload` applies no rule of its

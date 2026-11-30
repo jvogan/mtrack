@@ -28,24 +28,24 @@ const CONTROL_STDOUT = 'Growth rate: 19.8 µm/min ±4%, usable (1224 segments in
   + 'wrote x/result.json\n';
 // What `mtrack track` printed through the connector on three demo movies whose replies
 // came out over 60 words above the files: the taxol neuron, plane 25 of the
-// lattice light-sheet z-stack, and a movie with no calibration. The movie paths are shortened.
+// lattice light-sheet z-stack, and the control neuron saved as a TIFF with no calibration. The movie paths are shortened.
 const OVER_60 = {
-  tax0: 'Growth rate: 15.8 µm/min, usable with caveats (464 segments in 440 of 567 tracks); drift could not be checked: no fixed features; expected error unknown.\n'
+  tax0: 'Growth rate: 15.8 µm/min, usable with caveats (464 segments in 440 of 567 tracks). Drift could not be checked: no fixed features; expected error unknown.\n'
     + "Comet disappearance rate: 8.7 per min of growth after a comet's fifth detection (430 endings); usable with caveats.\n"
     + 'Marker: EB comets, judged from the image.\n'
     + "Next: For each measurement's spread, run mtrack track /data/demo/neurons/Tax_220412_cell0000_after.ome.tif --orientation-source=net_displacement --verbose\n"
     + 'wrote x/result.json\n',
-  hz25: 'Growth rate withheld (221 segments in 217 of 340 tracks): comets are too close to follow and may leave this plane between frames; image faster (shorter frame interval).\n'
+  hz25: 'Growth rate withheld (221 segments in 217 of 340 tracks). Comets are too close to follow and may leave this plane between frames; image faster (shorter frame interval).\n'
     + 'Z: plane 25 of 51 (planes count from 0); a comet leaving this plane ends its track there.\n'
     + 'Withheld: comet disappearance rate.\n'
     + 'Marker: EB comets, judged from the image.\n'
-    + "Next: Image faster (shorter frame interval): at this interval no shorter linking distance helps; for each measurement's spread, run mtrack track /data/demo/zstack/hela_eb3_lattice_lightsheet.ome.tif --z=25 --orientation-source=net_displacement --verbose\n"
+    + "Next: Image faster (shorter frame interval): the current detections leave no narrower linking distance to recommend; for each measurement's spread, run mtrack track /data/demo/zstack/hela_eb3_lattice_lightsheet.ome.tif --z=25 --orientation-source=net_displacement --verbose\n"
     + 'wrote x/result.json\n',
-  nocal: 'Track speed: 1.9 px/frame (1364 tracks); pixel size and frame interval unknown: give --pixel-size-um and --frame-interval-s for µm/min.\n'
+  nocal: 'Track speed: 1.9 px/frame (1364 tracks); pixel size and frame interval unknown.\n'
     + 'Pixels and frames only; µm and seconds need calibration.\n'
     + 'Marker: EB comets, judged from the image.\n'
     + 'Axes: planes read as time; pass --axes ZYX if they are z slices.\n'
-    + "Next: For each measurement's spread, run mtrack track /data/plain.tif --orientation-source=net_displacement --pixel-size-um=UM_PER_PIXEL --frame-interval-s=SECONDS_PER_FRAME --verbose\n"
+    + "Next: For µm/min, replace UM_PER_PIXEL and SECONDS_PER_FRAME with your microscope's values and run mtrack track /data/plain.tif --pixel-size-um=UM_PER_PIXEL --frame-interval-s=SECONDS_PER_FRAME --verbose\n"
     + 'wrote x/result.json\n',
 };
 
@@ -97,22 +97,27 @@ export async function testTrackReplyIsShort({ scratch, pass = () => {} }) {
   // spread becomes one tool; a step line 1 already gives is not said again; the line that says
   // the run stays in pixels and frames goes when line 1 names both unknowns.
   const expected = {
-    tax0: [/^Growth rate: 15\.8 µm\/min, usable with caveats \(464 segments in 440 of 567 tracks\); drift could not be checked: no fixed features; expected error unknown\.$/mu,
+    tax0: [/^Growth rate: 15\.8 µm\/min, usable with caveats \(464 segments in 440 of 567 tracks\)\. Drift could not be checked: no fixed features; expected error unknown\.$/mu,
       /^Comet disappearance rate: 8\.7 per min of growth after a comet's fifth detection \(430 endings\); usable with caveats\.$/mu],
-    hz25: [/^Growth rate withheld \(221 segments in 217 of 340 tracks\): comets are too close to follow and may leave this plane between frames; image faster \(shorter frame interval\)\.$/mu,
+    hz25: [/^Growth rate withheld \(221 segments in 217 of 340 tracks\)\. Comets are too close to follow and may leave this plane between frames; image faster \(shorter frame interval\)\.$/mu,
       /^Z: plane 25 of 51, counted from 0\.$/mu, /^Withheld: comet disappearance rate\.$/mu],
-    nocal: [/^Track speed: 1\.9 px\/frame \(1364 tracks\); pixel size and frame interval unknown: give the pixel size in µm and the frame interval in s for µm\/min\.$/mu,
+    nocal: [/^Track speed: 1\.9 px\/frame \(1364 tracks\); pixel size and frame interval unknown\.$/mu,
       /^Axes: planes read as time; say if they are z slices\.$/mu],
   };
+  // The uncalibrated run's one step asks for the two values, with the viewer or without it.
+  const asksForCalibration = { nocal: 'Next: Give the pixel size and frame interval for µm/min.' };
   for (const [name, stdout] of Object.entries(OVER_60)) {
     const reply = trackReplyText(stdout, { table: fixture.biology_table, withheld: [] }, tail, [], 'viewer.json');
     assert(wordsAboveFiles(reply) <= ABOVE_FILES_LIMIT, `${name}: ${wordsAboveFiles(reply)} words above the files:\n${reply}`);
     for (const line of expected[name]) assert.match(reply, line, `${name} lost a line:\n${reply}`);
-    assert.match(reply, /^Marker: EB comets, judged from the image\.\nNext: mt_export_viewer on viewer\.json \(below\) shows the tracks\.\n\nFiles\n|^Marker: EB comets, judged from the image\.\nAxes: [^\n]+\nNext: mt_export_viewer on viewer\.json \(below\) shows the tracks\.\n\nFiles\n/mu, reply);
-    assert.doesNotMatch(reply, /--|verbose|mtrack track|spread|Pixels and frames only|shorter linking distance/u, reply);
+    const next = asksForCalibration[name] ?? 'Next: mt_export_viewer on viewer.json (below) shows the tracks.';
+    const ending = reply.slice(reply.indexOf('Marker: EB comets, judged from the image.\n')).split('\n');
+    assert.deepEqual(ending.filter(line => !line.startsWith('Axes: ')).slice(0, 4), ['Marker: EB comets, judged from the image.', next, '', 'Files'], reply);
+    assert.doesNotMatch(reply, /--|verbose|mtrack track|spread|Pixels and frames only|narrower linking distance|UM_PER_PIXEL/u, reply);
     assert.equal(reply.match(/^Next: /gmu)?.length, 1);
-    // Without the viewer, the one step is every number in mt_summarize.
-    assert.match(trackReplyText(stdout, { table: fixture.biology_table, withheld: [] }, tail), /^Next: mt_summarize has every number\.$/mu);
+    // Without the viewer, the one step is every number in mt_summarize, or the two values.
+    const alone = trackReplyText(stdout, { table: fixture.biology_table, withheld: [] }, tail);
+    assert.equal(alone.match(/^Next: .*$/mu)?.[0], asksForCalibration[name] ?? 'Next: mt_summarize has every number.', alone);
     // The limit is 60: one word more fails.
     assert.throws(() => assert(wordsAboveFiles(`${reply.split('\n\nFiles')[0]}${' w'.repeat(61 - wordsAboveFiles(reply))}`) <= ABOVE_FILES_LIMIT));
   }
