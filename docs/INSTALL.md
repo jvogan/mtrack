@@ -12,7 +12,7 @@ and the viewer, in Claude Code, Claude Science or another MCP host.
 | mtrack in Codex or another MCP host | §1, then [MCP_HOSTS.md](MCP_HOSTS.md) or [CODEX_QUICKSTART.md](CODEX_QUICKSTART.md) |
 
 What to ask once it is installed is in the README's
-[What you can do](../README.md#what-you-can-do) and in the [Claude Science quick start](CLAUDE_SCIENCE_QUICKSTART.md#the-first-thing-to-ask).
+[Work with your agent](../README.md#work-with-your-agent) and in the [Claude Science quick start](CLAUDE_SCIENCE_QUICKSTART.md#the-first-thing-to-ask).
 
 ## Requirements
 

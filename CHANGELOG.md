@@ -6,12 +6,12 @@ All notable changes are recorded here. The project follows semantic versioning.
 
 The first public release. mtrack:
 
-- Saves marks for named and unnamed results, and opens new saved marks in the
-  live viewer with protection for unsaved edits and concurrent saves.
 - Measures microtubule growth and dynamics in time-lapse movies. It detects
   comets frame by frame, links them into tracks, splits each track into growth
   segments, the stretches where the comet moves steadily forward, and reports
-  their median speed with a verdict on whether you can quote it.
+  their median speed.
+- Saves marks for named and unnamed results, and opens new saved marks in the
+  live viewer with protection for unsaved edits and concurrent saves.
 - Reports the comet disappearance rate, compares conditions with a 95%
   confidence interval, and divides a cell into regions with a rate for each.
 - Surveys every plane of a z-stack, tracks the planes with the most comets

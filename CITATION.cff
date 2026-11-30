@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Cite the commit you cloned, the source_tree_sha256 recorded in the result, and the primary biological methods relevant to your analysis."
 title: "mtrack: microtubule growth and dynamics from time-lapse movies"
-abstract: "mtrack measures microtubule growth and dynamics in time-lapse movies: it tracks growing microtubule ends, such as EB1 or EB3 comets, and reports the growth rate with a verdict on whether it can be quoted."
+abstract: "mtrack is an AI-native tool for measuring microtubule growth and dynamics in microscopy movies. Ask your AI agent to track the growing ends in a movie, and it reports the growth rate and opens the tracks on the movie."
 type: software
 authors:
   - family-names: Vogan

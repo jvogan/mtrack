@@ -5,7 +5,7 @@
 # .github/python-release-tools.txt copy.
 pip==26.1.2
 build==1.4.0
-setuptools==83.0.0
+setuptools==84.2.1
 wheel==0.47.0
 twine==6.2.0
 PyYAML==6.0.3

@@ -2,7 +2,7 @@
 # python/pyproject.toml; these pins affect release jobs only.
 pip==26.1.2
 build==1.4.0
-setuptools==83.0.0
+setuptools==84.2.1
 wheel==0.47.0
 twine==6.2.0
 pip-audit==2.10.0
