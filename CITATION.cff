@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Cite the commit you cloned, the source_tree_sha256 recorded in the result, and the primary biological methods relevant to your analysis."
+message: "Cite mtrack version 0.1.1 and the primary biological methods relevant to your analysis. Record the source_tree_sha256 from your result."
 title: "mtrack: microtubule growth and dynamics from time-lapse movies"
 abstract: "mtrack is an AI-native tool for measuring microtubule growth and dynamics in microscopy movies. Ask your AI agent to track the growing ends in a movie, and it reports the growth rate and opens the tracks on the movie."
 type: software
@@ -7,6 +7,7 @@ authors:
   - family-names: Vogan
     given-names: Jacob
 version: 0.1.1
+date-released: 2026-12-01
 license: MIT
 repository-code: "https://github.com/jvogan/mtrack"
 url: "https://github.com/jvogan/mtrack#readme"

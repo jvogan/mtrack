@@ -301,6 +301,7 @@ neuron movies are from Schelski and Bradke,
 
 ## Cite
 
-Cite the commit you used, the `source_tree_sha256` recorded in the result, and
-the biological methods behind your analysis, as [`CITATION.cff`](CITATION.cff)
-describes. mtrack is not MTrack, the Fiji plugin by Kapoor et al. (Sci Rep 2019).
+Cite mtrack version 0.1.1 and the biological methods behind your analysis, as
+[`CITATION.cff`](CITATION.cff) describes. Record the `source_tree_sha256` from
+your result to identify the code you used. mtrack is not MTrack, the Fiji
+plugin by Kapoor et al. (Sci Rep 2019).

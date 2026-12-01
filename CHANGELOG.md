@@ -2,7 +2,7 @@
 
 All notable changes are recorded here. The project follows semantic versioning.
 
-## 0.1.1
+## 0.1.1 — 2026-12-01
 
 The first public release. mtrack:
 
